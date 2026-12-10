@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>AETHERIA: CELESTIAL FORTUNE</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="supabase-client-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -861,9 +863,10 @@
                         <span aria-hidden="true">←</span>
                         <span class="hidden sm:inline">ALL GAMES</span>
                     </a>
-                    <button id="topDepositBtn" type="button" aria-label="Open simulated coin purchase options" class="tactile-btn deposit-cta px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide">
+                    <button id="topDepositBtn" type="button" aria-label="Buy coins" class="tactile-btn deposit-cta px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide">
                         BUY COINS
                     </button>
+                    <button id="accountBtn" type="button" class="tactile-btn px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide text-amber-100">SIGN IN</button>
                     <div id="modeBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass text-xs font-bold tracking-wider uppercase text-amber-200">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="modeDot"></span>
                         <span id="modeLabel">CELESTIAL REALM</span>
@@ -907,7 +910,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
                     </svg>
                 </button>
-                <div class="basis-full text-[9px] text-slate-500">Demo only · timer stored in this browser</div>
+                <div class="basis-full text-[9px] text-slate-500">Demo mode uses browser-only virtual coins. Real mode uses your account wallet.</div>
             </div>
         </header>
 
@@ -980,7 +983,7 @@
                         <div class="min-w-0 flex-1">
                             <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-bold">COINS</div>
                             <div id="bonusBalanceDisplay" class="font-display font-bold text-sm text-amber-100 tabular-nums">0</div>
-                            <div id="bonusWagerDisplay" class="text-[9px] text-slate-400 leading-snug">First simulated coin purchase bonus available</div>
+                            <div id="bonusWagerDisplay" class="text-[9px] text-slate-400 leading-snug">First-purchase bonus available after a paid purchase</div>
                         </div>
                         <div class="flex shrink-0 gap-1.5">
                             <button id="walletToggleBtn" type="button" aria-pressed="false" class="tactile-btn px-2 py-2 rounded-lg text-[9px] font-extrabold tracking-wider uppercase text-amber-100" disabled>USE BONUS</button>
@@ -1057,13 +1060,32 @@
         </footer>
     </div>
 
-    <!-- SIMULATED COIN PURCHASE MODAL -->
+    <!-- AUTHENTICATION MODAL -->
+    <div id="authModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+        <div role="dialog" aria-modal="true" aria-labelledby="authTitle" class="liquid-glass border border-amber-300/40 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+                <div>
+                    <h2 id="authTitle" class="font-display font-bold text-lg sm:text-2xl champagne-text">YOUR AETHERIA ACCOUNT</h2>
+                    <p class="text-xs text-slate-400">Sign in with a secure email link.</p>
+                </div>
+                <button id="closeAuthBtn" type="button" aria-label="Close sign-in window" class="tactile-btn w-9 h-9 rounded-xl flex items-center justify-center text-slate-200 hover:text-white font-bold">✕</button>
+            </div>
+            <form id="authForm" class="p-4 sm:p-6 space-y-4">
+                <label for="authEmail" class="block text-xs uppercase tracking-wider text-slate-300 font-bold">Email address</label>
+                <input id="authEmail" type="email" autocomplete="email" required class="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-white focus:border-amber-300 focus:outline-none">
+                <p id="authStatus" role="status" aria-live="polite" class="min-h-5 text-xs text-amber-200"></p>
+                <button id="sendMagicLinkBtn" type="submit" class="tactile-btn w-full px-4 py-3 rounded-xl text-sm font-extrabold uppercase text-amber-100">Email me a sign-in link</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- COIN PURCHASE MODAL -->
     <div id="coinPurchaseModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
         <div role="dialog" aria-modal="true" aria-labelledby="purchaseTitle" class="liquid-glass border border-amber-300/40 rounded-2xl w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
             <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
                 <div>
-                    <h2 id="purchaseTitle" class="font-display font-bold text-lg sm:text-2xl champagne-text">DEPOSIT (DEMO)</h2>
-                    <p class="text-xs text-slate-400">Paystack is not connected. No payment is processed.</p>
+                    <h2 id="purchaseTitle" class="font-display font-bold text-lg sm:text-2xl champagne-text">BUY COINS</h2>
+                    <p class="text-xs text-slate-400">Secure checkout powered by Paystack.</p>
                 </div>
                 <button id="closePurchaseBtn" type="button" aria-label="Close coin purchase window" class="tactile-btn w-9 h-9 rounded-xl flex items-center justify-center text-slate-200 hover:text-white font-bold">✕</button>
             </div>
@@ -1076,18 +1098,18 @@
                 </div>
                 <label for="purchaseAmount" class="block text-xs uppercase tracking-wider text-slate-300 font-bold">Or enter a custom amount (KES)</label>
                 <div class="flex gap-2">
-                    <input id="purchaseAmount" type="number" min="50" step="0.01" value="50" inputmode="decimal" class="min-w-0 flex-1 rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-white focus:border-amber-300 focus:outline-none">
-                    <button id="confirmPurchaseBtn" type="button" class="tactile-btn px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase text-amber-100">Simulate</button>
+                    <input id="purchaseAmount" type="number" min="50" max="999999999999.99" step="0.01" value="50" inputmode="decimal" class="min-w-0 flex-1 rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-white focus:border-amber-300 focus:outline-none">
+                    <button id="confirmPurchaseBtn" type="button" class="tactile-btn px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase text-amber-100">Continue to Paystack</button>
                 </div>
-                <p class="text-xs text-slate-400">Minimum simulated purchase: <strong class="text-amber-200">KES. 50</strong>. KES. 1 = 1 coin.</p>
+                <p class="text-xs text-slate-400">Minimum purchase: <strong class="text-amber-200">KES. 50</strong>. KES. 1 = 1 coin.</p>
                 <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-300/30 space-y-2">
                     <h3 class="font-display font-bold text-amber-200">100% FIRST-PURCHASE COIN BONUS</h3>
-                    <p class="text-xs text-slate-300 leading-relaxed">The first simulated purchase in this page session earns the same number of bonus coins as coins purchased, capped at 5,000 bonus coins.</p>
+                    <p class="text-xs text-slate-300 leading-relaxed">The first eligible purchase on your account earns the same number of bonus coins as coins purchased, capped at 5,000 bonus coins.</p>
                     <ul class="list-disc pl-4 space-y-1 text-xs text-slate-300 leading-relaxed">
                         <li>Wager the awarded bonus 10× before the remaining bonus unlocks to your coin balance.</li>
                         <li>Only spins paid from the bonus wallet count. Bonus-funded wins stay in that wallet; free spins do not count toward wagering.</li>
                         <li>Maximum bonus-funded bet while wagering: 5% of the bonus awarded.</li>
-                        <li>Unused bonus expires 7 days after it is awarded. One bonus per page session.</li>
+                        <li>Unused bonus expires 7 days after it is awarded. One bonus per account.</li>
                     </ul>
                 </div>
                 <p id="purchaseStatus" role="status" aria-live="polite" class="min-h-5 text-xs text-amber-200"></p>
@@ -1511,7 +1533,6 @@
         const audio = new CelestialAudio();
 
         // --- 3. GAME STATE & CONFIGURATION ---
-        const COINS_PER_KES = 1;
         const JACKPOT_TIERS = [
             { name: 'Mini', amount: 250 },
             { name: 'Minor', amount: 1250 },
@@ -1522,8 +1543,50 @@
         const DEMO_WINDOW_MS = 15 * 60 * 1000;
         const DEMO_CYCLE_MS = 60 * 60 * 1000;
         const DEMO_STORAGE_KEY = 'aetheriaDemoWindowV1';
+        const PENDING_PAID_SPIN_KEY = 'aetheriaPendingPaidSpinV1';
         let jackpotTierIndex = 0;
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const supabaseConfig = window.AETHERIA_SUPABASE_CONFIG;
+        const supabaseClient = window.supabase?.createClient && supabaseConfig?.publishableKey
+            ? window.supabase.createClient(supabaseConfig.url, supabaseConfig.publishableKey)
+            : null;
+        let authSubscription = null;
+        let paymentVerificationInProgress = false;
+        function loadPendingPaidSpin() {
+            try {
+                const raw = window.sessionStorage.getItem(PENDING_PAID_SPIN_KEY);
+                if (!raw) return null;
+                const pending = JSON.parse(raw);
+                if (
+                    !pending ||
+                    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(pending.requestId) ||
+                    !BET_LEVELS.includes(pending.bet) ||
+                    !['coins', 'bonus'].includes(pending.wallet) ||
+                    typeof pending.cascadeEnabled !== 'boolean' ||
+                    typeof pending.userId !== 'string'
+                ) {
+                    throw new Error('Stored paid-spin recovery data is invalid.');
+                }
+                return pending;
+            } catch (error) {
+                console.error('Unable to load pending paid-spin recovery data.', error);
+                return null;
+            }
+        }
+        function savePendingPaidSpin(pending) {
+            try {
+                if (pending) {
+                    window.sessionStorage.setItem(PENDING_PAID_SPIN_KEY, JSON.stringify(pending));
+                } else {
+                    window.sessionStorage.removeItem(PENDING_PAID_SPIN_KEY);
+                }
+                return true;
+            } catch (error) {
+                console.error('Unable to save pending paid-spin recovery data.', error);
+                return false;
+            }
+        }
+        const savedPendingPaidSpin = loadPendingPaidSpin();
         function loadDemoWindow() {
             try {
                 const saved = window.localStorage.getItem(DEMO_STORAGE_KEY);
@@ -1575,7 +1638,16 @@
             demoEndsAt: savedDemoWindow.endsAt,
             demoNextAvailableAt: savedDemoWindow.nextAvailableAt,
             demoActive: savedDemoWindow.available && Date.now() < savedDemoWindow.endsAt,
+            playMode: 'demo',
+            accountUser: null,
+            accountWallet: null,
+            walletLoaded: false,
+            demoWalletSnapshot: null,
+            pendingRealMode: Boolean(savedPendingPaidSpin),
+            pendingPurchaseAfterSignIn: false,
+            pendingPaidSpin: savedPendingPaidSpin,
             freeSpinsLeft: 0,
+            freeSpinBet: 2,
             inFreeSpins: false,
             globalMultiplier: 1,
             grid: [], // 5 reels x 3 rows
@@ -1591,6 +1663,13 @@
             demoPlayBtn: document.getElementById('demoPlayBtn'),
             demoPlayStatus: document.getElementById('demoPlayStatus'),
             realPlayBtn: document.getElementById('realPlayBtn'),
+            accountBtn: document.getElementById('accountBtn'),
+            authModal: document.getElementById('authModal'),
+            authForm: document.getElementById('authForm'),
+            authEmail: document.getElementById('authEmail'),
+            authStatus: document.getElementById('authStatus'),
+            closeAuthBtn: document.getElementById('closeAuthBtn'),
+            sendMagicLinkBtn: document.getElementById('sendMagicLinkBtn'),
             topDepositBtn: document.getElementById('topDepositBtn'),
             jackpotDisplay: document.getElementById('jackpotDisplay'),
             jackpotTierName: document.getElementById('jackpotTierName'),
@@ -1643,8 +1722,210 @@
             });
         }
 
-        function formatKes(amount) {
-            return 'KES. ' + formatCoinValue(amount);
+        function snapshotDemoWallet() {
+            return {
+                coinBalance: state.coinBalance,
+                bonusBalance: state.bonusBalance,
+                bonusGrantedAmount: state.bonusGrantedAmount,
+                bonusWagerTotal: state.bonusWagerTotal,
+                bonusWagerRemaining: state.bonusWagerRemaining,
+                bonusExpiryAt: state.bonusExpiryAt,
+                welcomeBonusClaimed: state.welcomeBonusClaimed,
+                selectedWallet: state.selectedWallet,
+                spinWallet: state.spinWallet,
+                betIndex: state.betIndex,
+                freeSpinWallet: state.freeSpinWallet,
+                freeSpinBet: state.freeSpinBet,
+                freeSpinsLeft: state.freeSpinsLeft,
+                inFreeSpins: state.inFreeSpins,
+                globalMultiplier: state.globalMultiplier
+            };
+        }
+
+        function setPlayMode(mode) {
+            if (mode === state.playMode) return true;
+            if (mode === 'real') {
+                if (!state.accountUser || !state.walletLoaded || !state.accountWallet) return false;
+                if (!state.demoWalletSnapshot) state.demoWalletSnapshot = snapshotDemoWallet();
+                state.playMode = 'real';
+                state.selectedWallet = 'coins';
+                applyAccountWallet(state.accountWallet);
+            } else {
+                if (state.pendingPaidSpin) {
+                    els.statusBanner.textContent = 'Recover the pending account spin before switching modes.';
+                    return false;
+                }
+                if (state.demoWalletSnapshot) {
+                    Object.assign(state, state.demoWalletSnapshot);
+                    state.demoWalletSnapshot = null;
+                }
+                state.playMode = 'demo';
+            }
+            updateHUD();
+            return true;
+        }
+
+        function walletAmount(value, field) {
+            const amount = Number(value);
+            if (!Number.isFinite(amount) || amount < 0) {
+                throw new Error(`Account wallet returned an invalid ${field}.`);
+            }
+            return amount;
+        }
+
+        function applyAccountWallet(wallet) {
+            if (!wallet || !['coins', 'bonus'].includes(wallet.free_spin_wallet)) {
+                throw new Error('Account wallet response is incomplete.');
+            }
+            const bonusExpiryAt = wallet.bonus_expires_at
+                ? new Date(wallet.bonus_expires_at).getTime()
+                : 0;
+            if (wallet.bonus_expires_at && !Number.isFinite(bonusExpiryAt)) {
+                throw new Error('Account wallet returned an invalid bonus expiry.');
+            }
+            state.coinBalance = walletAmount(wallet.balance, 'coin balance');
+            state.bonusBalance = walletAmount(wallet.bonus_balance, 'bonus balance');
+            state.bonusGrantedAmount = walletAmount(wallet.bonus_award, 'bonus award');
+            state.bonusWagerTotal = walletAmount(wallet.bonus_wager_total, 'bonus wager total');
+            state.bonusWagerRemaining = walletAmount(wallet.bonus_wager_remaining, 'remaining bonus wager');
+            state.bonusExpiryAt = bonusExpiryAt;
+            state.welcomeBonusClaimed = wallet.welcome_bonus_claimed === true;
+            state.freeSpinsLeft = Number(wallet.free_spins_left);
+            state.freeSpinWallet = wallet.free_spin_wallet;
+            state.freeSpinBet = Number(wallet.free_spin_bet);
+            state.globalMultiplier = Number(wallet.free_spin_multiplier);
+            if (
+                !Number.isInteger(state.freeSpinsLeft) || state.freeSpinsLeft < 0 ||
+                !BET_LEVELS.includes(state.freeSpinBet) ||
+                !Number.isInteger(state.globalMultiplier) || state.globalMultiplier < 1
+            ) {
+                throw new Error('Account wallet returned invalid free-spin state.');
+            }
+            state.inFreeSpins = state.freeSpinsLeft > 0;
+            if (state.inFreeSpins) state.betIndex = BET_LEVELS.indexOf(state.freeSpinBet);
+            if (state.bonusExpiryAt && state.bonusExpiryAt <= Date.now()) {
+                state.bonusBalance = 0;
+                state.bonusGrantedAmount = 0;
+                state.bonusWagerTotal = 0;
+                state.bonusWagerRemaining = 0;
+                state.bonusExpiryAt = 0;
+                state.freeSpinWallet = state.freeSpinWallet === 'bonus' ? 'coins' : state.freeSpinWallet;
+                state.selectedWallet = 'coins';
+            }
+            if (state.bonusBalance <= 0 && state.selectedWallet === 'bonus') {
+                state.selectedWallet = 'coins';
+            }
+            state.spinWallet = state.selectedWallet;
+            state.walletLoaded = true;
+            if (state.playMode === 'real') updateHUD();
+        }
+
+        async function functionErrorMessage(error, fallback) {
+            const details = await functionErrorDetails(error);
+            return details.message || fallback;
+        }
+
+        async function functionErrorDetails(error) {
+            const response = error?.context;
+            let payload = null;
+            if (response instanceof Response) {
+                payload = await response.clone().json().catch(() => null);
+            }
+            return {
+                message: typeof payload?.error === 'string' ? payload.error : error?.message,
+                status: response instanceof Response ? response.status : null
+            };
+        }
+
+        async function loadAccountWallet(userId) {
+            if (!supabaseClient) throw new Error('Supabase client is not available.');
+            const { data: wallet, error } = await supabaseClient
+                .from('coin_wallets')
+                .select('*')
+                .eq('user_id', userId)
+                .single();
+            if (error) throw error;
+            if (state.accountUser?.id === userId) {
+                state.accountWallet = wallet;
+                state.walletLoaded = true;
+                if (state.playMode === 'real') applyAccountWallet(wallet);
+            }
+        }
+
+        async function verifyReturnedPurchase() {
+            if (!supabaseClient || !state.accountUser || paymentVerificationInProgress) return;
+            const reference = new URLSearchParams(window.location.search).get('reference');
+            if (!reference) return;
+            paymentVerificationInProgress = true;
+            try {
+                els.statusBanner.textContent = 'Verifying your Paystack payment...';
+                const { data, error } = await supabaseClient.functions.invoke('verify-coin-purchase', {
+                    body: { reference }
+                });
+                if (error) {
+                    els.statusBanner.textContent = await functionErrorMessage(error, 'Payment verification is unavailable. Try again shortly.');
+                    return;
+                }
+                if (data?.status === 'paid') {
+                    state.accountWallet = data.wallet;
+                    setPlayMode('real');
+                    els.statusBanner.textContent = 'Payment confirmed. Your coins are ready.';
+                    window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.hash}`);
+                } else {
+                    els.statusBanner.textContent = 'Payment is not confirmed yet. Refresh in a moment to check again.';
+                }
+            } finally {
+                paymentVerificationInProgress = false;
+            }
+        }
+
+        async function syncAuthState(session) {
+            const user = session?.user || null;
+            const previousUserId = state.accountUser?.id;
+            state.accountUser = user;
+            els.accountBtn.textContent = user ? 'SIGN OUT' : 'SIGN IN';
+            els.accountBtn.setAttribute('aria-label', user ? `Sign out ${user.email}` : 'Sign in');
+
+            if (!user) {
+                state.walletLoaded = false;
+                state.accountWallet = null;
+                if (state.playMode === 'real') setPlayMode('demo');
+                updateHUD();
+                return;
+            }
+
+            try {
+                if (previousUserId !== user.id || !state.walletLoaded) {
+                    state.walletLoaded = false;
+                    await loadAccountWallet(user.id);
+                }
+                if (state.pendingPaidSpin && state.pendingPaidSpin.userId !== user.id) {
+                    state.pendingRealMode = false;
+                    els.statusBanner.textContent = 'Sign in with the account that started the pending spin to recover it.';
+                    return;
+                }
+                await verifyReturnedPurchase();
+                els.authModal.classList.add('hidden');
+                if (state.pendingRealMode || state.pendingPurchaseAfterSignIn) {
+                    state.pendingRealMode = false;
+                    setPlayMode('real');
+                    if (state.pendingPurchaseAfterSignIn) {
+                        state.pendingPurchaseAfterSignIn = false;
+                        openPurchaseModal();
+                    }
+                }
+            } catch (error) {
+                console.error('Unable to load the account wallet.', error);
+                state.walletLoaded = false;
+                els.statusBanner.textContent = 'Unable to load your account wallet. Refresh and try again.';
+                updateHUD();
+            }
+        }
+
+        function openAuthModal() {
+            els.authStatus.textContent = '';
+            els.authModal.classList.remove('hidden');
+            els.authEmail.focus();
         }
 
         function updateJackpotDisplay() {
@@ -1744,7 +2025,7 @@
             const wasActive = state.demoActive;
             state.demoActive = state.demoStorageAvailable && state.demoStartedAt > 0 && now < state.demoEndsAt;
 
-            if (wasActive && !state.demoActive) {
+            if (wasActive && !state.demoActive && state.playMode === 'demo') {
                 if (state.autoPlayActive) stopAutoplay();
                 window.location.replace('index.html');
                 return;
@@ -1755,7 +2036,7 @@
                 els.demoPlayBtn.textContent = 'DEMO PLAY';
                 els.demoPlayStatus.textContent = "Browser storage is unavailable or the saved timer is invalid. Enable storage or clear this site's saved data, then reload.";
             } else if (state.demoActive) {
-                els.demoPlayBtn.disabled = state.spinning;
+                els.demoPlayBtn.disabled = state.spinning || state.playMode === 'real' || Boolean(state.pendingPaidSpin);
                 els.demoPlayBtn.textContent = 'DEMO PLAY';
                 els.demoPlayStatus.textContent = '15 minutes of virtual-coin play per hour.';
             } else if (state.demoNextAvailableAt > now) {
@@ -1764,12 +2045,18 @@
                 els.demoPlayBtn.textContent = 'DEMO PLAY';
                 els.demoPlayStatus.textContent = `Next 15-minute demo window opens in ${wait}.`;
             } else {
-                els.demoPlayBtn.disabled = false;
+                els.demoPlayBtn.disabled = state.playMode === 'real' || Boolean(state.pendingPaidSpin);
                 els.demoPlayBtn.textContent = 'DEMO PLAY';
                 els.demoPlayStatus.textContent = 'Available now · 15 minutes per hour.';
             }
 
-            els.spinBtn.disabled = state.spinning || !state.demoStorageAvailable || (!state.demoActive && state.demoNextAvailableAt > now);
+            const demoUnavailable = !state.demoStorageAvailable ||
+                (!state.demoActive && state.demoNextAvailableAt > now) ||
+                Boolean(state.pendingPaidSpin);
+            els.spinBtn.disabled = state.spinning ||
+                (state.playMode === 'real'
+                    ? !state.walletLoaded || Boolean(state.pendingPaidSpin && state.pendingPaidSpin.userId !== state.accountUser?.id)
+                    : demoUnavailable);
         }
 
         function startDemoSession() {
@@ -1801,6 +2088,7 @@
 
         function updateHUD() {
             updateDemoAccess();
+            els.accountBtn.title = state.accountUser?.email || 'Sign in';
             els.balance.textContent = formatCoinValue(state.coinBalance);
             els.bonusBalance.textContent = formatCoinValue(state.bonusBalance);
             els.bet.textContent = formatCoinValue(BET_LEVELS[state.betIndex]);
@@ -1815,8 +2103,8 @@
                 els.bonusWager.textContent = `${formatCoinValue(wagered)} / ${formatCoinValue(state.bonusWagerTotal)} wagered · ${daysRemaining}d left${maxBetMessage}`;
             } else {
                 els.bonusWager.textContent = state.welcomeBonusClaimed
-                    ? 'Bonus offer already used this page session'
-                    : 'First simulated coin purchase bonus available';
+                    ? 'First-purchase bonus already used on this account'
+                    : 'First-purchase bonus available after a paid purchase';
             }
             const useBonusDisabled = state.bonusBalance <= 0 || state.spinning || state.inFreeSpins;
             els.walletToggleBtn.disabled = useBonusDisabled;
@@ -1843,8 +2131,24 @@
                 els.freeSpinsBanner.classList.add('hidden');
                 els.modeLabel.textContent = 'CELESTIAL REALM';
                 els.modeDot.classList.replace('bg-rose-500', 'bg-emerald-400');
-                els.spinBtnLabel.textContent = state.autoSpinsLeft > 0 ? `${state.autoSpinsLeft}` : 'SPIN';
+                els.spinBtnLabel.textContent = state.pendingPaidSpin
+                    ? 'RETRY'
+                    : state.autoSpinsLeft > 0 ? `${state.autoSpinsLeft}` : 'SPIN';
             }
+            if (state.playMode === 'real') {
+                els.modeLabel.textContent = state.inFreeSpins ? 'ECLIPSE FREE SPINS · REAL' : 'REAL PLAY';
+                els.demoPlayStatus.textContent = state.accountUser?.email
+                    ? `Signed in as ${state.accountUser.email} · account wallet`
+                    : 'Sign in to load your account wallet.';
+                els.demoPlayBtn.disabled = true;
+            }
+            const controlsLocked = state.spinning || Boolean(state.pendingPaidSpin);
+            els.accountBtn.disabled = state.spinning;
+            els.betDownBtn.disabled = controlsLocked || state.inFreeSpins;
+            els.betUpBtn.disabled = controlsLocked || state.inFreeSpins;
+            els.maxBetBtn.disabled = controlsLocked || state.inFreeSpins;
+            els.walletToggleBtn.disabled = controlsLocked || state.inFreeSpins || state.bonusBalance <= 0;
+            els.topDepositBtn.disabled = controlsLocked || state.inFreeSpins;
         }
 
         function stopAutoplay() {
@@ -1897,6 +2201,14 @@
 
         async function spinReels() {
             if (state.spinning) return;
+            if (state.pendingPaidSpin && state.playMode !== 'real') {
+                els.statusBanner.textContent = 'Sign in and recover the pending account spin before continuing.';
+                return;
+            }
+            if (state.playMode === 'real') {
+                await spinPaidRound();
+                return;
+            }
             updateDemoAccess();
             if (!state.demoActive && !startDemoSession()) return;
 
@@ -1920,7 +2232,7 @@
                     state.bonusWagerRemaining = Math.max(0, state.bonusWagerRemaining - currentBet);
                 } else {
                     if (state.coinBalance < currentBet) {
-                        els.statusBanner.textContent = 'Not enough virtual coins for this bet. Lower the bet; DEPOSIT is simulated and no payment is processed.';
+                        els.statusBanner.textContent = 'Not enough virtual coins for this demo bet. Choose REAL PLAY to use your account wallet.';
                         stopAutoplay();
                         return;
                     }
@@ -1954,28 +2266,7 @@
                 targetGrid.push(Array.from({ length: ROW_COUNT }, getRandomSymbolKey));
             }
 
-            // Check if reels 0..3 contain at least 2 Scatters to trigger Reel 5 Anticipation Tease
-            let scattersInFirstFour = 0;
-            for (let c = 0; c < 4; c++) {
-                if (targetGrid[c].includes('SCATTER')) scattersInFirstFour++;
-            }
-            const triggerTeaseOnReel5 = scattersInFirstFour >= 2 && !state.turbo;
-
-            // Animate each reel column with staggered deceleration & overshoot bounce
-            const reelPromises = [];
-            for (let col = 0; col < REEL_COUNT; col++) {
-                const isTeaseReel = col === 4 && triggerTeaseOnReel5;
-                const baseDuration = prefersReducedMotion.matches
-                    ? 220 + col * 35
-                    : state.turbo ? 700 + col * 120 : 1700 + col * 350;
-                const duration = isTeaseReel && !prefersReducedMotion.matches
-                    ? baseDuration + 2300
-                    : baseDuration;
-
-                reelPromises.push(animateSingleReel(col, targetGrid[col], duration, isTeaseReel));
-            }
-
-            await Promise.all(reelPromises);
+            await animateGrid(targetGrid);
             els.reelViewport.classList.remove('is-spinning');
             els.spinBtn.classList.remove('is-spinning');
             state.grid = targetGrid;
@@ -2023,6 +2314,248 @@
                     state.autoPlayActive = false;
                     updateHUD();
                 }
+            }
+        }
+
+        async function animateGrid(targetGrid) {
+            let scattersInFirstFour = 0;
+            for (let col = 0; col < 4; col++) {
+                if (targetGrid[col].includes('SCATTER')) scattersInFirstFour++;
+            }
+            const triggerTeaseOnReel5 = scattersInFirstFour >= 2 && !state.turbo;
+            const reelPromises = [];
+            for (let col = 0; col < REEL_COUNT; col++) {
+                const isTeaseReel = col === 4 && triggerTeaseOnReel5;
+                const baseDuration = prefersReducedMotion.matches
+                    ? 220 + col * 35
+                    : state.turbo ? 700 + col * 120 : 1700 + col * 350;
+                const duration = isTeaseReel && !prefersReducedMotion.matches
+                    ? baseDuration + 2300
+                    : baseDuration;
+                reelPromises.push(animateSingleReel(col, targetGrid[col], duration, isTeaseReel));
+            }
+            await Promise.all(reelPromises);
+        }
+
+        function isValidServerGrid(grid) {
+            return Array.isArray(grid) &&
+                grid.length === REEL_COUNT &&
+                grid.every((column) =>
+                    Array.isArray(column) &&
+                    column.length === ROW_COUNT &&
+                    column.every((symbol) => Object.prototype.hasOwnProperty.call(SYMBOLS, symbol))
+                );
+        }
+
+        async function spinPaidRound() {
+            if (state.spinning) return;
+            if (!supabaseClient || !state.accountUser || !state.walletLoaded) {
+                state.pendingRealMode = true;
+                openAuthModal();
+                return;
+            }
+
+            let pending = state.pendingPaidSpin;
+            if (pending && pending.userId !== state.accountUser.id) {
+                els.statusBanner.textContent = 'Sign in with the account that started the pending spin to recover it.';
+                return;
+            }
+            if (!pending) {
+                if (expireBonusIfNeeded()) updateHUD();
+                pending = {
+                    requestId: crypto.randomUUID(),
+                    userId: state.accountUser.id,
+                    bet: BET_LEVELS[state.betIndex],
+                wallet: state.selectedWallet,
+                cascadeEnabled: state.cascadeEnabled
+                };
+                state.pendingPaidSpin = pending;
+                if (!savePendingPaidSpin(pending)) {
+                    state.pendingPaidSpin = null;
+                    els.statusBanner.textContent = 'This browser cannot safely save spin recovery data. Enable session storage and try again.';
+                    updateHUD();
+                    return;
+                }
+            }
+
+            let wasFreeSpin = false;
+            let roundCompleted = false;
+            state.spinning = true;
+            els.spinBtn.disabled = true;
+            els.spinBtn.classList.add('is-spinning');
+            els.reelViewport.classList.add('is-spinning');
+            els.statusBanner.classList.remove('round-result-win', 'round-result-neutral');
+            els.winToast.classList.add('hidden');
+            els.winToast.classList.remove('is-exiting');
+            els.lastWin.textContent = formatCoinValue(0);
+            clearWinHighlights();
+            els.statusBanner.textContent = 'Requesting a secure account spin...';
+            updateHUD();
+            audio.playSpinStart();
+
+            try {
+                let result = null;
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    const { data, error } = await supabaseClient.functions.invoke('paid-spin', {
+                        body: {
+                            bet: pending.bet,
+                            wallet: pending.wallet,
+                            cascadeEnabled: pending.cascadeEnabled,
+                            requestId: pending.requestId
+                        }
+                    });
+                    if (!error) {
+                        result = data;
+                        break;
+                    }
+
+                    const details = await functionErrorDetails(error);
+                    if (details.status === 409 && attempt < 2) {
+                        await loadAccountWallet(state.accountUser.id);
+                        continue;
+                    }
+                    if (!details.status && attempt < 2) {
+                        await sleep(350);
+                        continue;
+                    }
+                    if (details.status && details.status < 500) {
+                        state.pendingPaidSpin = null;
+                        savePendingPaidSpin(null);
+                        await loadAccountWallet(state.accountUser.id);
+                    }
+                    throw new Error(details.message || 'The secure spin could not be completed.');
+                }
+                if (!result) throw new Error('The secure spin could not be confirmed. Tap RETRY to recover it.');
+                const outcome = result.outcome;
+                if (
+                    !outcome ||
+                    !isValidServerGrid(outcome.initialGrid) ||
+                    !Array.isArray(outcome.steps) ||
+                    !outcome.steps.length ||
+                    typeof outcome.isFreeSpin !== 'boolean' ||
+                    !outcome.steps.every((step) =>
+                        isValidServerGrid(step.grid) &&
+                        (!step.nextGrid || isValidServerGrid(step.nextGrid)) &&
+                        Array.isArray(step.winningLines) &&
+                        Array.isArray(step.winningCoords) &&
+                        Array.isArray(step.scatterCoords) &&
+                        Number.isFinite(step.multiplier) &&
+                        Number.isFinite(step.stepWin) &&
+                        Number.isFinite(step.scatterWin) &&
+                        Number.isInteger(step.awardedSpins)
+                    ) ||
+                    !Number.isFinite(outcome.totalWin) ||
+                    !BET_LEVELS.includes(Number(result.bet)) ||
+                    !result.wallet
+                ) {
+                    throw new Error('The server returned an invalid spin result. Tap RETRY to recover it.');
+                }
+
+                wasFreeSpin = outcome.isFreeSpin;
+                state.accountWallet = result.wallet;
+                applyAccountWallet(result.wallet);
+                const roundBet = Number(result.bet);
+                await animateGrid(outcome.initialGrid);
+                els.reelViewport.classList.remove('is-spinning');
+                els.spinBtn.classList.remove('is-spinning');
+                state.grid = outcome.initialGrid.map((column) => [...column]);
+                await animatePaidOutcome(outcome, roundBet);
+                state.pendingPaidSpin = null;
+                savePendingPaidSpin(null);
+
+                const freeSpinsSummary = state.inFreeSpins
+                    ? ` • ${state.freeSpinsLeft} free spin${state.freeSpinsLeft === 1 ? '' : 's'} left`
+                    : (wasFreeSpin ? ' • Eclipse Free Spins complete' : '');
+                els.statusBanner.textContent = outcome.totalWin > 0
+                    ? `Round complete • ${formatCoinValue(outcome.totalWin)} payout${freeSpinsSummary}`
+                    : wasFreeSpin
+                        ? `No win this free spin${freeSpinsSummary}`
+                        : `No win this spin • ${formatCoinValue(roundBet)} bet used${freeSpinsSummary}`;
+                if (outcome.cascadeLimitReached) {
+                    els.statusBanner.textContent += ' • Cascade safety limit reached.';
+                }
+                els.statusBanner.classList.add(outcome.totalWin > 0 ? 'round-result-win' : 'round-result-neutral');
+                roundCompleted = true;
+            } catch (error) {
+                console.error('Paid spin could not be completed.', error);
+                els.statusBanner.textContent = error.message || 'Unable to complete the secure spin. Try again.';
+            } finally {
+                els.reelViewport.classList.remove('is-spinning', 'is-cascading');
+                els.spinBtn.classList.remove('is-spinning');
+                state.spinning = false;
+                updateHUD();
+            }
+
+            if (!roundCompleted || state.pendingPaidSpin) {
+                if (state.autoPlayActive) stopAutoplay();
+                return;
+            }
+            if (state.playMode === 'real' && state.inFreeSpins && state.freeSpinsLeft > 0) {
+                setTimeout(() => spinReels(), state.turbo ? 180 : 550);
+            } else if (state.autoPlayActive && state.autoSpinsLeft > 0) {
+                state.autoSpinsLeft--;
+                updateHUD();
+                if (state.autoSpinsLeft > 0) {
+                    state.autoSpinTimer = setTimeout(() => {
+                        state.autoSpinTimer = null;
+                        spinReels();
+                    }, state.turbo ? 180 : 500);
+                } else {
+                    state.autoPlayActive = false;
+                    updateHUD();
+                }
+            }
+        }
+
+        async function animatePaidOutcome(outcome, bet) {
+            let displayedWin = 0;
+            for (let index = 0; index < outcome.steps.length; index++) {
+                const step = outcome.steps[index];
+                state.globalMultiplier = step.multiplier;
+                state.grid = step.grid.map((column) => [...column]);
+                updateHUD();
+
+                if (step.scatterCoords.length) {
+                    step.scatterCoords.forEach(({ col, row }) => highlightCell(col, row));
+                    if (step.scatterWin > 0) {
+                        displayedWin += step.scatterWin;
+                        els.lastWin.textContent = formatCoinValue(displayedWin);
+                        audio.playWinChime(2, true);
+                        launchParticles(90, true);
+                    }
+                    if (step.awardedSpins > 0) {
+                        els.statusBanner.textContent = `ECLIPSE PORTAL OPENED! +${step.awardedSpins} FREE SPINS AWARDED!`;
+                        await sleep(state.turbo ? 350 : 900);
+                    }
+                }
+
+                if (step.stepWin > 0) {
+                    displayedWin += step.stepWin;
+                    els.lastWin.textContent = formatCoinValue(displayedWin);
+                    clearWinHighlights();
+                    drawWinningPaylines(step.winningLines);
+                    step.winningCoords.forEach((key) => {
+                        const [col, row] = key.split(',').map(Number);
+                        highlightCell(col, row);
+                    });
+                    audio.playWinChime(index + 1, step.stepWin >= bet * 10);
+                    els.statusBanner.textContent = `${step.winningLines.length} Winning Line${step.winningLines.length > 1 ? 's' : ''} • ${step.multiplier}x Multiplier • +${formatCoinValue(step.stepWin)}`;
+                    await sleep(state.turbo ? 160 : 450);
+                }
+
+                if (step.nextGrid) {
+                    els.reelViewport.classList.add('is-cascading');
+                    await performCascadeTumble(new Set(step.winningCoords), step.nextGrid);
+                    els.reelViewport.classList.remove('is-cascading');
+                }
+            }
+
+            if (outcome.totalWin > 0) {
+                await showWinCelebration(outcome.totalWin, bet);
+            } else {
+                els.statusBanner.textContent = state.inFreeSpins
+                    ? 'No win this free spin.'
+                    : 'Spin again to align celestial relics';
             }
         }
 
@@ -2245,7 +2778,7 @@
             });
         }
 
-        async function performCascadeTumble(winningCoordsSet) {
+        async function performCascadeTumble(winningCoordsSet, authoritativeGrid = null) {
             clearWinHighlights();
 
             // Animate pop-out on winning cells
@@ -2259,22 +2792,27 @@
 
             await sleep(state.turbo ? 100 : 340);
 
-            // Remove popped symbols and fill from top
-            for (let col = 0; col < REEL_COUNT; col++) {
-                const surviving = [];
-                for (let row = 0; row < ROW_COUNT; row++) {
-                    if (!winningCoordsSet.has(`${col},${row}`)) {
-                        surviving.push(state.grid[col][row]);
+            if (authoritativeGrid) {
+                state.grid = authoritativeGrid.map((column) => [...column]);
+                state.grid.forEach((column, col) => renderStaticColumn(col, column, true));
+            } else {
+                // Demo mode may resolve outcomes locally; real outcomes always provide the next grid.
+                for (let col = 0; col < REEL_COUNT; col++) {
+                    const surviving = [];
+                    for (let row = 0; row < ROW_COUNT; row++) {
+                        if (!winningCoordsSet.has(`${col},${row}`)) {
+                            surviving.push(state.grid[col][row]);
+                        }
                     }
-                }
-                const needed = ROW_COUNT - surviving.length;
-                if (needed > 0) {
-                    const fresh = [];
-                    for (let i = 0; i < needed; i++) {
-                        fresh.push(getRandomSymbolKey());
+                    const needed = ROW_COUNT - surviving.length;
+                    if (needed > 0) {
+                        const fresh = [];
+                        for (let i = 0; i < needed; i++) {
+                            fresh.push(getRandomSymbolKey());
+                        }
+                        state.grid[col] = [...fresh, ...surviving];
+                        renderStaticColumn(col, state.grid[col], true);
                     }
-                    state.grid[col] = [...fresh, ...surviving];
-                    renderStaticColumn(col, state.grid[col], true);
                 }
             }
 
@@ -2481,7 +3019,11 @@
         }
 
         // --- 9. EVENT LISTENERS & INTERACTIONS ---
-        els.demoPlayBtn.addEventListener('click', () => spinReels());
+        els.demoPlayBtn.addEventListener('click', () => {
+            if (state.spinning) return;
+            setPlayMode('demo');
+            spinReels();
+        });
         els.jackpotDisplay.addEventListener('click', () => {
             audio.playButtonTick();
             showNextJackpot();
@@ -2532,6 +3074,15 @@
 
         function openPurchaseModal() {
             if (state.spinning || state.inFreeSpins) return;
+            if (!state.accountUser) {
+                state.pendingPurchaseAfterSignIn = true;
+                openAuthModal();
+                return;
+            }
+            if (!state.walletLoaded || !setPlayMode('real')) {
+                els.statusBanner.textContent = 'Your account wallet is still loading. Try again shortly.';
+                return;
+            }
             audio.playButtonTick();
             els.purchaseStatus.textContent = '';
             els.purchaseAmount.value = '50';
@@ -2557,38 +3108,64 @@
             });
         });
         els.purchaseAmount.addEventListener('input', updatePurchasePresetSelection);
-        els.topDepositBtn.addEventListener('click', openPurchaseModal);
+        els.topDepositBtn.addEventListener('click', () => {
+            if (!state.accountUser || !state.walletLoaded) {
+                state.pendingPurchaseAfterSignIn = true;
+                openAuthModal();
+                return;
+            }
+            setPlayMode('real');
+            openPurchaseModal();
+        });
 
-        els.confirmPurchaseBtn.addEventListener('click', () => {
+        els.confirmPurchaseBtn.addEventListener('click', async () => {
+            if (!supabaseClient || !state.accountUser) {
+                state.pendingPurchaseAfterSignIn = true;
+                els.coinPurchaseModal.classList.add('hidden');
+                openAuthModal();
+                return;
+            }
             const enteredAmount = Number(els.purchaseAmount.value);
-            if (!Number.isFinite(enteredAmount) || enteredAmount < 50 || enteredAmount > Number.MAX_SAFE_INTEGER / 100) {
+            const amountMinor = Math.round(enteredAmount * 100);
+            if (
+                !Number.isFinite(enteredAmount) ||
+                enteredAmount < 50 ||
+                enteredAmount > 999999999999.99 ||
+                !Number.isSafeInteger(amountMinor) ||
+                Math.abs(amountMinor / 100 - enteredAmount) > Number.EPSILON * Math.max(1, enteredAmount)
+            ) {
                 els.purchaseStatus.textContent = 'Enter a valid purchase amount of at least KES. 50.';
                 return;
             }
 
-            const amount = Math.round(enteredAmount * 100) / 100;
-            const coinsPurchased = amount * COINS_PER_KES;
-            state.coinBalance = Math.round((state.coinBalance + coinsPurchased) * 100) / 100;
-            let bonusAmount = 0;
-            if (!state.welcomeBonusClaimed) {
-                bonusAmount = Math.min(coinsPurchased, 5000);
-                state.bonusBalance = bonusAmount;
-                state.bonusGrantedAmount = bonusAmount;
-                state.bonusWagerTotal = bonusAmount * 10;
-                state.bonusWagerRemaining = state.bonusWagerTotal;
-                state.bonusExpiryAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
-                state.welcomeBonusClaimed = true;
-                setTimeout(() => {
-                    if (expireBonusIfNeeded()) updateHUD();
-                }, 7 * 24 * 60 * 60 * 1000);
+            if (!setPlayMode('real')) {
+                els.purchaseStatus.textContent = 'Your account wallet is still loading. Try again shortly.';
+                return;
             }
 
-            const bonusMessage = bonusAmount > 0
-                ? ` ${formatCoinValue(bonusAmount)} worth of bonus coins were added separately; select USE BONUS to play them.`
-                : ' The first-purchase bonus has already been used this page session.';
-            els.statusBanner.textContent = `Simulated purchase of ${formatKes(amount)} credited ${formatCoinValue(coinsPurchased)} to your coin balance.${bonusMessage}`;
-            els.coinPurchaseModal.classList.add('hidden');
-            updateHUD();
+            els.confirmPurchaseBtn.disabled = true;
+            els.purchaseStatus.textContent = 'Connecting to secure checkout...';
+            try {
+                const { data, error } = await supabaseClient.functions.invoke('create-coin-purchase', {
+                    body: { amountKes: enteredAmount }
+                });
+                if (error) {
+                    throw new Error(await functionErrorMessage(error, 'Unable to start checkout.'));
+                }
+                const checkoutUrl = new URL(data?.authorizationUrl);
+                if (
+                    checkoutUrl.protocol !== 'https:' ||
+                    !(checkoutUrl.hostname === 'paystack.com' || checkoutUrl.hostname.endsWith('.paystack.com'))
+                ) {
+                    throw new Error('Paystack returned an invalid checkout address.');
+                }
+                window.location.assign(checkoutUrl.href);
+            } catch (error) {
+                console.error('Unable to initialize the coin purchase.', error);
+                els.purchaseStatus.textContent = error.message || 'Unable to start checkout. Try again later.';
+            } finally {
+                els.confirmPurchaseBtn.disabled = false;
+            }
         });
 
         const closePurchaseModal = () => els.coinPurchaseModal.classList.add('hidden');
@@ -2599,9 +3176,67 @@
         });
 
         els.realPlayBtn.addEventListener('click', () => {
-            window.location.href = 'index.html';
+            if (state.pendingPaidSpin && state.accountUser && state.accountUser.id !== state.pendingPaidSpin.userId) {
+                els.statusBanner.textContent = 'Sign in with the account that started the pending spin to recover it.';
+                return;
+            }
+            if (!state.accountUser) {
+                state.pendingRealMode = true;
+                openAuthModal();
+                return;
+            }
+            if (!state.walletLoaded || !setPlayMode('real')) {
+                els.statusBanner.textContent = 'Your account wallet is still loading. Try again shortly.';
+            }
         });
 
+        els.accountBtn.addEventListener('click', async () => {
+            if (!state.accountUser) {
+                openAuthModal();
+                return;
+            }
+            if (state.pendingPaidSpin && state.pendingPaidSpin.userId === state.accountUser.id) {
+                els.statusBanner.textContent = 'Retry the pending spin before signing out.';
+                return;
+            }
+            els.accountBtn.disabled = true;
+            const { error } = await supabaseClient.auth.signOut();
+            els.accountBtn.disabled = false;
+            if (error) {
+                console.error('Unable to sign out.', error);
+                els.statusBanner.textContent = 'Unable to sign out. Try again.';
+            }
+        });
+
+        els.authForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!supabaseClient) {
+                els.authStatus.textContent = 'Supabase is not configured. Check the client setup.';
+                return;
+            }
+            const email = els.authEmail.value.trim();
+            els.sendMagicLinkBtn.disabled = true;
+            els.authStatus.textContent = 'Sending your secure sign-in link...';
+            try {
+                const redirectTo = `${window.location.origin}${window.location.pathname}`;
+                const { error } = await supabaseClient.auth.signInWithOtp({
+                    email,
+                    options: { emailRedirectTo: redirectTo }
+                });
+                if (error) throw error;
+                els.authStatus.textContent = 'Check your email for the sign-in link.';
+            } catch (error) {
+                console.error('Unable to send the sign-in link.', error);
+                els.authStatus.textContent = error.message || 'Unable to send the sign-in link. Try again.';
+            } finally {
+                els.sendMagicLinkBtn.disabled = false;
+            }
+        });
+
+        els.closeAuthBtn.addEventListener('click', () => els.authModal.classList.add('hidden'));
+        els.authModal.addEventListener('click', (event) => {
+            if (event.target === els.authModal) els.authModal.classList.add('hidden');
+        });
         els.turboBtn.addEventListener('click', () => {
             audio.playButtonTick();
             state.turbo = !state.turbo;
@@ -2672,20 +3307,38 @@
             if (e.code === 'Escape') {
                 els.coinPurchaseModal.classList.add('hidden');
                 els.paytableModal.classList.add('hidden');
+                els.authModal.classList.add('hidden');
             }
-            if (e.code === 'Space' && els.paytableModal.classList.contains('hidden') && els.coinPurchaseModal.classList.contains('hidden')) {
+            if (
+                e.code === 'Space' &&
+                els.paytableModal.classList.contains('hidden') &&
+                els.coinPurchaseModal.classList.contains('hidden') &&
+                els.authModal.classList.contains('hidden')
+            ) {
                 e.preventDefault();
                 if (!state.spinning) spinReels();
             }
         });
 
-        // Initialize on Window Load
-        window.onload = function () {
-            const now = Date.now();
-            if (state.demoStartedAt > 0 && now >= state.demoEndsAt && now < state.demoNextAvailableAt) {
-                window.location.replace('index.html');
+        async function initializeSupabase() {
+            if (!supabaseClient) {
+                els.statusBanner.textContent = 'Demo mode is available. Real play needs a valid Supabase client configuration.';
                 return;
             }
+            const { data, error } = await supabaseClient.auth.getSession();
+            if (error) {
+                console.error('Unable to restore the Supabase session.', error);
+                els.statusBanner.textContent = 'Unable to restore your account session. Refresh and try again.';
+                return;
+            }
+            authSubscription = supabaseClient.auth.onAuthStateChange((_event, session) => {
+                void syncAuthState(session);
+            }).data.subscription;
+            await syncAuthState(data.session);
+        }
+
+        // Initialize on Window Load
+        window.onload = async function () {
             buildInitialGrid();
             populatePaytableModal();
             updateHUD();
@@ -2693,6 +3346,10 @@
             window.setInterval(showNextJackpot, 4000);
             window.setInterval(updateDemoAccess, 1000);
             animateCanvases();
+            if (new URLSearchParams(window.location.search).has('reference') && !state.accountUser) {
+                els.statusBanner.textContent = 'Sign in to verify your Paystack payment.';
+            }
+            await initializeSupabase();
         };
     </script>
 </body>

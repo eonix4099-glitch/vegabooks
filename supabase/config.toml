@@ -1,0 +1,4 @@
+project_id = "uuokisgfxzcilaijuosk"
+
+[functions.paystack-webhook]
+verify_jwt = false
