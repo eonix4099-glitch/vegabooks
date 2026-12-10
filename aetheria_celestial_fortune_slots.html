@@ -7,6 +7,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="supabase-client-config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/css/intlTelInput.css">
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/intlTelInput.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -21,12 +23,33 @@
             --accent-glow: rgba(243, 210, 153, 0.35);
             --eclipse-crimson: #ff2a5f;
             --eclipse-amber: #ff9d00;
+            --iti-border-color: rgba(255, 255, 255, .18);
+            --iti-country-selector-bg: #10131d;
+            --iti-icon-color: #e8c98e;
+            --iti-hover-color: rgba(232, 201, 142, .12);
         }
 
         * {
             box-sizing: border-box;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
+        }
+
+        .iti { width: 100%; }
+        .iti__dropdown-content,
+        .iti__country-list {
+            z-index: 100;
+            border-color: var(--iti-border-color);
+            background: var(--iti-country-selector-bg);
+            color: #f8fafc;
+        }
+        .iti__country:hover,
+        .iti__country.iti__highlight { background: var(--iti-hover-color); }
+        .iti__dial-code { color: #a7adbd; }
+        .iti__search-input {
+            border-color: var(--iti-border-color);
+            background: #080910;
+            color: #f8fafc;
         }
 
         body {
@@ -88,30 +111,6 @@
             background: linear-gradient(180deg, #fff0eb 0%, #ff9966 48%, #ff2a5f 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-        }
-
-        /* Jackpot Pill Cards */
-        .jackpot-tier {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.4) 100%);
-            border: 1px solid rgba(243, 210, 153, 0.22);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .jackpot-tier::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 60%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 244, 214, 0.14), transparent);
-            animation: sheen 5s infinite ease-in-out;
-        }
-
-        @keyframes sheen {
-            0%, 60% { left: -100%; }
-            100% { left: 160%; }
         }
 
         /* Reel Viewport & Cells */
@@ -599,36 +598,6 @@
             border-radius: 12px;
         }
 
-        .game-header > div:nth-child(2) {
-            display: grid;
-            grid-template-columns: minmax(210px, 1fr) auto minmax(180px, auto);
-            align-items: center;
-            gap: 10px 14px;
-            padding: 12px;
-            border: 1px solid rgba(232, 201, 142, 0.14);
-            border-radius: 18px;
-            background: linear-gradient(110deg, rgba(19, 22, 35, .9), rgba(15, 17, 27, .7));
-            box-shadow: 0 12px 32px rgba(0, 0, 0, .18), inset 0 1px rgba(255,255,255,.035);
-        }
-
-        .game-header > div:nth-child(2) > div:first-child {
-            padding-left: 3px;
-            line-height: 1.5;
-        }
-
-        .game-header > div:nth-child(2) > div:nth-child(2) {
-            justify-content: center;
-        }
-
-        .game-header > div:nth-child(2) > button:last-of-type {
-            justify-self: end;
-        }
-
-        .game-header > div:nth-child(2) > div:last-child {
-            grid-column: 1 / -1;
-            padding: 1px 3px 0;
-        }
-
         .liquid-glass {
             background: linear-gradient(145deg, rgba(21, 24, 38, .95), rgba(12, 14, 23, .94));
             border-color: var(--glass-border);
@@ -646,6 +615,260 @@
         .tactile-btn:hover:not(:disabled) {
             border-color: rgba(232, 201, 142, .56);
             background: linear-gradient(180deg, rgba(232,201,142,.13), rgba(232,201,142,.035));
+        }
+
+        .auth-overlay {
+            background:
+                radial-gradient(ellipse at 50% 18%, rgba(166, 119, 190, .17), transparent 38%),
+                rgba(4, 5, 11, .86);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+        }
+
+        .auth-entry-btn {
+            border-color: rgba(232, 201, 142, .46);
+            background: linear-gradient(145deg, rgba(232, 201, 142, .17), rgba(114, 82, 133, .2));
+            box-shadow: inset 0 1px rgba(255, 255, 255, .09), 0 5px 16px rgba(0, 0, 0, .2);
+        }
+
+        .auth-entry-btn:hover:not(:disabled) {
+            border-color: rgba(255, 229, 174, .74);
+            background: linear-gradient(145deg, rgba(232, 201, 142, .25), rgba(114, 82, 133, .24));
+        }
+
+        .auth-card {
+            position: relative;
+            max-height: min(92dvh, 720px);
+            overflow-y: auto;
+            border: 1px solid rgba(232, 201, 142, .3);
+            background:
+                radial-gradient(ellipse at 50% 0, rgba(171, 126, 189, .12), transparent 48%),
+                linear-gradient(155deg, rgba(25, 24, 37, .98), rgba(8, 10, 17, .99) 70%);
+            box-shadow: 0 30px 90px rgba(0, 0, 0, .66), 0 0 46px rgba(193, 148, 87, .1), inset 0 1px rgba(255, 255, 255, .09);
+            scrollbar-width: thin;
+            scrollbar-color: rgba(232, 201, 142, .4) transparent;
+        }
+
+        .auth-card::before {
+            position: absolute;
+            inset: 0 14% auto;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 235, 196, .7), transparent);
+            content: "";
+            pointer-events: none;
+        }
+
+        .auth-card-header {
+            border-color: rgba(255, 255, 255, .08);
+            background: linear-gradient(180deg, rgba(255, 255, 255, .025), transparent);
+        }
+
+        .auth-brand-mark {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 auto;
+            place-items: center;
+            border: 1px solid rgba(232, 201, 142, .34);
+            border-radius: 14px;
+            color: #f3d299;
+            background: linear-gradient(145deg, rgba(232, 201, 142, .16), rgba(125, 92, 146, .12));
+            box-shadow: inset 0 1px rgba(255, 255, 255, .1), 0 8px 22px rgba(0, 0, 0, .25);
+            font-size: 1.25rem;
+        }
+
+        .auth-kicker {
+            margin: 0 0 4px;
+            color: rgba(232, 201, 142, .7);
+            font-size: .62rem;
+            font-weight: 800;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+        }
+
+        .auth-title {
+            margin: 0;
+            font-size: clamp(1.05rem, 3.8vw, 1.45rem);
+            letter-spacing: .045em;
+            line-height: 1.2;
+        }
+
+        .auth-description {
+            color: #a7a5b2;
+            font-size: .76rem;
+            line-height: 1.55;
+        }
+
+        .auth-close-btn {
+            border-color: rgba(255, 255, 255, .09);
+            background: rgba(255, 255, 255, .035);
+            box-shadow: none;
+        }
+
+        .auth-methods {
+            padding: 4px;
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: 15px;
+            background: rgba(0, 0, 0, .26);
+        }
+
+        .auth-method-btn {
+            min-height: 43px;
+            border: 1px solid transparent;
+            border-radius: 11px;
+            color: #a6a4b0;
+            background: transparent;
+            box-shadow: none;
+            font-size: .7rem;
+            letter-spacing: .13em;
+            transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+        }
+
+        .auth-method-btn:hover:not(:disabled) {
+            color: #fff4df;
+            background: rgba(255, 255, 255, .045);
+        }
+
+        .auth-method-btn.active-toggle {
+            border-color: rgba(232, 201, 142, .35);
+            color: #ffe9bd;
+            background: linear-gradient(145deg, rgba(232, 201, 142, .18), rgba(129, 95, 148, .14));
+            box-shadow: inset 0 1px rgba(255, 255, 255, .09), 0 4px 14px rgba(0, 0, 0, .2);
+        }
+
+        .auth-field-label {
+            display: block;
+            margin-bottom: 7px;
+            color: #d7d2dc;
+            font-size: .69rem;
+            font-weight: 750;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .auth-field-label.mb-0 {
+            margin-bottom: 0;
+        }
+
+        .auth-input {
+            min-height: 48px;
+            border-color: rgba(255, 255, 255, .11);
+            border-radius: 13px;
+            background: rgba(5, 7, 13, .58);
+            box-shadow: inset 0 1px 5px rgba(0, 0, 0, .24);
+            transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+        }
+
+        .auth-input:focus {
+            border-color: rgba(232, 201, 142, .68);
+            background: rgba(8, 10, 17, .84);
+            box-shadow: 0 0 0 3px rgba(232, 201, 142, .1), inset 0 1px 5px rgba(0, 0, 0, .24);
+        }
+
+        .auth-password-wrap {
+            position: relative;
+        }
+
+        .auth-password-wrap .auth-input {
+            padding-right: 4.25rem;
+        }
+
+        .auth-password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            padding: 6px 4px;
+            transform: translateY(-50%);
+            border: 0;
+            color: #d7bc91;
+            background: transparent;
+            font-size: .72rem;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        .auth-password-toggle:hover,
+        .auth-password-toggle:focus-visible {
+            color: #fff0c8;
+        }
+
+        .auth-submit-btn {
+            min-height: 50px;
+            border: 1px solid rgba(255, 239, 205, .8);
+            border-radius: 14px;
+            color: #211a12;
+            background: linear-gradient(135deg, #fff0c8 0%, #e5bf7c 48%, #c7944d 100%);
+            box-shadow: 0 9px 24px rgba(201, 158, 93, .2), inset 0 1px rgba(255, 255, 255, .78);
+            font-size: .78rem;
+            letter-spacing: .13em;
+            transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+        }
+
+        .auth-submit-btn:hover:not(:disabled) {
+            border-color: #fff1ce;
+            color: #17120d;
+            background: linear-gradient(135deg, #fff4d8 0%, #f0d195 48%, #d7a75f 100%);
+            box-shadow: 0 12px 30px rgba(201, 158, 93, .3), inset 0 1px rgba(255, 255, 255, .88);
+            transform: translateY(-1px);
+        }
+
+        .auth-submit-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .auth-submit-btn:disabled {
+            cursor: wait;
+            filter: saturate(.65);
+            opacity: .7;
+        }
+
+        .auth-mode-switch {
+            color: #9997a5;
+            font-size: .75rem;
+        }
+
+        .auth-mode-link {
+            border: 0;
+            color: #f0ce91;
+            background: none;
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+            text-underline-offset: 4px;
+        }
+
+        .auth-mode-link:hover,
+        .auth-mode-link:focus-visible {
+            color: #fff0c8;
+            text-decoration: underline;
+        }
+
+        .auth-forgot-btn {
+            border: 0;
+            padding: 2px 0;
+            color: #d7bc91;
+            background: transparent;
+            font-size: .68rem;
+            font-weight: 750;
+            cursor: pointer;
+            text-underline-offset: 4px;
+        }
+
+        .auth-forgot-btn:hover,
+        .auth-forgot-btn:focus-visible {
+            color: #fff0c8;
+            text-decoration: underline;
+        }
+
+        .auth-mode-link:focus-visible,
+        .auth-forgot-btn:focus-visible,
+        .auth-password-toggle:focus-visible,
+        .auth-close-btn:focus-visible,
+        .auth-method-btn:focus-visible,
+        .auth-submit-btn:focus-visible {
+            outline: 2px solid rgba(255, 229, 174, .9);
+            outline-offset: 3px;
         }
 
         .deposit-cta {
@@ -666,6 +889,39 @@
             border-color: rgba(232, 201, 142, .14);
             border-radius: 14px;
             background: rgba(18, 21, 33, .78);
+        }
+
+        .multiplier-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            align-items: center;
+            gap: 8px 12px;
+        }
+
+        .multiplier-row-status {
+            min-width: 0;
+        }
+
+        .multiplier-row-controls {
+            gap: 6px;
+        }
+
+        .multiplier-row-controls button {
+            min-height: 42px;
+            padding: 6px 10px;
+            font-size: .65rem;
+            line-height: 1.1;
+        }
+
+        .demo-play-counter {
+            display: block;
+            margin-top: 3px;
+            color: rgba(57, 43, 26, .78);
+            font-size: .52rem;
+            font-weight: 750;
+            letter-spacing: .04em;
+            line-height: 1;
+            white-space: nowrap;
         }
 
         .champagne-bezel {
@@ -763,18 +1019,24 @@
                 padding-block: 12px 16px;
             }
 
-            .game-header > div:nth-child(2) {
+            .multiplier-row {
                 grid-template-columns: minmax(0, 1fr) auto;
-                gap: 10px;
+                gap: 8px;
             }
 
-            .game-header > div:nth-child(2) > button:last-of-type {
+            .multiplier-row-status {
                 grid-column: 1 / -1;
-                justify-self: stretch;
             }
 
-            .game-header > div:nth-child(2) > div:last-child {
-                grid-column: 1 / -1;
+            .multiplier-row-controls {
+                grid-column: 1;
+                grid-row: 2;
+            }
+
+            .multiplier-row-badge {
+                grid-column: 2;
+                grid-row: 2;
+                justify-self: end;
             }
 
             .slot-stage {
@@ -803,18 +1065,6 @@
                 gap: 6px;
             }
 
-            .game-header > div:nth-child(2) {
-                grid-template-columns: 1fr;
-            }
-
-            .game-header > div:nth-child(2) > div:nth-child(2) {
-                justify-content: flex-start;
-            }
-
-            .game-header > div:nth-child(2) > button:last-of-type {
-                grid-column: auto;
-            }
-
             .game-controls .spin-orb {
                 width: 64px;
                 height: 64px;
@@ -833,7 +1083,7 @@
     <!-- Main Cabinet Wrapper -->
     <div class="game-shell relative z-10 w-full max-w-5xl mx-auto px-3 sm:px-6 py-2 sm:py-4 flex flex-col justify-between min-h-[100dvh] gap-2 sm:gap-3">
 
-        <!-- TOP HUD: Brand Header + Jackpot Tiers -->
+        <!-- TOP HUD: Brand Header + Mode Information -->
         <header class="game-header flex flex-col gap-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <!-- Brand Title -->
@@ -864,9 +1114,9 @@
                         <span class="hidden sm:inline">ALL GAMES</span>
                     </a>
                     <button id="topDepositBtn" type="button" aria-label="Buy coins" class="tactile-btn deposit-cta px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide">
-                        BUY COINS
+                        TOP UP
                     </button>
-                    <button id="accountBtn" type="button" class="tactile-btn px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide text-amber-100">SIGN IN</button>
+                    <button id="accountBtn" type="button" class="auth-entry-btn tactile-btn px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide text-amber-100">SIGN IN</button>
                     <div id="modeBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass text-xs font-bold tracking-wider uppercase text-amber-200">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="modeDot"></span>
                         <span id="modeLabel">CELESTIAL REALM</span>
@@ -892,37 +1142,24 @@
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300/20 bg-black/30 px-3 py-2">
-                <div class="min-w-0">
-                    <div id="demoPlayStatus" role="status" aria-live="polite" class="text-[10px] text-slate-300">15 minutes of virtual-coin play per hour</div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button id="demoPlayBtn" type="button" class="deposit-cta rounded-lg px-4 py-2.5 text-sm sm:text-base font-extrabold uppercase tracking-wider">DEMO PLAY</button>
-                    <button id="realPlayBtn" type="button" class="tactile-btn rounded-lg border border-emerald-300/40 bg-emerald-400/10 px-4 py-2.5 text-sm sm:text-base font-extrabold uppercase tracking-wider text-emerald-200">REAL PLAY</button>
-                </div>
-                <button id="jackpotDisplay" type="button" aria-label="Demo jackpot: Mini, 250 coins." class="jackpot-tier tactile-btn flex w-full sm:w-auto sm:min-w-[180px] items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-left">
-                    <span class="min-w-0">
-                        <span class="block text-[9px] font-extrabold uppercase tracking-widest text-slate-400">Demo jackpot</span>
-                        <span id="jackpotTierName" class="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-200">Mini</span>
-                    </span>
-                    <span id="jackpotValue" class="font-display text-sm sm:text-lg font-bold tabular-nums text-white">250</span>
-                    <svg class="h-4 w-4 shrink-0 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
-                    </svg>
-                </button>
-                <div class="basis-full text-[9px] text-slate-500">Demo mode uses browser-only virtual coins. Real mode uses your account wallet.</div>
-            </div>
         </header>
 
         <!-- CENTER STAGE: 5x3 Liquid Glass Slot Cabinet -->
         <main class="slot-stage relative my-auto">
             <!-- Dynamic Status / Multiplier Banner above Reels -->
-            <div class="flex items-center justify-between px-3 py-1.5 mb-2 rounded-xl liquid-glass text-xs sm:text-sm">
-                <div class="flex min-w-0 flex-1 items-center gap-2">
+            <div class="multiplier-row px-3 py-1.5 mb-2 rounded-xl liquid-glass text-xs sm:text-sm">
+                <div class="multiplier-row-status flex items-center gap-2">
                     <span class="shrink-0 px-2 py-0.5 rounded-md bg-amber-400/15 border border-amber-300/30 text-amber-200 font-bold text-[11px]">20 LINES</span>
                     <span id="statusBanner" role="status" aria-live="polite" class="min-w-0 text-slate-200 font-medium truncate">Align celestial relics or 3+ Eclipse Portals</span>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="multiplier-row-controls flex items-center">
+                    <button id="demoPlayBtn" type="button" class="deposit-cta rounded-lg font-extrabold uppercase tracking-wider">
+                        <span>DEMO</span>
+                        <span id="demoPlayStatus" class="demo-play-counter">15:00 READY</span>
+                    </button>
+                    <button id="realPlayBtn" type="button" class="tactile-btn rounded-lg border border-emerald-300/40 bg-emerald-400/10 font-extrabold uppercase tracking-wider text-emerald-200">REAL PLAY</button>
+                </div>
+                <div class="multiplier-row-badge flex items-center gap-2 shrink-0">
                     <span class="hidden sm:inline text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Multiplier</span>
                     <span id="globalMultiplierBadge" class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400/25 to-rose-500/25 border border-amber-300/40 font-display font-bold text-amber-200 text-xs sm:text-sm">1x</span>
                 </div>
@@ -981,7 +1218,7 @@
                     </div>
                     <div class="col-span-2 bg-black/40 border border-amber-300/20 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                         <div class="min-w-0 flex-1">
-                            <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-bold">COINS</div>
+                            <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-bold">BONUS</div>
                             <div id="bonusBalanceDisplay" class="font-display font-bold text-sm text-amber-100 tabular-nums">0</div>
                             <div id="bonusWagerDisplay" class="text-[9px] text-slate-400 leading-snug">First-purchase bonus available after a paid purchase</div>
                         </div>
@@ -1061,20 +1298,49 @@
     </div>
 
     <!-- AUTHENTICATION MODAL -->
-    <div id="authModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
-        <div role="dialog" aria-modal="true" aria-labelledby="authTitle" class="liquid-glass border border-amber-300/40 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
-                <div>
-                    <h2 id="authTitle" class="font-display font-bold text-lg sm:text-2xl champagne-text">YOUR AETHERIA ACCOUNT</h2>
-                    <p class="text-xs text-slate-400">Sign in with a secure email link.</p>
+    <div id="authModal" class="auth-overlay hidden fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6">
+        <div role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-describedby="authDescription" class="auth-card w-full max-w-md rounded-3xl shadow-2xl">
+            <div class="auth-card-header flex items-start justify-between gap-4 border-b px-5 py-5 sm:px-7">
+                <div class="flex min-w-0 items-center gap-3.5">
+                    <span class="auth-brand-mark" aria-hidden="true">✦</span>
+                    <div class="min-w-0">
+                        <p class="auth-kicker">Aetheria account</p>
+                        <h2 id="authTitle" class="auth-title font-display font-bold champagne-text">YOUR AETHERIA ACCOUNT</h2>
+                    </div>
                 </div>
-                <button id="closeAuthBtn" type="button" aria-label="Close sign-in window" class="tactile-btn w-9 h-9 rounded-xl flex items-center justify-center text-slate-200 hover:text-white font-bold">✕</button>
+                <button id="closeAuthBtn" type="button" aria-label="Close account window" class="auth-close-btn tactile-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-200 hover:text-white font-bold">✕</button>
             </div>
-            <form id="authForm" class="p-4 sm:p-6 space-y-4">
-                <label for="authEmail" class="block text-xs uppercase tracking-wider text-slate-300 font-bold">Email address</label>
-                <input id="authEmail" type="email" autocomplete="email" required class="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-white focus:border-amber-300 focus:outline-none">
-                <p id="authStatus" role="status" aria-live="polite" class="min-h-5 text-xs text-amber-200"></p>
-                <button id="sendMagicLinkBtn" type="submit" class="tactile-btn w-full px-4 py-3 rounded-xl text-sm font-extrabold uppercase text-amber-100">Email me a sign-in link</button>
+            <p id="authDescription" class="auth-description px-5 pt-4 sm:px-7">Sign up or sign in with email or phone and a password.</p>
+            <form id="authForm" class="space-y-4 px-5 pb-5 pt-3 sm:space-y-5 sm:px-7 sm:pb-7">
+                <div id="authMethodSelector" role="group" aria-label="Choose sign-in method" class="auth-methods grid grid-cols-2 gap-1.5">
+                    <button id="authEmailMethodBtn" type="button" aria-pressed="true" class="auth-method-btn tactile-btn">Email</button>
+                    <button id="authPhoneMethodBtn" type="button" aria-pressed="false" class="auth-method-btn tactile-btn">Phone</button>
+                </div>
+                <div id="authEmailField">
+                    <label for="authEmail" class="auth-field-label">Email address</label>
+                    <input id="authEmail" type="email" autocomplete="email" required class="auth-input w-full border bg-black/40 px-3 py-2.5 text-white focus:border-amber-300 focus:outline-none">
+                </div>
+                <div id="authPhoneField" class="hidden">
+                    <label for="authPhone" class="auth-field-label">Phone number</label>
+                    <input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" class="auth-input w-full border bg-black/40 px-3 py-2.5 text-white focus:border-amber-300 focus:outline-none">
+                    <p class="mt-2 text-[11px] leading-relaxed text-slate-400">Choose your country, then enter your phone number.</p>
+                </div>
+                <div id="authPasswordField">
+                    <div class="mb-2 flex items-center justify-between gap-3">
+                        <label id="authPasswordLabel" for="authPassword" class="auth-field-label mb-0">Password</label>
+                        <button id="authForgotPasswordBtn" type="button" class="auth-forgot-btn">Forgot password?</button>
+                    </div>
+                    <div class="auth-password-wrap">
+                        <input id="authPassword" type="password" autocomplete="new-password" minlength="6" required class="auth-input w-full border bg-black/40 px-3 py-2.5 text-white focus:border-amber-300 focus:outline-none">
+                        <button id="authPasswordToggleBtn" type="button" aria-label="Show password" aria-pressed="false" class="auth-password-toggle">Show</button>
+                    </div>
+                </div>
+                <p id="authStatus" role="status" aria-live="polite" class="min-h-5 text-xs leading-relaxed text-amber-200"></p>
+                <button id="submitAuthBtn" type="submit" class="auth-submit-btn w-full px-4 py-3 font-extrabold uppercase">Sign in</button>
+                <div id="authModeSwitch" class="auth-mode-switch flex flex-wrap items-center justify-center gap-1.5 border-t border-white/8 pt-4">
+                    <span id="authIntentPrompt">New to Aetheria?</span>
+                    <button id="authIntentToggleBtn" type="button" class="auth-mode-link">Create account</button>
+                </div>
             </form>
         </div>
     </div>
@@ -1533,24 +1799,28 @@
         const audio = new CelestialAudio();
 
         // --- 3. GAME STATE & CONFIGURATION ---
-        const JACKPOT_TIERS = [
-            { name: 'Mini', amount: 250 },
-            { name: 'Minor', amount: 1250 },
-            { name: 'Major', amount: 12500 },
-            { name: 'Grand', amount: 100000 }
-        ];
         const BET_LEVELS = [0.40, 1.00, 2.00, 5.00, 10.00, 20.00, 50.00, 100.00];
         const DEMO_WINDOW_MS = 15 * 60 * 1000;
         const DEMO_CYCLE_MS = 60 * 60 * 1000;
+        const IDLE_DEMO_DELAY_MS = 15 * 1000;
+        const IDLE_DEMO_REPEAT_MS = 9 * 1000;
+        const DEMO_SIGNUP_PROMPT_DELAY_MS = 3 * 60 * 1000;
         const DEMO_STORAGE_KEY = 'aetheriaDemoWindowV1';
         const PENDING_PAID_SPIN_KEY = 'aetheriaPendingPaidSpinV1';
-        let jackpotTierIndex = 0;
+        let idleDemoTimer = null;
+        let demoSignupPromptTimer = null;
+        let lastPlayerActivityAt = Date.now();
+        let demoSignupPromptShown = false;
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const authCallbackType = new URLSearchParams(window.location.hash.slice(1)).get('type') ||
+            new URLSearchParams(window.location.search).get('type');
         const supabaseConfig = window.AETHERIA_SUPABASE_CONFIG;
         const supabaseClient = window.supabase?.createClient && supabaseConfig?.publishableKey
             ? window.supabase.createClient(supabaseConfig.url, supabaseConfig.publishableKey)
             : null;
         let authSubscription = null;
+        let authMethod = 'email';
+        let authIntent = 'signin';
         let paymentVerificationInProgress = false;
         function loadPendingPaidSpin() {
             try {
@@ -1666,14 +1936,27 @@
             accountBtn: document.getElementById('accountBtn'),
             authModal: document.getElementById('authModal'),
             authForm: document.getElementById('authForm'),
+            authTitle: document.getElementById('authTitle'),
+            authDescription: document.getElementById('authDescription'),
+            authModeSwitch: document.getElementById('authModeSwitch'),
+            authIntentPrompt: document.getElementById('authIntentPrompt'),
+            authIntentToggleBtn: document.getElementById('authIntentToggleBtn'),
+            authMethodSelector: document.getElementById('authMethodSelector'),
+            authEmailMethodBtn: document.getElementById('authEmailMethodBtn'),
+            authPhoneMethodBtn: document.getElementById('authPhoneMethodBtn'),
+            authEmailField: document.getElementById('authEmailField'),
             authEmail: document.getElementById('authEmail'),
+            authPhoneField: document.getElementById('authPhoneField'),
+            authPhone: document.getElementById('authPhone'),
+            authPasswordField: document.getElementById('authPasswordField'),
+            authPasswordLabel: document.getElementById('authPasswordLabel'),
+            authPassword: document.getElementById('authPassword'),
+            authPasswordToggleBtn: document.getElementById('authPasswordToggleBtn'),
+            authForgotPasswordBtn: document.getElementById('authForgotPasswordBtn'),
             authStatus: document.getElementById('authStatus'),
             closeAuthBtn: document.getElementById('closeAuthBtn'),
-            sendMagicLinkBtn: document.getElementById('sendMagicLinkBtn'),
+            submitAuthBtn: document.getElementById('submitAuthBtn'),
             topDepositBtn: document.getElementById('topDepositBtn'),
-            jackpotDisplay: document.getElementById('jackpotDisplay'),
-            jackpotTierName: document.getElementById('jackpotTierName'),
-            jackpotValue: document.getElementById('jackpotValue'),
             walletToggleBtn: document.getElementById('walletToggleBtn'),
             coinPurchaseModal: document.getElementById('coinPurchaseModal'),
             purchaseAmount: document.getElementById('purchaseAmount'),
@@ -1714,6 +1997,16 @@
             closePaytableBtn: document.getElementById('closePaytableBtn')
         };
 
+        const authPhoneWidget = typeof window.intlTelInput === 'function'
+            ? window.intlTelInput(els.authPhone, {
+                countrySearch: true,
+                countrySelectorMode: 'AUTO',
+                separateDialCode: true,
+                dropdownParent: document.body,
+                loadUtils: () => import('https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/utils.js')
+            })
+            : null;
+
         // --- 4. HELPER UTILITIES ---
         function formatCoinValue(amount) {
             return amount.toLocaleString('en-KE', {
@@ -1746,6 +2039,10 @@
             if (mode === state.playMode) return true;
             if (mode === 'real') {
                 if (!state.accountUser || !state.walletLoaded || !state.accountWallet) return false;
+                if (idleDemoTimer !== null) {
+                    window.clearTimeout(idleDemoTimer);
+                    idleDemoTimer = null;
+                }
                 if (!state.demoWalletSnapshot) state.demoWalletSnapshot = snapshotDemoWallet();
                 state.playMode = 'real';
                 state.selectedWallet = 'coins';
@@ -1762,6 +2059,7 @@
                 state.playMode = 'demo';
             }
             updateHUD();
+            if (mode === 'demo') scheduleIdleDemoSpin();
             return true;
         }
 
@@ -1884,7 +2182,7 @@
             const previousUserId = state.accountUser?.id;
             state.accountUser = user;
             els.accountBtn.textContent = user ? 'SIGN OUT' : 'SIGN IN';
-            els.accountBtn.setAttribute('aria-label', user ? `Sign out ${user.email}` : 'Sign in');
+            els.accountBtn.setAttribute('aria-label', user ? `Sign out ${user.email || user.phone || 'your account'}` : 'Sign in');
 
             if (!user) {
                 state.walletLoaded = false;
@@ -1905,7 +2203,7 @@
                     return;
                 }
                 await verifyReturnedPurchase();
-                els.authModal.classList.add('hidden');
+                if (authIntent !== 'reset') els.authModal.classList.add('hidden');
                 if (state.pendingRealMode || state.pendingPurchaseAfterSignIn) {
                     state.pendingRealMode = false;
                     setPlayMode('real');
@@ -1922,26 +2220,121 @@
             }
         }
 
-        function openAuthModal() {
-            els.authStatus.textContent = '';
+        function openAuthModal(intent = 'signin') {
+            authIntent = ['signup', 'signin', 'forgot', 'reset'].includes(intent) ? intent : 'signin';
+            if (authIntent === 'signup') {
+                demoSignupPromptShown = true;
+                if (demoSignupPromptTimer !== null) {
+                    window.clearTimeout(demoSignupPromptTimer);
+                    demoSignupPromptTimer = null;
+                }
+            }
+            const titleByIntent = {
+                signup: 'CREATE YOUR AETHERIA ACCOUNT',
+                signin: 'WELCOME BACK',
+                forgot: 'RESET YOUR PASSWORD',
+                reset: 'CHOOSE A NEW PASSWORD'
+            };
+            const promptByIntent = {
+                signup: 'Already have an account?',
+                signin: 'New to Aetheria?',
+                forgot: 'Remember your password?'
+            };
+            els.authTitle.textContent = titleByIntent[authIntent];
+            els.authIntentPrompt.textContent = promptByIntent[authIntent] || '';
+            els.authIntentToggleBtn.textContent = authIntent === 'signup'
+                ? 'Sign in'
+                : authIntent === 'forgot' ? 'Back to sign in' : 'Create account';
+            els.authModeSwitch.classList.toggle('hidden', authIntent === 'reset');
+            setAuthMethod('email');
             els.authModal.classList.remove('hidden');
-            els.authEmail.focus();
+            if (authIntent === 'forgot' || authIntent === 'reset') els.authPassword.value = '';
+            (authIntent === 'reset' ? els.authPassword : els.authEmail).focus();
         }
 
-        function updateJackpotDisplay() {
-            const tier = JACKPOT_TIERS[jackpotTierIndex];
-            const amount = formatCoinValue(tier.amount);
-            els.jackpotTierName.textContent = tier.name;
-            els.jackpotValue.textContent = amount;
-            els.jackpotDisplay.setAttribute(
-                'aria-label',
-                `Demo jackpot: ${tier.name}, ${amount} coins.`
-            );
+        function setAuthMethod(method) {
+            authMethod = method;
+            setAuthPasswordVisibility(false);
+            const isEmail = method === 'email';
+            const credentialIntent = authIntent === 'signup' || authIntent === 'signin';
+            const showIdentity = authIntent !== 'reset';
+            els.authMethodSelector.classList.toggle('hidden', !credentialIntent);
+            els.authEmailField.classList.toggle('hidden', !showIdentity || !isEmail);
+            els.authPhoneField.classList.toggle('hidden', !showIdentity || isEmail);
+            els.authPasswordField.classList.toggle('hidden', authIntent === 'forgot');
+            els.authForgotPasswordBtn.classList.toggle('hidden', authIntent !== 'signin' || !isEmail);
+            els.authEmail.required = showIdentity && isEmail;
+            els.authPhone.required = showIdentity && !isEmail;
+            els.authPassword.required = authIntent !== 'forgot';
+            els.authPasswordLabel.textContent = authIntent === 'reset' ? 'New password' : 'Password';
+            els.authPassword.autocomplete = authIntent === 'signup' || authIntent === 'reset'
+                ? 'new-password'
+                : 'current-password';
+            els.authPhone.disabled = false;
+            if (authIntent === 'forgot') {
+                els.authDescription.textContent = "Enter your account email and we'll send you a password reset link.";
+            } else if (authIntent === 'reset') {
+                els.authDescription.textContent = 'Choose a new password for your Aetheria account.';
+            } else {
+                els.authDescription.textContent = isEmail
+                    ? authIntent === 'signup'
+                        ? 'Create an account with your email and a password.'
+                        : 'Sign in with your email and password.'
+                    : authIntent === 'signup'
+                        ? 'Create an account with your phone number and a password.'
+                        : 'Sign in with your phone number and password.';
+            }
+            els.authEmailMethodBtn.setAttribute('aria-pressed', String(isEmail));
+            els.authPhoneMethodBtn.setAttribute('aria-pressed', String(!isEmail));
+            els.authEmailMethodBtn.classList.toggle('active-toggle', isEmail);
+            els.authPhoneMethodBtn.classList.toggle('active-toggle', !isEmail);
+            els.submitAuthBtn.textContent = {
+                signup: 'Create account',
+                signin: 'Sign in',
+                forgot: 'Send reset link',
+                reset: 'Update password'
+            }[authIntent];
+            els.authStatus.textContent = '';
         }
 
-        function showNextJackpot() {
-            jackpotTierIndex = (jackpotTierIndex + 1) % JACKPOT_TIERS.length;
-            updateJackpotDisplay();
+        function setAuthPasswordVisibility(visible) {
+            els.authPassword.type = visible ? 'text' : 'password';
+            els.authPasswordToggleBtn.textContent = visible ? 'Hide' : 'Show';
+            els.authPasswordToggleBtn.setAttribute('aria-label', `${visible ? 'Hide' : 'Show'} password`);
+            els.authPasswordToggleBtn.setAttribute('aria-pressed', String(visible));
+        }
+
+        async function normalizedAuthPhone() {
+            if (!authPhoneWidget) {
+                const phone = els.authPhone.value.trim().replace(/[\s()-]/g, '');
+                if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+                    throw new Error('Enter a valid phone number in international format, including its country code.');
+                }
+                return phone;
+            }
+
+            try {
+                await authPhoneWidget.promise;
+            } catch (error) {
+                console.error('Unable to load international phone number validation data.', error);
+                throw new Error('Phone number validation is unavailable. Check your connection and try again.');
+            }
+
+            if (!authPhoneWidget.isValidNumber()) {
+                throw new Error('Enter a valid phone number for the selected country.');
+            }
+            const phone = authPhoneWidget.getNumber();
+            if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+                throw new Error('Enter a valid phone number for the selected country.');
+            }
+            return phone;
+        }
+
+        function authRedirectUrl() {
+            const redirectUrl = new URL(window.location.href);
+            redirectUrl.search = '';
+            redirectUrl.hash = '';
+            return redirectUrl.toString();
         }
 
         function getMaximumBonusBet() {
@@ -2033,21 +2426,25 @@
 
             if (!state.demoStorageAvailable) {
                 els.demoPlayBtn.disabled = true;
-                els.demoPlayBtn.textContent = 'DEMO PLAY';
-                els.demoPlayStatus.textContent = "Browser storage is unavailable or the saved timer is invalid. Enable storage or clear this site's saved data, then reload.";
+                els.demoPlayStatus.textContent = 'UNAVAILABLE';
+                els.demoPlayBtn.title = "Browser storage is unavailable or the saved demo timer is invalid. Enable storage or clear this site's saved data, then reload.";
+            } else if (state.playMode === 'real') {
+                els.demoPlayBtn.disabled = true;
+                els.demoPlayStatus.textContent = 'REAL MODE';
+                els.demoPlayBtn.title = 'Demo play is unavailable while using your account wallet.';
             } else if (state.demoActive) {
-                els.demoPlayBtn.disabled = state.spinning || state.playMode === 'real' || Boolean(state.pendingPaidSpin);
-                els.demoPlayBtn.textContent = 'DEMO PLAY';
-                els.demoPlayStatus.textContent = '15 minutes of virtual-coin play per hour.';
+                els.demoPlayBtn.disabled = state.spinning || Boolean(state.pendingPaidSpin);
+                els.demoPlayStatus.textContent = `${formatDemoTime(state.demoEndsAt - now)} LEFT`;
+                els.demoPlayBtn.title = 'Time remaining in your 15-minute demo window.';
             } else if (state.demoNextAvailableAt > now) {
                 const wait = formatDemoTime(state.demoNextAvailableAt - now);
                 els.demoPlayBtn.disabled = true;
-                els.demoPlayBtn.textContent = 'DEMO PLAY';
-                els.demoPlayStatus.textContent = `Next 15-minute demo window opens in ${wait}.`;
+                els.demoPlayStatus.textContent = `NEXT ${wait}`;
+                els.demoPlayBtn.title = `Next 15-minute demo window opens in ${wait}.`;
             } else {
-                els.demoPlayBtn.disabled = state.playMode === 'real' || Boolean(state.pendingPaidSpin);
-                els.demoPlayBtn.textContent = 'DEMO PLAY';
-                els.demoPlayStatus.textContent = 'Available now · 15 minutes per hour.';
+                els.demoPlayBtn.disabled = Boolean(state.pendingPaidSpin);
+                els.demoPlayStatus.textContent = '15:00 READY';
+                els.demoPlayBtn.title = 'Start a 15-minute demo session with virtual coins.';
             }
 
             const demoUnavailable = !state.demoStorageAvailable ||
@@ -2057,6 +2454,91 @@
                 (state.playMode === 'real'
                     ? !state.walletLoaded || Boolean(state.pendingPaidSpin && state.pendingPaidSpin.userId !== state.accountUser?.id)
                     : demoUnavailable);
+        }
+
+        function hasBlockingGameModal() {
+            return !els.authModal.classList.contains('hidden') ||
+                !els.coinPurchaseModal.classList.contains('hidden') ||
+                !els.paytableModal.classList.contains('hidden');
+        }
+
+        function scheduleIdleDemoSpin(delay = IDLE_DEMO_DELAY_MS) {
+            if (idleDemoTimer !== null) window.clearTimeout(idleDemoTimer);
+            idleDemoTimer = window.setTimeout(async () => {
+                idleDemoTimer = null;
+                const idleFor = Date.now() - lastPlayerActivityAt;
+                if (idleFor < IDLE_DEMO_DELAY_MS) {
+                    scheduleIdleDemoSpin(IDLE_DEMO_DELAY_MS - idleFor);
+                    return;
+                }
+                if (
+                    document.visibilityState !== 'visible' ||
+                    state.playMode !== 'demo' ||
+                    state.spinning ||
+                    state.autoPlayActive ||
+                    state.pendingPaidSpin ||
+                    hasBlockingGameModal()
+                ) {
+                    scheduleIdleDemoSpin();
+                    return;
+                }
+                if (!state.demoStorageAvailable) return;
+                if (!state.demoActive && state.demoNextAvailableAt > Date.now()) {
+                    scheduleIdleDemoSpin(state.demoNextAvailableAt - Date.now());
+                    return;
+                }
+                if (
+                    !state.inFreeSpins &&
+                    ((state.selectedWallet === 'bonus' && state.bonusBalance < BET_LEVELS[state.betIndex]) ||
+                        (state.selectedWallet !== 'bonus' && state.coinBalance < BET_LEVELS[state.betIndex]))
+                ) {
+                    return;
+                }
+
+                try {
+                    await spinReels();
+                } catch (error) {
+                    console.error('Unable to play the idle demo spin.', error);
+                } finally {
+                    scheduleIdleDemoSpin(IDLE_DEMO_REPEAT_MS);
+                }
+            }, Math.max(0, delay));
+        }
+
+        function maybeShowDemoSignupPrompt() {
+            demoSignupPromptTimer = null;
+            if (!state.demoActive || state.accountUser || demoSignupPromptShown) return;
+            if (
+                document.visibilityState !== 'visible' ||
+                state.spinning ||
+                Date.now() - lastPlayerActivityAt < IDLE_DEMO_DELAY_MS ||
+                hasBlockingGameModal()
+            ) {
+                demoSignupPromptTimer = window.setTimeout(maybeShowDemoSignupPrompt, IDLE_DEMO_DELAY_MS);
+                return;
+            }
+
+            demoSignupPromptShown = true;
+            if (state.autoPlayActive) stopAutoplay();
+            openAuthModal('signup');
+            els.authStatus.textContent = 'Ready for more? Create an account to unlock your account wallet and real play.';
+        }
+
+        function scheduleDemoSignupPrompt() {
+            if (demoSignupPromptTimer !== null) window.clearTimeout(demoSignupPromptTimer);
+            demoSignupPromptTimer = null;
+            if (!state.demoActive || state.accountUser || demoSignupPromptShown) return;
+
+            const promptAt = state.demoStartedAt + DEMO_SIGNUP_PROMPT_DELAY_MS;
+            demoSignupPromptTimer = window.setTimeout(
+                maybeShowDemoSignupPrompt,
+                Math.max(0, promptAt - Date.now())
+            );
+        }
+
+        function notePlayerActivity() {
+            lastPlayerActivityAt = Date.now();
+            scheduleIdleDemoSpin();
         }
 
         function startDemoSession() {
@@ -2083,12 +2565,13 @@
             state.demoNextAvailableAt = record.nextAvailableAt;
             state.demoActive = true;
             updateHUD();
+            scheduleDemoSignupPrompt();
             return true;
         }
 
         function updateHUD() {
             updateDemoAccess();
-            els.accountBtn.title = state.accountUser?.email || 'Sign in';
+            els.accountBtn.title = state.accountUser?.email || state.accountUser?.phone || 'Sign in';
             els.balance.textContent = formatCoinValue(state.coinBalance);
             els.bonusBalance.textContent = formatCoinValue(state.bonusBalance);
             els.bet.textContent = formatCoinValue(BET_LEVELS[state.betIndex]);
@@ -2137,9 +2620,7 @@
             }
             if (state.playMode === 'real') {
                 els.modeLabel.textContent = state.inFreeSpins ? 'ECLIPSE FREE SPINS · REAL' : 'REAL PLAY';
-                els.demoPlayStatus.textContent = state.accountUser?.email
-                    ? `Signed in as ${state.accountUser.email} · account wallet`
-                    : 'Sign in to load your account wallet.';
+                els.demoPlayStatus.textContent = 'REAL MODE';
                 els.demoPlayBtn.disabled = true;
             }
             const controlsLocked = state.spinning || Boolean(state.pendingPaidSpin);
@@ -3024,11 +3505,6 @@
             setPlayMode('demo');
             spinReels();
         });
-        els.jackpotDisplay.addEventListener('click', () => {
-            audio.playButtonTick();
-            showNextJackpot();
-        });
-
         els.spinBtn.addEventListener('click', () => {
             if (state.autoPlayActive) {
                 stopAutoplay();
@@ -3208,28 +3684,88 @@
             }
         });
 
+        els.authEmailMethodBtn.addEventListener('click', () => setAuthMethod('email'));
+        els.authPhoneMethodBtn.addEventListener('click', () => setAuthMethod('phone'));
+        els.authPasswordToggleBtn.addEventListener('click', () => {
+            setAuthPasswordVisibility(els.authPassword.type === 'password');
+        });
+        els.authIntentToggleBtn.addEventListener('click', () => {
+            openAuthModal(authIntent === 'signup' || authIntent === 'forgot' ? 'signin' : 'signup');
+        });
+        els.authForgotPasswordBtn.addEventListener('click', () => openAuthModal('forgot'));
         els.authForm.addEventListener('submit', async (event) => {
             event.preventDefault();
             if (!supabaseClient) {
                 els.authStatus.textContent = 'Supabase is not configured. Check the client setup.';
                 return;
             }
-            const email = els.authEmail.value.trim();
-            els.sendMagicLinkBtn.disabled = true;
-            els.authStatus.textContent = 'Sending your secure sign-in link...';
+
+            els.submitAuthBtn.disabled = true;
+            els.authEmailMethodBtn.disabled = true;
+            els.authPhoneMethodBtn.disabled = true;
             try {
-                const redirectTo = `${window.location.origin}${window.location.pathname}`;
-                const { error } = await supabaseClient.auth.signInWithOtp({
-                    email,
-                    options: { emailRedirectTo: redirectTo }
-                });
-                if (error) throw error;
-                els.authStatus.textContent = 'Check your email for the sign-in link.';
+                if (authIntent === 'forgot') {
+                    els.authStatus.textContent = 'Sending password reset link...';
+                    const { error } = await supabaseClient.auth.resetPasswordForEmail(
+                        els.authEmail.value.trim(),
+                        { redirectTo: authRedirectUrl() }
+                    );
+                    if (error) throw error;
+                    els.authStatus.textContent = 'If an account exists for this email, a password reset link has been sent.';
+                    return;
+                }
+
+                if (authIntent === 'reset') {
+                    if (!state.accountUser) {
+                        throw new Error('This password reset link is invalid or expired. Request a new one.');
+                    }
+                    els.authStatus.textContent = 'Updating your password...';
+                    const { error } = await supabaseClient.auth.updateUser({
+                        password: els.authPassword.value
+                    });
+                    if (error) throw error;
+                    const callbackUrl = new URL(window.location.href);
+                    callbackUrl.searchParams.delete('code');
+                    callbackUrl.searchParams.delete('type');
+                    callbackUrl.hash = '';
+                    window.history.replaceState(
+                        {},
+                        document.title,
+                        `${callbackUrl.pathname}${callbackUrl.search}`
+                    );
+                    els.authModal.classList.add('hidden');
+                    els.statusBanner.textContent = 'Your password was updated successfully. You are signed in.';
+                    return;
+                }
+
+                const password = els.authPassword.value;
+                let credentials;
+                if (authMethod === 'email') {
+                    credentials = { email: els.authEmail.value.trim(), password };
+                } else {
+                    credentials = { phone: await normalizedAuthPhone(), password };
+                }
+
+                if (authIntent === 'signup') {
+                    els.authStatus.textContent = 'Creating your account...';
+                    const { data, error } = await supabaseClient.auth.signUp(credentials);
+                    if (error) throw error;
+                    if (!data.session) {
+                        throw new Error('No active session was returned. Disable email and phone confirmations in Supabase Auth for password-only access. If this account already exists, choose Sign in.');
+                    }
+                    els.authStatus.textContent = 'Account created. Signing you in...';
+                } else {
+                    els.authStatus.textContent = 'Signing you in...';
+                    const { error } = await supabaseClient.auth.signInWithPassword(credentials);
+                    if (error) throw error;
+                }
             } catch (error) {
-                console.error('Unable to send the sign-in link.', error);
-                els.authStatus.textContent = error.message || 'Unable to send the sign-in link. Try again.';
+                console.error('Unable to complete sign-in.', error);
+                els.authStatus.textContent = error.message || 'Unable to complete sign-in. Try again.';
             } finally {
-                els.sendMagicLinkBtn.disabled = false;
+                els.submitAuthBtn.disabled = false;
+                els.authEmailMethodBtn.disabled = false;
+                els.authPhoneMethodBtn.disabled = false;
             }
         });
 
@@ -3320,6 +3856,27 @@
             }
         });
 
+        document.addEventListener('pointerdown', notePlayerActivity, { passive: true });
+        document.addEventListener('keydown', notePlayerActivity);
+        document.addEventListener('input', notePlayerActivity);
+        document.addEventListener('scroll', notePlayerActivity, { capture: true, passive: true });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                if (idleDemoTimer !== null) {
+                    window.clearTimeout(idleDemoTimer);
+                    idleDemoTimer = null;
+                }
+                if (demoSignupPromptTimer !== null) {
+                    window.clearTimeout(demoSignupPromptTimer);
+                    demoSignupPromptTimer = null;
+                }
+                return;
+            }
+            lastPlayerActivityAt = Date.now();
+            scheduleIdleDemoSpin();
+            scheduleDemoSignupPrompt();
+        });
+
         async function initializeSupabase() {
             if (!supabaseClient) {
                 els.statusBanner.textContent = 'Demo mode is available. Real play needs a valid Supabase client configuration.';
@@ -3331,7 +3888,8 @@
                 els.statusBanner.textContent = 'Unable to restore your account session. Refresh and try again.';
                 return;
             }
-            authSubscription = supabaseClient.auth.onAuthStateChange((_event, session) => {
+            authSubscription = supabaseClient.auth.onAuthStateChange((event, session) => {
+                if (event === 'PASSWORD_RECOVERY') openAuthModal('reset');
                 void syncAuthState(session);
             }).data.subscription;
             await syncAuthState(data.session);
@@ -3342,14 +3900,23 @@
             buildInitialGrid();
             populatePaytableModal();
             updateHUD();
-            updateJackpotDisplay();
-            window.setInterval(showNextJackpot, 4000);
             window.setInterval(updateDemoAccess, 1000);
             animateCanvases();
-            if (new URLSearchParams(window.location.search).has('reference') && !state.accountUser) {
+            const query = new URLSearchParams(window.location.search);
+            if (query.has('reference') && !state.accountUser) {
                 els.statusBanner.textContent = 'Sign in to verify your Paystack payment.';
             }
             await initializeSupabase();
+            const authQuery = query.get('auth');
+            const recoveryType = authCallbackType ||
+                new URLSearchParams(window.location.hash.slice(1)).get('type');
+            if (recoveryType === 'recovery') {
+                openAuthModal('reset');
+            } else if ((authQuery === 'signup' || authQuery === 'signin') && !state.accountUser) {
+                openAuthModal(authQuery);
+            }
+            scheduleIdleDemoSpin();
+            scheduleDemoSignupPrompt();
         };
     </script>
 </body>

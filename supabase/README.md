@@ -53,7 +53,10 @@ In **Supabase → Authentication → URL Configuration**:
 - Set the Site URL to `https://eonix4099-glitch.github.io/vegabooks`.
 - Add `https://eonix4099-glitch.github.io/vegabooks/aetheria_celestial_fortune_slots.html` to the redirect URL allowlist.
 - For local testing, also allow `http://localhost:8000/aetheria_celestial_fortune_slots.html`.
-- Enable email magic-link sign-in.
+- Enable the Email provider and disable email confirmation for password-based sign-up/sign-in.
+- Password recovery sends a reset link by email; configure email delivery and keep the game page in the redirect URL allowlist above.
+- Phone sign-up/sign-in also uses passwords, with phone confirmation disabled to avoid SMS codes. Supabase still requires valid SMS-provider credentials (Twilio Account SID, Auth Token, and Message Service SID) before the Phone provider can be enabled; enter them privately in the Dashboard.
+- The phone picker includes the worldwide country list; phone numbers are validated and normalized to international format.
 
 In the Paystack Dashboard, configure the webhook URL:
 
@@ -71,6 +74,6 @@ Run the local engine and webhook-signature tests:
 node --test supabase/functions/_shared/slot-engine.test.mjs supabase/functions/_shared/paystack-signature.test.mjs
 ```
 
-Then test magic-link login, account wallet loading, a test-mode Paystack purchase, callback verification, webhook delivery, bonus wagering, and real spins. Do not announce live payments until the migration and all functions are deployed and these flows pass.
+Then test email/password sign-up/sign-in and forgot-password recovery, phone/password sign-up/sign-in, account wallet loading, a test-mode Paystack purchase, callback verification, webhook delivery, bonus wagering, and real spins. Do not announce live payments until the migration and all functions are deployed and these flows pass.
 
 The server allows up to 100 cascade tumbles in a single paid spin as a resource-safety bound. There are no cash-outs.
