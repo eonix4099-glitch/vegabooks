@@ -13,7 +13,7 @@ supabase login
 supabase link --project-ref uuokisgfxzcilaijuosk
 ```
 
-## 2. Apply the wallet migration
+## 2. Apply the database migrations
 
 Review the migration, then push it to the linked project:
 
@@ -21,7 +21,7 @@ Review the migration, then push it to the linked project:
 supabase db push
 ```
 
-This creates account-owned wallets, purchase and spin records, row-level security policies, and server-only credit/settlement functions.
+These migrations create account-owned wallets, purchase and spin records, row-level security policies, server-only credit/settlement functions, and the limited purchase-table permissions required by the `create-coin-purchase` Edge Function.
 
 ## 3. Add server secrets
 
