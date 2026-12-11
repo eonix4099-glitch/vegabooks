@@ -9,6 +9,8 @@ const publicFiles = [
   "admin.html",
   "aetheria_celestial_fortune_slots.html",
   "index.html",
+  "og-aetheria.png",
+  "og-funplay.png",
   "supabase-client-config.js",
 ];
 
