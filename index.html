@@ -261,7 +261,9 @@
 
     .games {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      max-width: 880px;
+      margin-inline: auto;
+      grid-template-columns: minmax(0, 1fr);
       gap: 16px;
       padding-bottom: 70px;
     }
@@ -392,8 +394,6 @@
     @media (max-width: 760px) {
       .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 58px; }
       .hero-art { min-height: 210px; }
-      .games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .game-card:last-child { display: none; }
     }
 
     @media (max-width: 520px) {
@@ -405,8 +405,6 @@
       .hero-art { min-height: 175px; }
       .star { font-size: 5.3rem; }
       .section-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
-      .games { grid-template-columns: 1fr; }
-      .game-card:last-child { display: flex; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -662,6 +660,22 @@
       transform: scale(1.08) translateY(-1%);
     }
 
+    .game-art-link {
+      position: relative;
+      display: block;
+      flex: 1 1 auto;
+      min-height: 160px;
+      overflow: hidden;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .game-art-link:focus-visible {
+      z-index: 2;
+      outline: 2px solid var(--gold);
+      outline-offset: -4px;
+    }
+
     .gameplay-effects {
       position: absolute;
       z-index: 1;
@@ -896,8 +910,6 @@
       .shell { width: min(100% - 36px, 1180px); }
       .hero { grid-template-columns: 1fr; gap: 32px; }
       .hero-art { min-height: 250px; }
-      .games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .game-card:last-child { display: flex; }
     }
 
     @media (max-width: 520px) {
@@ -1070,7 +1082,7 @@
       }
 
       .game-card { min-height: 0; flex-direction: row; border-radius: 14px; }
-      .game-art { width: 64px; min-height: 0; flex: 0 0 64px; border-right: 1px solid var(--line); border-bottom: 0; }
+      .game-art-link { min-height: 0; flex: 0 0 37%; border-right: 1px solid var(--line); }
       .game-icon { font-size: 2rem; }
       .game-tag { top: 6px; left: 4px; padding: 3px 4px; font-size: .47rem; letter-spacing: 0; }
       .game-info { min-width: 0; padding: 5px 9px; }
@@ -1080,8 +1092,7 @@
       .game-category:first-child .game-info h4 { font-size: clamp(.9rem, 4vw, 1.08rem); }
       .game-category:first-child .game-link:not(.disabled) { padding: 4px 9px; font-size: .78rem; }
       .game-category:first-child .game-info {
-        padding: 5px 9px 5px clamp(122px, 35vw, 140px);
-        background: linear-gradient(90deg, rgba(8, 10, 19, .08) 0%, rgba(8, 10, 19, .82) 37%, rgba(8, 10, 19, .97) 100%);
+        padding: 5px 9px;
       }
       .preview-machine { top: 10%; left: 7%; width: 30%; height: 80%; transform: none; }
       .preview-reels { gap: 2px; padding: 4px; border-radius: 9px; }
@@ -1113,7 +1124,7 @@
       .section-heading > p { max-width: 110px; font-size: .62rem; }
       .category-title { font-size: .48rem; }
       .games { gap: 5px; padding-bottom: 5px; }
-      .game-art { width: 56px; flex-basis: 56px; }
+      .game-art-link { flex-basis: 56px; }
       .game-tag { font-size: .42rem; }
       .game-info { padding: 3px 7px; }
       .game-info h4 { margin-bottom: 1px; font-size: .82rem; line-height: 1.05; }
@@ -1154,40 +1165,41 @@
           <p class="eyebrow">Find your next favorite</p>
           <h2 id="games-title">The game room</h2>
         </div>
-        <p>More games are on their way.</p>
       </div>
 
       <div class="games">
         <section class="game-category" aria-labelledby="slots-category-title">
           <h3 class="category-title" id="slots-category-title">Slots</h3>
           <article class="game-card">
-            <div class="gameplay-effects" aria-hidden="true">
-              <span class="preview-stamp">CONCEPT ART · NOT LIVE</span>
-              <div class="preview-machine">
-                <div class="preview-reels">
-                  <div class="preview-reel">
-                    <div class="preview-reel-symbols"><span>✦</span><span>☾</span><span>✧</span><span>◆</span><span>✦</span><span>☾</span></div>
+            <a class="game-art-link" href="aetheria_celestial_fortune_slots.html" aria-label="Open Aetheria: Celestial Fortune">
+              <div class="gameplay-effects" aria-hidden="true">
+                <span class="preview-stamp">CONCEPT ART · NOT LIVE</span>
+                <div class="preview-machine">
+                  <div class="preview-reels">
+                    <div class="preview-reel">
+                      <div class="preview-reel-symbols"><span>✦</span><span>☾</span><span>✧</span><span>◆</span><span>✦</span><span>☾</span></div>
+                    </div>
+                    <div class="preview-reel">
+                      <div class="preview-reel-symbols"><span>☾</span><span>✧</span><span>✦</span><span>◆</span><span>☾</span><span>✧</span></div>
+                    </div>
+                    <div class="preview-reel">
+                      <div class="preview-reel-symbols"><span>✧</span><span>◆</span><span>☾</span><span>✦</span><span>✧</span><span>◆</span></div>
+                    </div>
                   </div>
-                  <div class="preview-reel">
-                    <div class="preview-reel-symbols"><span>☾</span><span>✧</span><span>✦</span><span>◆</span><span>☾</span><span>✧</span></div>
-                  </div>
-                  <div class="preview-reel">
-                    <div class="preview-reel-symbols"><span>✧</span><span>◆</span><span>☾</span><span>✦</span><span>✧</span><span>◆</span></div>
-                  </div>
+                  <span class="preview-caption">AETHERIA · VISUAL TEASER</span>
                 </div>
-                <span class="preview-caption">AETHERIA · VISUAL TEASER</span>
+                <span class="preview-win">BIG WIN!</span>
+                <span class="preview-shimmer"></span>
+                <span class="burst-particle p1"></span>
+                <span class="burst-particle p2"></span>
+                <span class="burst-particle p3"></span>
+                <span class="burst-particle p4"></span>
+                <span class="burst-particle p5"></span>
+                <span class="burst-particle p6"></span>
+                <span class="burst-particle p7"></span>
+                <span class="burst-particle p8"></span>
               </div>
-              <span class="preview-win">BIG WIN!</span>
-              <span class="preview-shimmer"></span>
-              <span class="burst-particle p1"></span>
-              <span class="burst-particle p2"></span>
-              <span class="burst-particle p3"></span>
-              <span class="burst-particle p4"></span>
-              <span class="burst-particle p5"></span>
-              <span class="burst-particle p6"></span>
-              <span class="burst-particle p7"></span>
-              <span class="burst-particle p8"></span>
-            </div>
+            </a>
             <div class="game-info">
               <h4>Aetheria: Celestial Fortune</h4>
               <p>Find celestial relics, trigger cascading reels, and explore the eclipse realm.</p>
@@ -1196,35 +1208,6 @@
           </article>
         </section>
 
-        <section class="game-category" aria-labelledby="crash-category-title">
-          <h3 class="category-title" id="crash-category-title">Crash Games</h3>
-          <article class="game-card">
-            <div class="game-art crash">
-              <span class="game-tag soon">Coming soon</span>
-              <span class="game-icon" aria-hidden="true">↗</span>
-            </div>
-            <div class="game-info">
-              <h4>Crash</h4>
-              <p>A new kind of thrill is taking shape. Watch this space for the next game.</p>
-              <span class="game-link disabled" aria-label="Crash game, coming soon">In the works</span>
-            </div>
-          </article>
-        </section>
-
-        <section class="game-category" aria-labelledby="roulette-category-title">
-          <h3 class="category-title" id="roulette-category-title">Roulettes</h3>
-          <article class="game-card">
-            <div class="game-art">
-              <span class="game-tag soon">Coming soon</span>
-              <span class="game-icon" aria-hidden="true">◎</span>
-            </div>
-            <div class="game-info">
-              <h4>Roulette</h4>
-              <p>Roulette games are in the works. Check back to discover what comes next.</p>
-              <span class="game-link disabled">Stay tuned</span>
-            </div>
-          </article>
-        </section>
       </div>
     </section>
   </main>

@@ -3,6 +3,7 @@ import { handleOptions, jsonResponse } from "../_shared/http.ts";
 
 const USER_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PAGE_SIZE = 50;
+const MAX_WALLET_AMOUNT = 999999999999.99;
 const SUSPENSION_DURATIONS: Record<string, { hours: number; authDuration: string }> = {
   "1h": { hours: 1, authDuration: "1h" },
   "24h": { hours: 24, authDuration: "24h" },
@@ -187,6 +188,74 @@ async function setAccountStatus(
   return jsonResponse({ success: true, action, userId: targetId, expiresAt });
 }
 
+function walletAdjustmentAmount(value: unknown): string | null {
+  const raw = typeof value === "string"
+    ? value.trim()
+    : typeof value === "number" && Number.isFinite(value)
+    ? String(value)
+    : "";
+  if (!/^\d{1,12}(?:\.\d{1,2})?$/.test(raw)) return null;
+  const amount = Number(raw);
+  if (!Number.isFinite(amount) || amount > MAX_WALLET_AMOUNT) return null;
+  return amount.toFixed(2);
+}
+
+async function adjustWallet(
+  admin: ReturnType<typeof createServiceClient>,
+  actorId: string,
+  adminIds: Set<string>,
+  body: Record<string, unknown>,
+) {
+  const targetId = typeof body.userId === "string" ? body.userId.toLowerCase() : "";
+  if (!USER_ID_PATTERN.test(targetId)) {
+    return jsonResponse({ error: "Select a valid account." }, 400);
+  }
+  if (adminIds.has(targetId)) {
+    return jsonResponse({ error: "Admin accounts cannot be adjusted here." }, 400);
+  }
+
+  const coins = walletAdjustmentAmount(body.coins);
+  const bonus = walletAdjustmentAmount(body.bonus);
+  if (coins === null || bonus === null) {
+    return jsonResponse({ error: "Enter coin and bonus amounts with no more than two decimal places." }, 400);
+  }
+  if (Number(coins) === 0 && Number(bonus) === 0) {
+    return jsonResponse({ error: "Add a positive coin or bonus amount." }, 400);
+  }
+
+  const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+  if (reason.length < 3 || reason.length > 500) {
+    return jsonResponse({ error: "Enter a reason between 3 and 500 characters." }, 400);
+  }
+
+  const { data: target, error: targetError } = await admin.auth.admin.getUserById(targetId);
+  if (targetError) throw targetError;
+  if (!target.user) return jsonResponse({ error: "Account not found." }, 404);
+
+  const { data, error } = await admin.rpc("admin_adjust_coin_wallet", {
+    p_actor_user_id: actorId,
+    p_target_user_id: targetId,
+    p_coins: coins,
+    p_bonus: bonus,
+    p_reason: reason,
+  });
+  if (error?.code === "22003") {
+    return jsonResponse({ error: "The adjustment exceeds the supported wallet balance." }, 400);
+  }
+  if (error?.code === "22023") {
+    return jsonResponse({ error: error.message }, 400);
+  }
+  if (error) throw error;
+
+  return jsonResponse({
+    success: true,
+    userId: targetId,
+    coinsAdded: coins,
+    bonusAdded: bonus,
+    wallet: data?.wallet,
+  });
+}
+
 Deno.serve(async (request: Request) => {
   const preflight = handleOptions(request);
   if (preflight) return preflight;
@@ -217,6 +286,9 @@ Deno.serve(async (request: Request) => {
     }
     if (["suspend", "ban", "restore"].includes(body?.action)) {
       return await setAccountStatus(admin, user.id, adminIds, body);
+    }
+    if (body?.action === "adjust-wallet") {
+      return await adjustWallet(admin, user.id, adminIds, body);
     }
     return jsonResponse({ error: "Unknown admin action." }, 400);
   } catch (error) {

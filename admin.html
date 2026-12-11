@@ -60,6 +60,8 @@
         tr:last-child td { border-bottom: 0; }
         .identity { max-width: 240px; overflow-wrap: anywhere; }
         .identity small, .subtle { display: block; margin-top: 4px; color: #8e97aa; font-size: 10px; }
+        .wallet-adjust { display: grid; min-width: 260px; grid-template-columns: minmax(75px, 1fr) minmax(75px, 1fr) auto; align-items: center; gap: 5px; margin-top: 8px; }
+        .wallet-adjust input { min-width: 0; padding: 7px; font-size: 11px; }
         .status { display: inline-flex; padding: 5px 8px; border-radius: 999px; background: #34d39919; color: #86efac; font-size: 10px; font-weight: 800; text-transform: uppercase; }
         .status.suspended { background: #fbbf2419; color: #fcd34d; }
         .status.banned { background: #f8717119; color: #fca5a5; }
@@ -125,7 +127,7 @@
                         <input id="accountSearch" type="search" placeholder="Email, phone, ID, or referral code">
                     </div>
                     <div class="field">
-                        <label for="moderationReason">Reason for account action</label>
+                        <label for="moderationReason">Reason for admin action</label>
                         <input id="moderationReason" type="text" maxlength="500" placeholder="Required and audit logged">
                     </div>
                     <div class="field" style="max-width:170px">
@@ -139,6 +141,7 @@
                     </div>
                     <button id="refreshAccountsBtn" class="btn" type="button">Refresh</button>
                 </div>
+                <p class="note">Manual coin and bonus grants are additive and audit logged. Bonuses follow the standard 10× wagering and 7-day expiry rules.</p>
                 <div class="table-wrap">
                     <table>
                         <thead>
@@ -288,7 +291,13 @@
                 return `<tr>
                     <td class="identity">${escapeHtml(account.email || account.phone || 'No email or phone')}<small>${escapeHtml(account.id)} · joined ${escapeHtml(formatDate(account.createdAt))}</small></td>
                     <td><span class="status ${statusClass}">${status}</span>${statusNote ? `<small class="subtle">${statusNote}</small>` : ''}</td>
-                    <td>${escapeHtml(account.balance)} coins<small class="subtle">${escapeHtml(account.bonusBalance)} bonus</small></td>
+                    <td>${escapeHtml(account.balance)} coins<small class="subtle">${escapeHtml(account.bonusBalance)} bonus</small>
+                        <div class="wallet-adjust">
+                            <input type="number" min="0" step="0.01" placeholder="Coins +" data-wallet-coins aria-label="Coins to add for ${escapeHtml(account.email || account.phone || account.id)}">
+                            <input type="number" min="0" step="0.01" placeholder="Bonus +" data-wallet-bonus aria-label="Bonus to add for ${escapeHtml(account.email || account.phone || account.id)}">
+                            <button class="btn btn-small" type="button" data-account-action="adjust-wallet" data-user-id="${escapeHtml(account.id)}">Add</button>
+                        </div>
+                    </td>
                     <td>${escapeHtml(account.referralCode || '—')}</td>
                     <td><div class="actions">
                         <button class="btn btn-small" type="button" data-account-action="suspend" data-user-id="${escapeHtml(account.id)}">Suspend</button>
@@ -409,8 +418,40 @@
             const action = button.dataset.accountAction;
             const reason = els.moderationReason.value.trim();
             if (reason.length < 3) {
-                setMessage('Enter a reason before changing account access.', true);
+                setMessage('Enter a reason before performing this action.', true);
                 els.moderationReason.focus();
+                return;
+            }
+            if (action === 'adjust-wallet') {
+                const row = button.closest('tr');
+                const coins = row.querySelector('[data-wallet-coins]').value.trim() || '0';
+                const bonus = row.querySelector('[data-wallet-bonus]').value.trim() || '0';
+                const amountPattern = /^\d{1,12}(?:\.\d{1,2})?$/;
+                if (!amountPattern.test(coins) || !amountPattern.test(bonus)) {
+                    setMessage('Enter non-negative amounts with no more than two decimal places.', true);
+                    return;
+                }
+                if (Number(coins) === 0 && Number(bonus) === 0) {
+                    setMessage('Enter a coin or bonus amount to add.', true);
+                    return;
+                }
+                if (!window.confirm(`Add ${coins} coins and ${bonus} bonus credits to this account?`)) return;
+                button.disabled = true;
+                setMessage('Adding wallet credits...');
+                try {
+                    await adminRequest('adjust-wallet', {
+                        userId: button.dataset.userId,
+                        coins,
+                        bonus,
+                        reason,
+                    });
+                    await loadAccounts();
+                    setMessage('Wallet updated and audit logged.');
+                } catch (error) {
+                    setMessage(error.message || 'Unable to adjust the wallet.', true);
+                } finally {
+                    button.disabled = false;
+                }
                 return;
             }
             const question = action === 'ban'
