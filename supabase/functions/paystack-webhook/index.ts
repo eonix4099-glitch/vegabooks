@@ -17,6 +17,43 @@ Deno.serve(async (request: Request) => {
     }
 
     const event = JSON.parse(new TextDecoder().decode(rawBody));
+    if (event?.event === "charge.failed") {
+      const transaction = event.data;
+      const reference = transaction?.reference;
+      if (
+        typeof reference !== "string" ||
+        transaction?.status !== "failed" ||
+        !Number.isSafeInteger(transaction?.amount) ||
+        typeof transaction?.currency !== "string"
+      ) {
+        return jsonResponse({ error: "Invalid failed payment event." }, 400);
+      }
+
+      const admin = createServiceClient();
+      const { data: purchase, error: purchaseError } = await admin
+        .from("coin_purchases")
+        .select("amount_minor, currency, status")
+        .eq("reference", reference)
+        .maybeSingle();
+      if (purchaseError) throw purchaseError;
+      if (!purchase) return jsonResponse({ error: "Purchase not found." }, 404);
+      if (
+        purchase.amount_minor !== transaction.amount ||
+        purchase.currency !== transaction.currency
+      ) {
+        return jsonResponse({ error: "Payment amount does not match the purchase." }, 400);
+      }
+      if (purchase.status === "pending") {
+        const { error: updateError } = await admin
+          .from("coin_purchases")
+          .update({ status: "failed" })
+          .eq("reference", reference)
+          .eq("status", "pending");
+        if (updateError) throw updateError;
+      }
+      return jsonResponse({ received: true });
+    }
+
     if (event?.event !== "charge.success") return jsonResponse({ received: true });
 
     const transaction = event.data;

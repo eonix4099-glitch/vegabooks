@@ -67,7 +67,20 @@
         .status { display: inline-flex; padding: 5px 8px; border-radius: 999px; background: #34d39919; color: #86efac; font-size: 10px; font-weight: 800; text-transform: uppercase; }
         .status.suspended { background: #fbbf2419; color: #fcd34d; }
         .status.banned { background: #f8717119; color: #fca5a5; }
+        .status.pending { background: #fbbf2419; color: #fcd34d; }
+        .status.voided { background: #f8717119; color: #fca5a5; }
         .actions { display: flex; flex-wrap: wrap; gap: 5px; min-width: 170px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+        .kpi-card { min-width: 0; padding: 14px; border: 1px solid #ffffff16; border-radius: 12px; background: linear-gradient(145deg, #ffffff0b, #ffffff03); }
+        .kpi-card span { display: block; color: #aeb5c5; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+        .kpi-card strong { display: block; margin-top: 8px; color: #f3daa4; font-size: 22px; font-variant-numeric: tabular-nums; }
+        .referral-config { display: grid; grid-template-columns: repeat(4, minmax(130px, 1fr)); align-items: end; gap: 10px; margin: 16px 0; padding: 16px; border: 1px solid #ffffff16; border-radius: 12px; background: #080b1380; }
+        .referral-config .field label { margin: 0 0 7px; }
+        .referral-config .field input { min-width: 0; }
+        .referral-config .reason-field { grid-column: span 3; }
+        .referral-config .config-note { grid-column: 1 / -1; color: #9da5b8; font-size: 11px; line-height: 1.5; }
+        .referral-table { min-width: 1100px; }
+        .referral-actions { display: flex; min-width: 150px; flex-wrap: wrap; gap: 5px; }
         .pagination { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 14px; color: #9da5b8; font-size: 12px; }
         @media (max-width: 640px) {
             .shell { width: min(100% - 20px, 1240px); padding-top: 18px; }
@@ -75,6 +88,10 @@
             .badge { display: none; }
             .console-head { align-items: start; flex-direction: column; }
             h1 { font-size: 18px; }
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .kpi-card strong { font-size: 19px; }
+            .referral-config { grid-template-columns: 1fr; }
+            .referral-config .reason-field { grid-column: auto; }
         }
     </style>
 </head>
@@ -177,12 +194,56 @@
             </section>
 
             <section id="referralsPanel" class="panel hidden">
-                <p class="note">Signup attribution only. Referrals do not automatically earn coins or trigger payments.</p>
+                <p class="note">Referral rewards are promotional bonus coins only. They are credited atomically after Paystack verifies a deposit and the referred user's live coin balance is credited. Referral bonuses never create Paystack transactions or payouts. Flagging or revoking voids pending rewards; previously credited bonuses are not clawed back.</p>
+                <div class="kpi-grid" aria-label="Referral analytics">
+                    <div class="kpi-card"><span>Active referrers</span><strong id="activeReferrersKpi">—</strong></div>
+                    <div class="kpi-card"><span>Referred signups</span><strong id="referredSignupsKpi">—</strong></div>
+                    <div class="kpi-card"><span>Qualifying deposits</span><strong id="qualifyingDepositsKpi">—</strong></div>
+                    <div class="kpi-card"><span>Bonus coins issued</span><strong id="bonusCoinsIssuedKpi">—</strong></div>
+                </div>
+                <form id="referralConfigForm" class="referral-config">
+                    <div class="field">
+                        <label for="referralBonusPercent">Bonus percentage (maximum 50%)</label>
+                        <input id="referralBonusPercent" type="number" min="0" max="50" step="0.01" required>
+                    </div>
+                    <div class="field">
+                        <label for="maxBonusPerDeposit">Max per deposit (coins)</label>
+                        <input id="maxBonusPerDeposit" type="number" min="0" step="10" placeholder="No cap">
+                    </div>
+                    <div class="field">
+                        <label for="maxBonusPerReferredUser">Max per referred user (coins)</label>
+                        <input id="maxBonusPerReferredUser" type="number" min="0" step="10" placeholder="No cap">
+                    </div>
+                    <div class="field">
+                        <label for="maxBonusPerReferrer">Max per referrer (coins)</label>
+                        <input id="maxBonusPerReferrer" type="number" min="0" step="10" placeholder="No cap">
+                    </div>
+                    <div class="field reason-field">
+                        <label for="referralAdminReason">Admin reason (required and audit logged)</label>
+                        <input id="referralAdminReason" type="text" maxlength="500" minlength="3" required placeholder="Required for configuration and moderation actions">
+                    </div>
+                    <button id="saveReferralConfigBtn" class="btn btn-primary" type="submit">Save reward rules</button>
+                    <p class="config-note">Default: 10%. Caps are applied after rounding rewards to the nearest 10 coins. Leave a cap blank for no cap. Referral bonuses use the existing 10× wagering and 7-day promotional-bonus rules.</p>
+                </form>
+                <div class="toolbar">
+                    <div class="field">
+                        <label for="referralSearch">Search ledger</label>
+                        <input id="referralSearch" type="search" maxlength="120" placeholder="Email, phone, user ID, or referral code">
+                    </div>
+                    <div class="field" style="max-width:240px">
+                        <label for="referralStatusFilter">Deposit status</label>
+                        <select id="referralStatusFilter">
+                            <option value="all">All statuses</option>
+                            <option value="pending_live_balance">Pending live balance</option>
+                            <option value="credited">Credited</option>
+                            <option value="voided">Voided</option>
+                        </select>
+                    </div>
+                    <button id="refreshReferralsBtn" class="btn" type="button">Filter</button>
+                </div>
                 <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr><th>Date</th><th>Referrer ID</th><th>New account ID</th><th>Code used</th></tr>
-                        </thead>
+                    <table class="referral-table">
+                        <thead><tr><th>Date</th><th>Referrer</th><th>Referred user</th><th>Qualifying deposit (coins)</th><th>Bonus %</th><th>Bonus coins</th><th>Status</th><th>Referral controls</th></tr></thead>
                         <tbody id="referralsBody"></tbody>
                     </table>
                 </div>
@@ -206,6 +267,7 @@
             accountsPage: 1,
             paymentsPage: 1,
             referralsPage: 1,
+            referralConfigDirty: false,
             accounts: [],
         };
         const els = {
@@ -219,6 +281,14 @@
             accountsPanel: document.getElementById('accountsPanel'),
             paymentsPanel: document.getElementById('paymentsPanel'),
             referralsPanel: document.getElementById('referralsPanel'),
+            referralConfigForm: document.getElementById('referralConfigForm'),
+            referralBonusPercent: document.getElementById('referralBonusPercent'),
+            maxBonusPerDeposit: document.getElementById('maxBonusPerDeposit'),
+            maxBonusPerReferredUser: document.getElementById('maxBonusPerReferredUser'),
+            maxBonusPerReferrer: document.getElementById('maxBonusPerReferrer'),
+            referralAdminReason: document.getElementById('referralAdminReason'),
+            referralSearch: document.getElementById('referralSearch'),
+            referralStatusFilter: document.getElementById('referralStatusFilter'),
             accountsBody: document.getElementById('accountsBody'),
             paymentsBody: document.getElementById('paymentsBody'),
             referralsBody: document.getElementById('referralsBody'),
@@ -334,14 +404,60 @@
         }
 
         async function loadReferrals() {
-            setMessage('Loading referrals...');
-            const result = await adminRequest('referrals', { page: state.referralsPage });
-            els.referralsBody.innerHTML = (result.referrals || []).map((referral) => `<tr>
-                <td>${escapeHtml(formatDate(referral.created_at))}</td>
-                <td class="identity">${escapeHtml(referral.referrer_id)}</td>
-                <td class="identity">${escapeHtml(referral.referred_user_id)}</td>
-                <td>${escapeHtml(referral.referral_code)}</td>
-            </tr>`).join('') || '<tr><td colspan="4" class="muted">No referrals recorded yet.</td></tr>';
+            setMessage('Loading referral analytics...');
+            const result = await adminRequest('referrals', {
+                page: state.referralsPage,
+                status: els.referralStatusFilter.value,
+                search: els.referralSearch.value.trim(),
+            });
+            const kpis = result.kpis || {};
+            document.getElementById('activeReferrersKpi').textContent =
+                Number(kpis.active_referrers || 0).toLocaleString();
+            document.getElementById('referredSignupsKpi').textContent =
+                Number(kpis.referred_signups || 0).toLocaleString();
+            document.getElementById('qualifyingDepositsKpi').textContent =
+                Number(kpis.qualifying_deposits || 0).toLocaleString();
+            document.getElementById('bonusCoinsIssuedKpi').textContent =
+                Number(kpis.bonus_coins_issued || 0).toLocaleString();
+
+            if (!state.referralConfigDirty && result.config) {
+                els.referralBonusPercent.value = result.config.bonus_percent;
+                els.maxBonusPerDeposit.value = result.config.max_bonus_per_deposit ?? '';
+                els.maxBonusPerReferredUser.value = result.config.max_bonus_per_referred_user ?? '';
+                els.maxBonusPerReferrer.value = result.config.max_bonus_per_referrer ?? '';
+            }
+
+            const statusLabels = {
+                pending_live_balance: 'Pending live balance',
+                credited: 'Credited',
+                voided: 'Voided',
+            };
+            els.referralsBody.innerHTML = (result.ledger || []).map((referral) => {
+                const status = statusLabels[referral.status] || referral.status;
+                const statusClass = referral.status === 'credited'
+                    ? ''
+                    : referral.status === 'voided' ? 'voided' : 'pending';
+                const actions = referral.referral_status === 'revoked'
+                    ? '<span class="status banned">Revoked</span>'
+                    : referral.referral_status === 'flagged'
+                        ? `<button class="btn btn-small" type="button" data-referral-action="unflag" data-referral-id="${escapeHtml(referral.referral_id)}">Clear flag</button>
+                           <button class="btn btn-small btn-danger" type="button" data-referral-action="revoke" data-referral-id="${escapeHtml(referral.referral_id)}">Revoke</button>`
+                        : `<button class="btn btn-small" type="button" data-referral-action="flag" data-referral-id="${escapeHtml(referral.referral_id)}">Flag</button>
+                           <button class="btn btn-small btn-danger" type="button" data-referral-action="revoke" data-referral-id="${escapeHtml(referral.referral_id)}">Revoke</button>`;
+                const bonusPercent = referral.status === 'credited'
+                    ? `${Number(referral.bonus_percent).toLocaleString(undefined, { maximumFractionDigits: 2 })}%`
+                    : '—';
+                return `<tr>
+                    <td>${escapeHtml(formatDate(referral.created_at))}<small class="subtle">${referral.credited_at ? `credited ${escapeHtml(formatDate(referral.credited_at))}` : ''}</small></td>
+                    <td class="identity">${escapeHtml(referral.referrer_label)}<small>${escapeHtml(referral.referrer_id)}</small></td>
+                    <td class="identity">${escapeHtml(referral.referred_user_label)}<small>${escapeHtml(referral.referred_user_id)}</small></td>
+                    <td>${Number(referral.qualifying_deposit_coins).toLocaleString()}</td>
+                    <td>${bonusPercent}</td>
+                    <td>${Number(referral.bonus_coins_credited).toLocaleString()}</td>
+                    <td><span class="status ${statusClass}">${escapeHtml(status)}</span>${referral.void_reason ? `<small class="subtle">${escapeHtml(referral.void_reason)}</small>` : ''}</td>
+                    <td><div class="referral-actions">${actions}</div></td>
+                </tr>`;
+            }).join('') || '<tr><td colspan="8" class="muted">No referral deposits match these filters.</td></tr>';
             updatePagination('referrals', result.page, result.page * result.pageSize < result.total);
             setMessage('');
         }
@@ -414,6 +530,85 @@
 
         els.accountSearch.addEventListener('input', () => renderAccounts(state.accounts));
         document.getElementById('refreshAccountsBtn').addEventListener('click', () => void loadAccounts());
+        for (const input of [
+            els.referralBonusPercent,
+            els.maxBonusPerDeposit,
+            els.maxBonusPerReferredUser,
+            els.maxBonusPerReferrer,
+        ]) {
+            input.addEventListener('input', () => {
+                state.referralConfigDirty = true;
+            });
+        }
+        els.referralConfigForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const button = document.getElementById('saveReferralConfigBtn');
+            button.disabled = true;
+            setMessage('Saving referral reward rules...');
+            try {
+                await adminRequest('update-referral-config', {
+                    bonusPercent: els.referralBonusPercent.value,
+                    maxBonusPerDeposit: els.maxBonusPerDeposit.value,
+                    maxBonusPerReferredUser: els.maxBonusPerReferredUser.value,
+                    maxBonusPerReferrer: els.maxBonusPerReferrer.value,
+                    reason: els.referralAdminReason.value.trim(),
+                });
+                state.referralConfigDirty = false;
+                await loadReferrals();
+                setMessage('Referral reward rules saved and audit logged.');
+            } catch (error) {
+                setMessage(error.message || 'Unable to save referral reward rules.', true);
+            } finally {
+                button.disabled = false;
+            }
+        });
+        document.getElementById('refreshReferralsBtn').addEventListener('click', () => {
+            state.referralsPage = 1;
+            void loadReferrals();
+        });
+        els.referralStatusFilter.addEventListener('change', () => {
+            state.referralsPage = 1;
+            void loadReferrals();
+        });
+        els.referralSearch.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                state.referralsPage = 1;
+                void loadReferrals();
+            }
+        });
+        els.referralsBody.addEventListener('click', async (event) => {
+            const button = event.target.closest('[data-referral-action]');
+            if (!button) return;
+            const action = button.dataset.referralAction;
+            const reason = els.referralAdminReason.value.trim();
+            if (reason.length < 3) {
+                setMessage('Enter a reason before moderating a referral.', true);
+                els.referralAdminReason.focus();
+                return;
+            }
+            const confirmation = action === 'revoke'
+                ? 'Revoke this referral? Pending rewards will be voided; credited bonuses will not be clawed back.'
+                : action === 'flag'
+                    ? 'Flag this referral? Pending rewards will be voided and future rewards blocked.'
+                    : 'Clear this flag? Previously voided rewards stay voided; future eligible deposits may earn bonuses.';
+            if (!window.confirm(confirmation)) return;
+            button.disabled = true;
+            setMessage('Updating referral status...');
+            try {
+                await adminRequest('moderate-referral', {
+                    referralId: button.dataset.referralId,
+                    moderationAction: action,
+                    reason,
+                });
+                await loadReferrals();
+                setMessage('Referral status updated and audit logged.');
+            } catch (error) {
+                setMessage(error.message || 'Unable to update referral status.', true);
+            } finally {
+                button.disabled = false;
+            }
+        });
         els.accountsBody.addEventListener('click', async (event) => {
             const button = event.target.closest('[data-account-action]');
             if (!button) return;

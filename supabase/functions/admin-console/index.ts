@@ -90,15 +90,20 @@ async function loadPayments(admin: ReturnType<typeof createServiceClient>, page:
   return { payments: data || [], total: count || 0, page, pageSize: PAGE_SIZE };
 }
 
-async function loadReferrals(admin: ReturnType<typeof createServiceClient>, page: number) {
-  const start = (page - 1) * PAGE_SIZE;
-  const { data, count, error } = await admin
-    .from("referrals")
-    .select("id,referrer_id,referred_user_id,referral_code,created_at", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range(start, start + PAGE_SIZE - 1);
+async function loadReferrals(
+  admin: ReturnType<typeof createServiceClient>,
+  page: number,
+  status: string,
+  search: string,
+) {
+  const { data, error } = await admin.rpc("admin_referral_dashboard", {
+    p_page: page,
+    p_page_size: PAGE_SIZE,
+    p_status: status,
+    p_search: search,
+  });
   if (error) throw error;
-  return { referrals: data || [], total: count || 0, page, pageSize: PAGE_SIZE };
+  return data;
 }
 
 async function setAccountStatus(
@@ -200,6 +205,99 @@ function walletAdjustmentAmount(value: unknown): string | null {
   return amount.toFixed(2);
 }
 
+function referralBonusPercent(value: unknown): string | null {
+  const raw = typeof value === "string"
+    ? value.trim()
+    : typeof value === "number" && Number.isFinite(value)
+    ? String(value)
+    : "";
+  if (!/^\d{1,2}(?:\.\d{1,2})?$/.test(raw)) return null;
+  const amount = Number(raw);
+  if (!Number.isFinite(amount) || amount > 50) return null;
+  return amount.toFixed(2);
+}
+
+function referralBonusCap(value: unknown): string | null | undefined {
+  if (value === undefined) return undefined;
+  const raw = typeof value === "string"
+    ? value.trim()
+    : typeof value === "number" && Number.isFinite(value)
+    ? String(value)
+    : value === null ? "" : undefined;
+  if (raw === undefined) return undefined;
+  if (!raw) return null;
+  const amount = walletAdjustmentAmount(raw);
+  if (amount === null || Number(amount) % 10 !== 0) return undefined;
+  return amount;
+}
+
+async function updateReferralConfig(
+  admin: ReturnType<typeof createServiceClient>,
+  actorId: string,
+  body: Record<string, unknown>,
+) {
+  const bonusPercent = referralBonusPercent(body.bonusPercent);
+  const maxPerDeposit = referralBonusCap(body.maxBonusPerDeposit);
+  const maxPerReferredUser = referralBonusCap(body.maxBonusPerReferredUser);
+  const maxPerReferrer = referralBonusCap(body.maxBonusPerReferrer);
+  const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+  if (
+    bonusPercent === null ||
+    maxPerDeposit === undefined ||
+    maxPerReferredUser === undefined ||
+    maxPerReferrer === undefined
+  ) {
+    return jsonResponse({
+      error: "Enter a bonus percentage from 0% to 50% and caps in multiples of 10 coins, or leave a cap blank.",
+    }, 400);
+  }
+  if (reason.length < 3 || reason.length > 500) {
+    return jsonResponse({ error: "Enter a reason between 3 and 500 characters." }, 400);
+  }
+
+  const { data, error } = await admin.rpc("admin_update_referral_config", {
+    p_actor_user_id: actorId,
+    p_bonus_percent: bonusPercent,
+    p_max_bonus_per_deposit: maxPerDeposit,
+    p_max_bonus_per_referred_user: maxPerReferredUser,
+    p_max_bonus_per_referrer: maxPerReferrer,
+    p_reason: reason,
+  });
+  if (error?.code === "22023") return jsonResponse({ error: error.message }, 400);
+  if (error) throw error;
+  return jsonResponse({ success: true, config: data });
+}
+
+async function moderateReferral(
+  admin: ReturnType<typeof createServiceClient>,
+  actorId: string,
+  body: Record<string, unknown>,
+) {
+  const referralId = typeof body.referralId === "string" ? body.referralId.toLowerCase() : "";
+  const moderationAction = typeof body.moderationAction === "string" ? body.moderationAction : "";
+  const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+  if (!USER_ID_PATTERN.test(referralId)) {
+    return jsonResponse({ error: "Select a valid referral." }, 400);
+  }
+  if (!["flag", "unflag", "revoke"].includes(moderationAction)) {
+    return jsonResponse({ error: "Choose flag, unflag, or revoke." }, 400);
+  }
+  if (reason.length < 3 || reason.length > 500) {
+    return jsonResponse({ error: "Enter a reason between 3 and 500 characters." }, 400);
+  }
+
+  const { data, error } = await admin.rpc("admin_moderate_referral", {
+    p_actor_user_id: actorId,
+    p_referral_id: referralId,
+    p_action: moderationAction,
+    p_reason: reason,
+  });
+  if (error?.code === "22023") return jsonResponse({ error: error.message }, 400);
+  if (error?.code === "P0002") return jsonResponse({ error: error.message }, 404);
+  if (error) throw error;
+  return jsonResponse({ success: true, result: data });
+}
+
 async function adjustWallet(
   admin: ReturnType<typeof createServiceClient>,
   actorId: string,
@@ -282,7 +380,21 @@ Deno.serve(async (request: Request) => {
       return jsonResponse(await loadPayments(admin, requestedPage(body.page)));
     }
     if (body?.action === "referrals") {
-      return jsonResponse(await loadReferrals(admin, requestedPage(body.page)));
+      const status = typeof body.status === "string" ? body.status : "all";
+      if (!["all", "pending_live_balance", "credited", "voided"].includes(status)) {
+        return jsonResponse({ error: "Choose a valid referral status filter." }, 400);
+      }
+      const search = typeof body.search === "string" ? body.search.trim() : "";
+      if (search.length > 120) {
+        return jsonResponse({ error: "Referral search is too long." }, 400);
+      }
+      return jsonResponse(await loadReferrals(admin, requestedPage(body.page), status, search));
+    }
+    if (body?.action === "update-referral-config") {
+      return await updateReferralConfig(admin, user.id, body);
+    }
+    if (body?.action === "moderate-referral") {
+      return await moderateReferral(admin, user.id, body);
     }
     if (["suspend", "ban", "restore"].includes(body?.action)) {
       return await setAccountStatus(admin, user.id, adminIds, body);

@@ -62,6 +62,22 @@ Deno.serve(async (request: Request) => {
 
     const transaction = result.data;
     if (
+      transaction?.status === "failed" &&
+      transaction?.reference === reference &&
+      transaction?.amount === purchase.amount_minor &&
+      transaction?.currency === purchase.currency
+    ) {
+      const { error: failError } = await admin
+        .from("coin_purchases")
+        .update({ status: "failed" })
+        .eq("reference", reference)
+        .eq("user_id", user.id)
+        .eq("status", "pending");
+      if (failError) throw failError;
+      return jsonResponse({ status: "failed" });
+    }
+
+    if (
       transaction?.status !== "success" ||
       transaction?.reference !== reference ||
       transaction?.amount !== purchase.amount_minor ||
