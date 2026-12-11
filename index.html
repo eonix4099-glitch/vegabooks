@@ -655,7 +655,7 @@
       transition: transform .85s ease, filter .85s ease;
     }
 
-    .game-category:first-child .game-card.preview-spinning::before {
+    .game-category:first-child .game-card.preview-animating::before {
       filter: brightness(1.22) saturate(1.25);
       transform: scale(1.08) translateY(-1%);
     }
@@ -686,87 +686,32 @@
 
     .preview-machine {
       position: absolute;
-      top: 12%;
+      top: 5%;
       left: 50%;
-      width: min(72%, 440px);
-      height: 54%;
+      width: min(86%, 620px);
+      aspect-ratio: 936 / 562;
+      overflow: hidden;
+      border: 1px solid rgba(255, 224, 168, .56);
+      border-radius: 16px;
+      background: #10101b;
+      box-shadow: 0 0 38px rgba(173, 125, 255, .22), inset 0 1px rgba(255, 255, 255, .18);
       transform: translateX(-50%);
     }
 
-    .preview-reels {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      gap: clamp(7px, 1.2vw, 14px);
-      padding: clamp(7px, 1.2vw, 12px);
-      border: 1px solid rgba(255, 224, 168, .56);
-      border-radius: 18px;
-      background: linear-gradient(145deg, rgba(20, 15, 38, .95), rgba(38, 28, 61, .91));
-      box-shadow: 0 0 38px rgba(173, 125, 255, .22), inset 0 1px rgba(255, 255, 255, .18);
-      transform: perspective(800px) rotateX(3deg);
+    .preview-lobby-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+      filter: brightness(.92) saturate(.95);
+      transform: scale(1.02);
+      transition: filter 1.2s ease, transform 1.2s ease;
     }
 
-    .preview-reel {
-      position: relative;
-      flex: 1;
-      overflow: hidden;
-      border: 1px solid rgba(255, 239, 205, .2);
-      border-radius: 10px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .025));
-    }
-
-    .preview-reel-symbols {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      grid-template-rows: repeat(6, minmax(0, 1fr));
-      color: #ffe8ad;
-      font-size: clamp(1.3rem, 3.8vw, 2.8rem);
-      text-shadow: 0 0 18px rgba(255, 196, 123, .65);
-    }
-
-    .preview-reel-symbols span {
-      display: grid;
-      place-items: center;
-    }
-
-    .game-category:first-child .game-card.preview-spinning .preview-reel-symbols {
-      animation: preview-reel-spin .9s cubic-bezier(.16, .8, .26, 1) both;
-    }
-
-    .game-category:first-child .game-card.preview-spinning .preview-reel:nth-child(2) .preview-reel-symbols {
-      animation-delay: .08s;
-    }
-
-    .game-category:first-child .game-card.preview-spinning .preview-reel:nth-child(3) .preview-reel-symbols {
-      animation-delay: .16s;
-    }
-
-    .preview-caption {
-      position: absolute;
-      right: 0;
-      bottom: -19px;
-      left: 0;
-      color: rgba(255, 232, 173, .76);
-      font-size: .5rem;
-      font-weight: 800;
-      letter-spacing: .2em;
-      text-align: center;
-    }
-
-    .preview-stamp {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      padding: 5px 8px;
-      border: 1px solid rgba(255, 224, 168, .55);
-      border-radius: 999px;
-      color: #ffe8ad;
-      background: rgba(13, 11, 25, .75);
-      font-size: .56rem;
-      font-weight: 900;
-      letter-spacing: .14em;
-      text-shadow: 0 0 12px rgba(255, 210, 119, .55);
+    .game-category:first-child .game-card.preview-animating .preview-lobby-image {
+      filter: brightness(1.04) saturate(1.04);
+      transform: scale(1.09);
     }
 
     .preview-shimmer {
@@ -777,76 +722,14 @@
       transform: translateX(-80%);
     }
 
-    .game-category:first-child .game-card.preview-spinning .preview-shimmer {
+    .game-category:first-child .game-card.preview-animating .preview-shimmer {
       animation: preview-shimmer .9s ease-in-out;
-    }
-
-    .preview-win {
-      position: absolute;
-      top: 34%;
-      left: 50%;
-      color: #fff0a8;
-      font-size: clamp(1.45rem, 3.2vw, 2.25rem);
-      font-weight: 1000;
-      letter-spacing: .08em;
-      opacity: 0;
-      text-shadow: 0 0 10px #ffdf75, 0 0 28px #ff7bca, 0 3px 4px #100a20;
-      white-space: nowrap;
-      transform: translate(-50%, -50%) scale(.55) rotate(-5deg);
-    }
-
-    .game-category:first-child .game-card.preview-big-win .preview-win {
-      animation: preview-win-pop 1.75s cubic-bezier(.16, .8, .26, 1) both;
-    }
-
-    .burst-particle {
-      position: absolute;
-      top: 38%;
-      left: 50%;
-      width: 9px;
-      height: 14px;
-      border-radius: 3px;
-      background: var(--burst-color);
-      opacity: 0;
-      box-shadow: 0 0 10px var(--burst-color);
-      transform: translate(-50%, -50%);
-    }
-
-    .burst-particle.p1 { --burst-x: -135px; --burst-y: -78px; --burst-color: #ffda77; }
-    .burst-particle.p2 { --burst-x: 122px; --burst-y: -92px; --burst-color: #ff85c8; }
-    .burst-particle.p3 { --burst-x: -162px; --burst-y: 8px; --burst-color: #91eaff; }
-    .burst-particle.p4 { --burst-x: 156px; --burst-y: 22px; --burst-color: #a7f3c7; }
-    .burst-particle.p5 { --burst-x: -98px; --burst-y: 82px; --burst-color: #c6a5ff; }
-    .burst-particle.p6 { --burst-x: 110px; --burst-y: 85px; --burst-color: #ffd28b; }
-    .burst-particle.p7 { --burst-x: -55px; --burst-y: -105px; --burst-color: #ff9a9e; }
-    .burst-particle.p8 { --burst-x: 48px; --burst-y: 104px; --burst-color: #8df2df; }
-
-    .game-category:first-child .game-card.preview-big-win .burst-particle {
-      animation: preview-burst 1.25s cubic-bezier(.15, .65, .25, 1) both;
     }
 
     @keyframes preview-shimmer {
       0% { opacity: 0; transform: translateX(-80%); }
       25% { opacity: 1; }
       100% { opacity: 0; transform: translateX(80%); }
-    }
-
-    @keyframes preview-reel-spin {
-      0% { filter: blur(5px); transform: translateY(-33.333%); }
-      75% { filter: blur(1px); transform: translateY(4%); }
-      100% { filter: none; transform: translateY(0); }
-    }
-
-    @keyframes preview-win-pop {
-      0% { opacity: 0; transform: translate(-50%, -50%) scale(.55) rotate(-5deg); }
-      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(2deg); }
-      75% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scale(.95) rotate(0); }
-    }
-
-    @keyframes preview-burst {
-      0% { opacity: 1; transform: translate(-50%, -50%) scale(.4) rotate(0); }
-      100% { opacity: 0; transform: translate(var(--burst-x), var(--burst-y)) scale(.15) rotate(240deg); }
     }
 
     .game-category:first-child .game-info {
@@ -1096,19 +979,7 @@
         padding: 5px 9px 5px clamp(122px, 35vw, 140px);
         background: linear-gradient(90deg, rgba(8, 10, 19, .08) 0%, rgba(8, 10, 19, .82) 37%, rgba(8, 10, 19, .97) 100%);
       }
-      .preview-machine { top: 10%; left: 7%; width: 30%; height: 80%; transform: none; }
-      .preview-reels { gap: 2px; padding: 4px; border-radius: 9px; }
-      .preview-reel { border-radius: 5px; }
-      .preview-reel-symbols { font-size: clamp(.55rem, 3vw, .9rem); }
-      .preview-caption { display: none; }
-      .preview-stamp {
-        top: 5px;
-        right: 6px;
-        left: auto;
-        padding: 3px 5px;
-        font-size: .38rem;
-        letter-spacing: .06em;
-      }
+      .preview-machine { top: 10%; left: 7%; width: 35%; transform: none; }
 
       footer { flex: 0 0 auto; padding: 6px 0; font-size: .64rem; line-height: 1.2; }
       footer p { margin: 0; }
@@ -1174,31 +1045,10 @@
           <article class="game-card">
             <a class="game-art-link" href="/games/aetheria-celestial-fortune-slots" aria-label="Open Aetheria: Celestial Fortune">
               <div class="gameplay-effects" aria-hidden="true">
-                <span class="preview-stamp">CONCEPT ART · NOT LIVE</span>
                 <div class="preview-machine">
-                  <div class="preview-reels">
-                    <div class="preview-reel">
-                      <div class="preview-reel-symbols"><span>✦</span><span>☾</span><span>✧</span><span>◆</span><span>✦</span><span>☾</span></div>
-                    </div>
-                    <div class="preview-reel">
-                      <div class="preview-reel-symbols"><span>☾</span><span>✧</span><span>✦</span><span>◆</span><span>☾</span><span>✧</span></div>
-                    </div>
-                    <div class="preview-reel">
-                      <div class="preview-reel-symbols"><span>✧</span><span>◆</span><span>☾</span><span>✦</span><span>✧</span><span>◆</span></div>
-                    </div>
-                  </div>
-                  <span class="preview-caption">AETHERIA · VISUAL TEASER</span>
+                  <img class="preview-lobby-image" src="./aetheria-lobby-screenshot.jpg" alt="" decoding="async">
                 </div>
-                <span class="preview-win">BIG WIN!</span>
                 <span class="preview-shimmer"></span>
-                <span class="burst-particle p1"></span>
-                <span class="burst-particle p2"></span>
-                <span class="burst-particle p3"></span>
-                <span class="burst-particle p4"></span>
-                <span class="burst-particle p5"></span>
-                <span class="burst-particle p6"></span>
-                <span class="burst-particle p7"></span>
-                <span class="burst-particle p8"></span>
               </div>
             </a>
             <div class="game-info">
@@ -1222,26 +1072,18 @@
       if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
       let cycleTimer;
-      let spinTimer;
-      let winTimer;
+      let animationTimer;
 
       function clearPreview() {
         window.clearTimeout(cycleTimer);
-        window.clearTimeout(spinTimer);
-        window.clearTimeout(winTimer);
-        card.classList.remove('preview-spinning', 'preview-big-win');
+        window.clearTimeout(animationTimer);
+        card.classList.remove('preview-animating');
       }
 
       function runPreview() {
         if (document.visibilityState !== 'visible') return;
-        card.classList.add('preview-spinning');
-        spinTimer = window.setTimeout(() => {
-          card.classList.remove('preview-spinning');
-          if (document.visibilityState === 'visible' && Math.random() < .32) {
-            card.classList.add('preview-big-win');
-            winTimer = window.setTimeout(() => card.classList.remove('preview-big-win'), 1800);
-          }
-        }, 900);
+        card.classList.add('preview-animating');
+        animationTimer = window.setTimeout(() => card.classList.remove('preview-animating'), 900);
         cycleTimer = window.setTimeout(runPreview, 5000 + Math.random() * 5000);
       }
 

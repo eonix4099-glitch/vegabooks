@@ -7,6 +7,7 @@ const outputDirectory = resolve(projectRoot, "dist");
 const publicFiles = [
   "_redirects",
   "admin.html",
+  "aetheria-lobby-screenshot.jpg",
   "aetheria_celestial_fortune_slots.html",
   "index.html",
   "og-aetheria.png",
