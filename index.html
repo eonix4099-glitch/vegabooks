@@ -726,10 +726,203 @@
       animation: preview-shimmer .9s ease-in-out;
     }
 
+    .preview-celebration {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      --burst-origin-x: 50%;
+      --burst-origin-y: 38%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .preview-celebration::before {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at var(--burst-origin-x) calc(var(--burst-origin-y) - 8%), var(--celebration-color, #ffca45), transparent 55%);
+      content: "";
+      opacity: 0;
+    }
+
+    .preview-celebration::after {
+      position: absolute;
+      top: var(--burst-origin-y);
+      left: var(--burst-origin-x);
+      width: 22px;
+      height: 22px;
+      border: 3px solid var(--celebration-color, #ffca45);
+      border-radius: 50%;
+      box-shadow: 0 0 18px var(--celebration-color, #ffca45);
+      content: "";
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(.2);
+    }
+
+    .game-category:first-child .game-card.preview-celebrating .preview-celebration::before {
+      animation: preview-celebration-flash .8s ease-out both;
+    }
+
+    .game-category:first-child .game-card.preview-celebrating .preview-celebration::after {
+      animation: preview-impact-ring 1s cubic-bezier(.15, .65, .25, 1) both;
+    }
+
+    .preview-win {
+      position: absolute;
+      top: 18%;
+      left: 42%;
+      padding: .12em .48em .18em;
+      border: 1px solid rgba(255, 255, 255, .76);
+      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(105deg, #ffd94c, var(--celebration-color, #ff58ad), #65dcff);
+      box-shadow: 0 0 18px var(--celebration-color, #ff58ad), 0 0 42px rgba(255, 211, 76, .7);
+      font-size: clamp(1.25rem, 3vw, 2rem);
+      font-weight: 1000;
+      letter-spacing: .08em;
+      opacity: 0;
+      text-shadow: 0 2px 2px rgba(40, 12, 49, .85), 0 0 12px #fff;
+      white-space: nowrap;
+      transform: translate(-50%, -50%) scale(.55) rotate(-8deg);
+    }
+
+    .game-category:first-child .game-card.preview-celebrating .preview-win {
+      animation: preview-win-pop 1.8s cubic-bezier(.16, .8, .26, 1) both;
+    }
+
+    .preview-confetti {
+      position: absolute;
+      top: var(--burst-origin-y);
+      left: var(--burst-origin-x);
+      width: 8px;
+      height: 13px;
+      border-radius: 2px;
+      background: var(--confetti-color);
+      box-shadow: 0 0 10px var(--confetti-color);
+      opacity: 0;
+      transform: translate(-50%, -50%);
+    }
+
+    .preview-confetti.p1 { --confetti-x: -135px; --confetti-y: -78px; --confetti-color: #ffda77; }
+    .preview-confetti.p2 { --confetti-x: 122px; --confetti-y: -92px; --confetti-color: #ff85c8; }
+    .preview-confetti.p3 { --confetti-x: -162px; --confetti-y: 8px; --confetti-color: #91eaff; }
+    .preview-confetti.p4 { --confetti-x: 156px; --confetti-y: 22px; --confetti-color: #a7f3c7; }
+    .preview-confetti.p5 { --confetti-x: -98px; --confetti-y: 82px; --confetti-color: #c6a5ff; }
+    .preview-confetti.p6 { --confetti-x: 110px; --confetti-y: 85px; --confetti-color: #ffd28b; }
+    .preview-confetti.p7 { --confetti-x: -55px; --confetti-y: -105px; --confetti-color: #ff9a9e; }
+    .preview-confetti.p8 { --confetti-x: 48px; --confetti-y: 104px; --confetti-color: #8df2df; }
+
+    .game-category:first-child .game-card.preview-celebrating .preview-confetti {
+      animation: preview-confetti 1.5s cubic-bezier(.15, .65, .25, 1) both;
+    }
+
+    .preview-shard {
+      position: absolute;
+      top: var(--burst-origin-y);
+      left: var(--burst-origin-x);
+      width: 13px;
+      height: 18px;
+      background: var(--shard-color);
+      filter: drop-shadow(0 0 8px var(--shard-color));
+      clip-path: polygon(50% 0, 100% 100%, 8% 76%);
+      opacity: 0;
+    }
+
+    .preview-shard.p1 { --shard-x: -142px; --shard-y: -76px; --shard-color: #ff63aa; --shard-spin: 330deg; }
+    .preview-shard.p2 { --shard-x: 134px; --shard-y: -82px; --shard-color: #51e4ff; --shard-spin: 410deg; }
+    .preview-shard.p3 { --shard-x: -166px; --shard-y: 22px; --shard-color: #ffd950; --shard-spin: 280deg; }
+    .preview-shard.p4 { --shard-x: 165px; --shard-y: 32px; --shard-color: #9af4c5; --shard-spin: 520deg; }
+    .preview-shard.p5 { --shard-x: -92px; --shard-y: 91px; --shard-color: #c59aff; --shard-spin: 370deg; }
+    .preview-shard.p6 { --shard-x: 104px; --shard-y: 90px; --shard-color: #ff9a79; --shard-spin: 460deg; }
+
+    .game-category:first-child .game-card.preview-celebrating .preview-shard {
+      animation: preview-shatter 1.25s cubic-bezier(.15, .65, .25, 1) both;
+    }
+
+    .preview-coin {
+      position: absolute;
+      top: var(--burst-origin-y);
+      left: var(--burst-origin-x);
+      display: grid;
+      width: 22px;
+      height: 22px;
+      place-items: center;
+      border: 2px solid #fff1a4;
+      border-radius: 50%;
+      color: #8d5100;
+      background: radial-gradient(circle at 30% 25%, #fff8c4 0%, #ffc629 48%, #c66d08 100%);
+      box-shadow: 0 0 14px rgba(255, 206, 57, .9), inset -2px -2px 0 rgba(116, 56, 0, .28);
+      font-size: .65rem;
+      font-weight: 1000;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(.2);
+    }
+
+    .preview-coin::before { content: "✦"; }
+
+    .preview-coin.p1 { --coin-x: -105px; --coin-y: -46px; --coin-fall: 82px; }
+    .preview-coin.p2 { --coin-x: -48px; --coin-y: -102px; --coin-fall: 94px; }
+    .preview-coin.p3 { --coin-x: 54px; --coin-y: -96px; --coin-fall: 96px; }
+    .preview-coin.p4 { --coin-x: 112px; --coin-y: -40px; --coin-fall: 80px; }
+
+    .game-category:first-child .game-card.preview-celebrating .preview-coin {
+      animation: preview-coin-drop 1.55s cubic-bezier(.15, .65, .25, 1) both;
+    }
+
+    .game-category:first-child .game-card.preview-celebrating .preview-coin.p2 {
+      animation-delay: .08s;
+    }
+
+    .game-category:first-child .game-card.preview-celebrating .preview-coin.p3 {
+      animation-delay: .16s;
+    }
+
+    .game-category:first-child .game-card.preview-celebrating .preview-coin.p4 {
+      animation-delay: .24s;
+    }
+
     @keyframes preview-shimmer {
       0% { opacity: 0; transform: translateX(-80%); }
       25% { opacity: 1; }
       100% { opacity: 0; transform: translateX(80%); }
+    }
+
+    @keyframes preview-celebration-flash {
+      0% { opacity: 0; }
+      18% { opacity: .18; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes preview-impact-ring {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+      18% { opacity: .9; }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(12); }
+    }
+
+    @keyframes preview-win-pop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.55) rotate(-8deg); }
+      18% { opacity: 1; transform: translate(-50%, -50%) scale(1.14) rotate(4deg); }
+      38% { transform: translate(-50%, -50%) scale(.96) rotate(-2deg); }
+      76% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(.92) rotate(0); }
+    }
+
+    @keyframes preview-confetti {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.35) rotate(0); }
+      16% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--confetti-x), var(--confetti-y)) scale(.15) rotate(260deg); }
+    }
+
+    @keyframes preview-shatter {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(0); }
+      12% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(35deg); }
+      100% { opacity: 0; transform: translate(var(--shard-x), var(--shard-y)) scale(.12) rotate(var(--shard-spin)); }
+    }
+
+    @keyframes preview-coin-drop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotateY(0); }
+      16% { opacity: 1; transform: translate(calc(-50% + var(--coin-x)), calc(-50% + var(--coin-y))) scale(1.1) rotateY(360deg); }
+      62% { opacity: 1; transform: translate(calc(-50% + var(--coin-x)), calc(-50% + var(--coin-y))) scale(1) rotateY(720deg); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--coin-x)), calc(-50% + var(--coin-y) + var(--coin-fall))) scale(.45) rotateY(1080deg); }
     }
 
     .game-category:first-child .game-info {
@@ -980,6 +1173,29 @@
         background: linear-gradient(90deg, rgba(8, 10, 19, .08) 0%, rgba(8, 10, 19, .82) 37%, rgba(8, 10, 19, .97) 100%);
       }
       .preview-machine { top: 10%; left: 7%; width: 35%; transform: none; }
+      .preview-win { top: 14%; left: 18%; padding: .12em .3em .16em; font-size: clamp(.72rem, 3.2vw, .82rem); }
+      .preview-celebration { --burst-origin-x: 20%; --burst-origin-y: 38%; }
+      .preview-confetti { width: 6px; height: 9px; }
+      .preview-confetti.p1 { --confetti-x: -45px; --confetti-y: -30px; }
+      .preview-confetti.p2 { --confetti-x: 44px; --confetti-y: -38px; }
+      .preview-confetti.p3 { --confetti-x: -50px; --confetti-y: 0; }
+      .preview-confetti.p4 { --confetti-x: 52px; --confetti-y: 8px; }
+      .preview-confetti.p5 { --confetti-x: -35px; --confetti-y: 30px; }
+      .preview-confetti.p6 { --confetti-x: 40px; --confetti-y: 35px; }
+      .preview-confetti.p7 { --confetti-x: -18px; --confetti-y: -48px; }
+      .preview-confetti.p8 { --confetti-x: 18px; --confetti-y: 49px; }
+      .preview-shard { width: 9px; height: 13px; }
+      .preview-shard.p1 { --shard-x: -42px; --shard-y: -25px; }
+      .preview-shard.p2 { --shard-x: 40px; --shard-y: -32px; }
+      .preview-shard.p3 { --shard-x: -48px; --shard-y: 12px; }
+      .preview-shard.p4 { --shard-x: 48px; --shard-y: 18px; }
+      .preview-shard.p5 { --shard-x: -30px; --shard-y: 40px; }
+      .preview-shard.p6 { --shard-x: 32px; --shard-y: 42px; }
+      .preview-coin { width: 16px; height: 16px; font-size: .48rem; }
+      .preview-coin.p1 { --coin-x: -28px; --coin-y: -22px; --coin-fall: 36px; }
+      .preview-coin.p2 { --coin-x: -13px; --coin-y: -46px; --coin-fall: 42px; }
+      .preview-coin.p3 { --coin-x: 16px; --coin-y: -43px; --coin-fall: 44px; }
+      .preview-coin.p4 { --coin-x: 32px; --coin-y: -18px; --coin-fall: 34px; }
 
       footer { flex: 0 0 auto; padding: 6px 0; font-size: .64rem; line-height: 1.2; }
       footer p { margin: 0; }
@@ -1051,6 +1267,27 @@
                 <span class="preview-shimmer"></span>
               </div>
             </a>
+            <div class="preview-celebration" aria-hidden="true">
+              <span class="preview-confetti p1"></span>
+              <span class="preview-confetti p2"></span>
+              <span class="preview-confetti p3"></span>
+              <span class="preview-confetti p4"></span>
+              <span class="preview-confetti p5"></span>
+              <span class="preview-confetti p6"></span>
+              <span class="preview-confetti p7"></span>
+              <span class="preview-confetti p8"></span>
+              <span class="preview-shard p1"></span>
+              <span class="preview-shard p2"></span>
+              <span class="preview-shard p3"></span>
+              <span class="preview-shard p4"></span>
+              <span class="preview-shard p5"></span>
+              <span class="preview-shard p6"></span>
+              <span class="preview-coin p1"></span>
+              <span class="preview-coin p2"></span>
+              <span class="preview-coin p3"></span>
+              <span class="preview-coin p4"></span>
+              <span class="preview-win">BIG WIN!</span>
+            </div>
             <div class="game-info">
               <h4>Aetheria: Celestial Fortune</h4>
               <p>Find celestial relics, trigger cascading reels, and explore the eclipse realm.</p>
@@ -1073,18 +1310,35 @@
 
       let cycleTimer;
       let animationTimer;
+      let celebrationTimer;
+      const celebrationColors = ['#ff4e9b', '#34d9ff', '#9c5cff', '#ffb900', '#35e7a5'];
+      const celebrationSlogans = ['BIG WIN!', 'JACKPOT!', 'NICE HIT!', 'STAR POWER!', 'ON A ROLL!', "YOU'RE A STAR!"];
+      let lastSloganIndex = -1;
 
       function clearPreview() {
         window.clearTimeout(cycleTimer);
         window.clearTimeout(animationTimer);
-        card.classList.remove('preview-animating');
+        window.clearTimeout(celebrationTimer);
+        card.classList.remove('preview-animating', 'preview-celebrating');
+        card.style.removeProperty('--celebration-color');
       }
 
       function runPreview() {
         if (document.visibilityState !== 'visible') return;
-        card.classList.add('preview-animating');
+        const sloganIndex = lastSloganIndex < 0
+          ? Math.floor(Math.random() * celebrationSlogans.length)
+          : (lastSloganIndex + 1 + Math.floor(Math.random() * (celebrationSlogans.length - 1))) % celebrationSlogans.length;
+        lastSloganIndex = sloganIndex;
+        card.querySelector('.preview-win').textContent = celebrationSlogans[sloganIndex];
+        const color = celebrationColors[Math.floor(Math.random() * celebrationColors.length)];
+        card.style.setProperty('--celebration-color', color);
+        card.classList.add('preview-animating', 'preview-celebrating');
         animationTimer = window.setTimeout(() => card.classList.remove('preview-animating'), 900);
-        cycleTimer = window.setTimeout(runPreview, 5000 + Math.random() * 5000);
+        celebrationTimer = window.setTimeout(() => {
+          card.classList.remove('preview-celebrating');
+          card.style.removeProperty('--celebration-color');
+        }, 1800);
+        cycleTimer = window.setTimeout(runPreview, 5000 + Math.random() * 1200);
       }
 
       document.addEventListener('visibilitychange', () => {
