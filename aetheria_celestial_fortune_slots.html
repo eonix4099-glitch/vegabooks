@@ -2165,8 +2165,14 @@
                     return;
                 }
                 if (data?.status === 'paid') {
+                    if (!data.wallet) throw new Error('Payment was confirmed, but the account wallet could not be loaded.');
                     state.accountWallet = data.wallet;
-                    setPlayMode('real');
+                    state.walletLoaded = true;
+                    if (state.playMode === 'real') {
+                        applyAccountWallet(data.wallet);
+                    } else if (!setPlayMode('real')) {
+                        throw new Error('Payment was confirmed, but real play could not be restored.');
+                    }
                     els.statusBanner.textContent = 'Payment confirmed';
                     window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.hash}`);
                 } else {
@@ -2870,7 +2876,7 @@
             els.winToast.classList.remove('is-exiting');
             els.lastWin.textContent = formatCoinValue(0);
             clearWinHighlights();
-            els.statusBanner.textContent = 'Requesting a secure account spin...';
+            els.statusBanner.textContent = 'Channeling the stars...';
             updateHUD();
             audio.playSpinStart();
 
