@@ -38,7 +38,7 @@ export const CURRENCY_MINOR_UNIT_MULTIPLIERS = {
 };
 
 export const PAYSTACK_MINIMUM_LOCAL_PRICES = {
-  KES: 3,
+  KES: 50,
   USD: 2,
   NGN: 50,
   GHS: 0.1,

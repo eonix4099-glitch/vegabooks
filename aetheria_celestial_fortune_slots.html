@@ -2183,6 +2183,8 @@
             if (!coinPricing) throw new Error('Store pricing configuration is unavailable.');
             const countryCode = els.purchaseCountry.value;
             const bundles = coinPricing.getCoinBundles(countryCode);
+            const visibleBundles = bundles.filter((bundle) =>
+                !bundle.paystackSupported || bundle.paymentEligible);
             let selectedBundle = bundles.find((bundle) =>
                 bundle.multiplier === selectedPurchaseMultiplier && bundle.paymentEligible);
             if (!selectedBundle) {
@@ -2192,7 +2194,7 @@
             selectedPurchaseEligible = Boolean(selectedBundle);
             els.purchaseBundles.replaceChildren();
 
-            for (const bundle of bundles) {
+            for (const bundle of visibleBundles) {
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.dataset.tierMultiplier = String(bundle.multiplier);
@@ -2627,7 +2629,7 @@
         }
 
         function authRedirectUrl() {
-            return 'https://vegabooks.cseric069.workers.dev/aetheria_celestial_fortune_slots';
+            return 'https://vegabooks.cseric069.workers.dev/aetheria_celestial_fortune_slots.html';
         }
 
         function getMaximumBonusBet() {

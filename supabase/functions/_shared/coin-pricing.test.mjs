@@ -50,6 +50,15 @@ test("bundle tiers apply every multiplier and round coin awards to tens", () => 
   assert.ok(bundles.every(({ coins }) => Number.isInteger(coins) && coins % 10 === 0));
 });
 
+test("Kenya top-ups cannot be purchased below KES 50", () => {
+  const bundles = getCoinBundles("KE");
+  assert.equal(bundles[0].amount, 10);
+  assert.equal(bundles[0].paymentEligible, false);
+  assert.equal(bundles[0].minimumAmount, 50);
+  assert.equal(bundles[1].amount, 50);
+  assert.equal(bundles[1].paymentEligible, true);
+});
+
 test("unsupported currencies and Paystack minimums cannot be checked out", () => {
   assert.ok(getCoinBundles("CM").every(({ paymentEligible, paystackSupported }) =>
     !paymentEligible && !paystackSupported));

@@ -28,7 +28,7 @@ These migrations create account-owned wallets, multi-currency purchase and spin 
 In the Supabase Dashboard, open **Edge Functions → Secrets**, or set the values from PowerShell:
 
 ```powershell
-supabase secrets set PAYSTACK_SECRET_KEY="<Paystack secret key>" PAYSTACK_WEBHOOK_SECRET="<Paystack whsec_ signing secret>" PUBLIC_APP_URL="https://eonix4099-glitch.github.io/vegabooks/aetheria_celestial_fortune_slots.html"
+supabase secrets set PAYSTACK_SECRET_KEY="<Paystack secret key>" PAYSTACK_WEBHOOK_SECRET="<Paystack whsec_ signing secret>" PUBLIC_APP_URL="https://vegabooks.cseric069.workers.dev/aetheria_celestial_fortune_slots.html"
 ```
 
 Use the Paystack **test** secret and its matching webhook signing secret first. Coin purchase checkout defaults to KES. Set `PAYSTACK_ENABLED_CURRENCIES` only to currencies actually activated for this merchant, for example:

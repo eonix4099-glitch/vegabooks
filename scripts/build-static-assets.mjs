@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const outputDirectory = resolve(projectRoot, "dist");
 const publicFiles = [
+  "_redirects",
   "admin.html",
   "aetheria_celestial_fortune_slots.html",
   "index.html",
