@@ -18,10 +18,20 @@ const publicFiles = [
 
 rmSync(outputDirectory, { recursive: true, force: true });
 mkdirSync(outputDirectory, { recursive: true });
+mkdirSync(resolve(outputDirectory, "components"), { recursive: true });
 
 for (const file of publicFiles) {
   copyFileSync(resolve(projectRoot, file), resolve(outputDirectory, file));
 }
+
+copyFileSync(
+  resolve(projectRoot, "components/big-win-celebration.css"),
+  resolve(outputDirectory, "components/big-win-celebration.css"),
+);
+copyFileSync(
+  resolve(projectRoot, "components/big-win-celebration.js"),
+  resolve(outputDirectory, "components/big-win-celebration.js"),
+);
 
 copyFileSync(
   resolve(projectRoot, "supabase/functions/_shared/coin-pricing.mjs"),

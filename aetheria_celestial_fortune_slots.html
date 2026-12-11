@@ -1645,6 +1645,8 @@
         }
     </style>
     <link rel="stylesheet" href="/theme.css">
+    <link rel="stylesheet" href="/components/big-win-celebration.css">
+    <script src="/components/big-win-celebration.js"></script>
 </head>
 <body class="selection:bg-amber-300/30">
 
@@ -4237,11 +4239,12 @@
             els.winSubtext.textContent = `${ratio.toFixed(1)}x TOTAL BET`;
             els.winToast.classList.remove('hidden', 'is-exiting');
             launchParticles(particleCount, ratio >= 10);
-            await sleep(getSpinPace().celebrationHold);
-            els.winToast.classList.add('is-exiting');
-            await sleep(prefersReducedMotion.matches ? 0 : 240);
-            els.winToast.classList.add('hidden');
-            els.winToast.classList.remove('is-exiting');
+            await window.BigWinCelebration.show({
+                title: tierTitle,
+                amount: formatCoinValue(totalWin),
+                caption: `${ratio.toFixed(1)}x TOTAL BET`,
+                holdMs: getSpinPace().celebrationHold
+            });
         }
 
         function sleep(ms) {
