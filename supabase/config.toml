@@ -3,6 +3,7 @@ project_id = "uuokisgfxzcilaijuosk"
 [auth]
 site_url = "https://vegabooks.cseric069.workers.dev"
 additional_redirect_urls = [
+  "https://vegabooks.cseric069.workers.dev/games/aetheria-celestial-fortune-slots",
   "https://vegabooks.cseric069.workers.dev/aetheria_celestial_fortune_slots.html",
   "https://vegabooks.cseric069.workers.dev/aetheria_celestial_fortune_slots",
 ]

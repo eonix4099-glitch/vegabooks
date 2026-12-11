@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="description" content="Enter Aetheria: Celestial Fortune, a celestial slot adventure with cascading reels, mysterious relics, and an eclipse realm.">
-    <link rel="canonical" href="https://vegabooks.cseric069.workers.dev/aetheria_celestial_fortune_slots.html">
+    <link rel="canonical" href="https://vegabooks.cseric069.workers.dev/games/aetheria-celestial-fortune-slots">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="FunPlay">
     <meta property="og:title" content="Aetheria: Celestial Fortune">
     <meta property="og:description" content="Enter a celestial slot adventure with cascading reels, mysterious relics, and an eclipse realm.">
-    <meta property="og:url" content="https://vegabooks.cseric069.workers.dev/aetheria_celestial_fortune_slots.html">
+    <meta property="og:url" content="https://vegabooks.cseric069.workers.dev/games/aetheria-celestial-fortune-slots">
     <meta property="og:image" content="https://vegabooks.cseric069.workers.dev/og-aetheria.png">
     <meta property="og:image:secure_url" content="https://vegabooks.cseric069.workers.dev/og-aetheria.png">
     <meta property="og:image:type" content="image/png">
@@ -22,7 +22,7 @@
     <meta name="twitter:image" content="https://vegabooks.cseric069.workers.dev/og-aetheria.png">
     <title>AETHERIA: CELESTIAL FORTUNE</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="supabase-client-config.js"></script>
+    <script src="/supabase-client-config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/css/intlTelInput.css">
     <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/intlTelInput.min.js"></script>
@@ -1188,7 +1188,7 @@
 
                 <!-- Mode Badge & Utility Controls -->
                 <div class="flex items-center gap-1.5 sm:gap-2">
-                    <a href="index.html" class="tactile-btn px-2 sm:px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-amber-100 flex items-center gap-1.5 no-underline" aria-label="Return to all games">
+                    <a href="/" class="tactile-btn px-2 sm:px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-amber-100 flex items-center gap-1.5 no-underline" aria-label="Return to all games">
                         <span aria-hidden="true">←</span>
                         <span class="hidden sm:inline">ALL GAMES</span>
                     </a>
@@ -1897,7 +1897,7 @@
         const DEMO_STORAGE_KEY = 'aetheriaDemoWindowV1';
         const PENDING_PAID_SPIN_KEY = 'aetheriaPendingPaidSpinV1';
         const PENDING_COIN_PURCHASE_KEY = 'aetheriaPendingCoinPurchaseV1';
-        const coinPricingPromise = import('./coin-pricing.mjs');
+        const coinPricingPromise = import('/coin-pricing.mjs');
         let coinPricing = null;
         let selectedPurchaseMultiplier = 1;
         let idleDemoTimer = null;
@@ -2646,7 +2646,7 @@
         }
 
         function authRedirectUrl() {
-            return 'https://vegabooks.cseric069.workers.dev/aetheria_celestial_fortune_slots.html';
+            return 'https://vegabooks.cseric069.workers.dev/games/aetheria-celestial-fortune-slots';
         }
 
         function getMaximumBonusBet() {
@@ -2732,7 +2732,7 @@
 
             if (wasActive && !state.demoActive && state.playMode === 'demo') {
                 if (state.autoPlayActive) stopAutoplay();
-                window.location.replace('index.html');
+                window.location.replace('/');
                 return;
             }
 

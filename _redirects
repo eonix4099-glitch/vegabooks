@@ -1,2 +1,12 @@
-/ /index.html 301
-/aetheria_celestial_fortune_slots /aetheria_celestial_fortune_slots.html 301
+/index.html / 301
+/aetheria_celestial_fortune_slots /games/aetheria-celestial-fortune-slots 301
+/aetheria_celestial_fortune_slots.html /games/aetheria-celestial-fortune-slots 301
+/aetheria-celestial-fortune-slots.html /games/aetheria-celestial-fortune-slots 301
+/admin.html /admin/account-management 301
+/admin /admin/account-management 301
+/admin/ /admin/account-management 301
+/games/aetheria-celestial-fortune-slots/ /games/aetheria-celestial-fortune-slots 301
+/admin/account-management/ /admin/account-management 301
+/ /index.html 200
+/games/aetheria-celestial-fortune-slots /aetheria_celestial_fortune_slots.html 200
+/admin/account-management /admin.html 200

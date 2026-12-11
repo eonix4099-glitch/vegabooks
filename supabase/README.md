@@ -28,7 +28,7 @@ These migrations create account-owned wallets, multi-currency purchase and spin 
 In the Supabase Dashboard, open **Edge Functions → Secrets**, or set the values from PowerShell:
 
 ```powershell
-supabase secrets set PAYSTACK_SECRET_KEY="<Paystack secret key>" PAYSTACK_WEBHOOK_SECRET="<Paystack whsec_ signing secret>" PUBLIC_APP_URL="https://vegabooks.cseric069.workers.dev/aetheria_celestial_fortune_slots.html"
+supabase secrets set PAYSTACK_SECRET_KEY="<Paystack secret key>" PAYSTACK_WEBHOOK_SECRET="<Paystack whsec_ signing secret>" PUBLIC_APP_URL="https://vegabooks.cseric069.workers.dev/games/aetheria-celestial-fortune-slots"
 ```
 
 Use the Paystack **test** secret and its matching webhook signing secret first. Coin purchase checkout defaults to KES. Set `PAYSTACK_ENABLED_CURRENCIES` only to currencies actually activated for this merchant, for example:
@@ -57,7 +57,7 @@ The webhook is the only function configured without JWT verification; it validat
 In **Supabase → Authentication → URL Configuration**:
 
 - Set the Site URL to `https://vegabooks.cseric069.workers.dev`.
-- Add `https://vegabooks.cseric069.workers.dev/aetheria_celestial_fortune_slots` to the redirect URL allowlist.
+- Add `https://vegabooks.cseric069.workers.dev/games/aetheria-celestial-fortune-slots` to the redirect URL allowlist. Keep the existing legacy redirect URLs until older links and sessions have expired.
 - Enable the Email provider and disable email confirmation for password-based sign-up/sign-in.
 - Password recovery always redirects to the published Cloudflare Worker game page, including when requested from a local copy. Configure email delivery and keep that page in the redirect URL allowlist above.
 - Phone sign-up/sign-in also uses passwords, with phone confirmation disabled to avoid SMS codes. Supabase still requires valid SMS-provider credentials (Twilio Account SID, Auth Token, and Message Service SID) before the Phone provider can be enabled; enter them privately in the Dashboard.
@@ -87,6 +87,8 @@ The server allows up to 100 cascade tumbles in a single paid spin as a resource-
 
 The root `wrangler.jsonc` configures the `vegabooks` static-assets Worker. Its build script stages the public HTML/config files and the shared `coin-pricing.mjs` browser asset into `dist`; Supabase functions, migrations, and secrets are not included.
 
+The clean public URLs are `https://vegabooks.cseric069.workers.dev/` for the game room and `https://vegabooks.cseric069.workers.dev/games/aetheria-celestial-fortune-slots` for Aetheria. Legacy `.html` URLs redirect to these canonical paths.
+
 From the project root, install the locked Wrangler version, authorize the Cloudflare account configured in `wrangler.jsonc`, then deploy:
 
 ```powershell
@@ -99,7 +101,7 @@ Use `npm run deploy:dry-run` to validate the asset bundle without deploying, or 
 
 ## 8. Admin console
 
-The admin page is `admin.html`. It uses the authenticated session and calls the `admin-console` Edge Function; the service-role key stays server-side. The payments view reads Supabase purchase records only and does not call Paystack.
+The admin page is available at `https://vegabooks.cseric069.workers.dev/admin/account-management` (backed by `admin.html`). It uses the authenticated session and calls the `admin-console` Edge Function; the service-role key stays server-side. The payments view reads Supabase purchase records only and does not call Paystack.
 
 After applying the migration with `supabase db push`, set a comma-separated allowlist of admin **user UUIDs** and deploy the function:
 
