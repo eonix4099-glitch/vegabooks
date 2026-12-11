@@ -1,4 +1,13 @@
 project_id = "uuokisgfxzcilaijuosk"
 
+[auth]
+site_url = "https://vegabooks.cseric069.workers.dev"
+additional_redirect_urls = [
+  "https://vegabooks.cseric069.workers.dev/aetheria_celestial_fortune_slots",
+]
+
+[functions.admin-console]
+verify_jwt = true
+
 [functions.paystack-webhook]
 verify_jwt = false

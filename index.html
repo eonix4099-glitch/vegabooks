@@ -619,7 +619,213 @@
 
     .game-category:first-child .game-card {
       position: relative;
+      isolation: isolate;
       cursor: pointer;
+      border-color: rgba(240, 202, 133, .32);
+      background:
+        linear-gradient(145deg, #251c3c, #111827);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, .24), inset 0 1px rgba(255, 255, 255, .07);
+    }
+
+    .game-category:first-child .game-card::before {
+      position: absolute;
+      z-index: 0;
+      inset: -2%;
+      border-radius: inherit;
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(181, 111, 240, .34), transparent 50%),
+        radial-gradient(ellipse at 14% 12%, rgba(255, 202, 123, .19), transparent 34%),
+        radial-gradient(ellipse at 92% 78%, rgba(105, 179, 255, .18), transparent 37%),
+        linear-gradient(145deg, #30204c 0%, #171a32 52%, #111827 100%);
+      content: "";
+      transition: transform .85s ease, filter .85s ease;
+    }
+
+    .game-category:first-child .game-card.preview-spinning::before {
+      filter: brightness(1.22) saturate(1.25);
+      transform: scale(1.08) translateY(-1%);
+    }
+
+    .gameplay-effects {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      overflow: hidden;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .preview-machine {
+      position: absolute;
+      top: 12%;
+      left: 50%;
+      width: min(72%, 440px);
+      height: 54%;
+      transform: translateX(-50%);
+    }
+
+    .preview-reels {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      gap: clamp(7px, 1.2vw, 14px);
+      padding: clamp(7px, 1.2vw, 12px);
+      border: 1px solid rgba(255, 224, 168, .56);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(20, 15, 38, .95), rgba(38, 28, 61, .91));
+      box-shadow: 0 0 38px rgba(173, 125, 255, .22), inset 0 1px rgba(255, 255, 255, .18);
+      transform: perspective(800px) rotateX(3deg);
+    }
+
+    .preview-reel {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      border: 1px solid rgba(255, 239, 205, .2);
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .025));
+    }
+
+    .preview-reel-symbols {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: repeat(6, minmax(0, 1fr));
+      color: #ffe8ad;
+      font-size: clamp(1.3rem, 3.8vw, 2.8rem);
+      text-shadow: 0 0 18px rgba(255, 196, 123, .65);
+    }
+
+    .preview-reel-symbols span {
+      display: grid;
+      place-items: center;
+    }
+
+    .game-category:first-child .game-card.preview-spinning .preview-reel-symbols {
+      animation: preview-reel-spin .9s cubic-bezier(.16, .8, .26, 1) both;
+    }
+
+    .game-category:first-child .game-card.preview-spinning .preview-reel:nth-child(2) .preview-reel-symbols {
+      animation-delay: .08s;
+    }
+
+    .game-category:first-child .game-card.preview-spinning .preview-reel:nth-child(3) .preview-reel-symbols {
+      animation-delay: .16s;
+    }
+
+    .preview-caption {
+      position: absolute;
+      right: 0;
+      bottom: -19px;
+      left: 0;
+      color: rgba(255, 232, 173, .76);
+      font-size: .5rem;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-align: center;
+    }
+
+    .preview-stamp {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 5px 8px;
+      border: 1px solid rgba(255, 224, 168, .55);
+      border-radius: 999px;
+      color: #ffe8ad;
+      background: rgba(13, 11, 25, .75);
+      font-size: .56rem;
+      font-weight: 900;
+      letter-spacing: .14em;
+      text-shadow: 0 0 12px rgba(255, 210, 119, .55);
+    }
+
+    .preview-shimmer {
+      position: absolute;
+      inset: -35% -70%;
+      background: linear-gradient(115deg, transparent 43%, rgba(255, 244, 211, .48) 50%, rgba(249, 167, 229, .35) 54%, transparent 62%);
+      opacity: 0;
+      transform: translateX(-80%);
+    }
+
+    .game-category:first-child .game-card.preview-spinning .preview-shimmer {
+      animation: preview-shimmer .9s ease-in-out;
+    }
+
+    .preview-win {
+      position: absolute;
+      top: 34%;
+      left: 50%;
+      color: #fff0a8;
+      font-size: clamp(1.45rem, 3.2vw, 2.25rem);
+      font-weight: 1000;
+      letter-spacing: .08em;
+      opacity: 0;
+      text-shadow: 0 0 10px #ffdf75, 0 0 28px #ff7bca, 0 3px 4px #100a20;
+      white-space: nowrap;
+      transform: translate(-50%, -50%) scale(.55) rotate(-5deg);
+    }
+
+    .game-category:first-child .game-card.preview-big-win .preview-win {
+      animation: preview-win-pop 1.75s cubic-bezier(.16, .8, .26, 1) both;
+    }
+
+    .burst-particle {
+      position: absolute;
+      top: 38%;
+      left: 50%;
+      width: 9px;
+      height: 14px;
+      border-radius: 3px;
+      background: var(--burst-color);
+      opacity: 0;
+      box-shadow: 0 0 10px var(--burst-color);
+      transform: translate(-50%, -50%);
+    }
+
+    .burst-particle.p1 { --burst-x: -135px; --burst-y: -78px; --burst-color: #ffda77; }
+    .burst-particle.p2 { --burst-x: 122px; --burst-y: -92px; --burst-color: #ff85c8; }
+    .burst-particle.p3 { --burst-x: -162px; --burst-y: 8px; --burst-color: #91eaff; }
+    .burst-particle.p4 { --burst-x: 156px; --burst-y: 22px; --burst-color: #a7f3c7; }
+    .burst-particle.p5 { --burst-x: -98px; --burst-y: 82px; --burst-color: #c6a5ff; }
+    .burst-particle.p6 { --burst-x: 110px; --burst-y: 85px; --burst-color: #ffd28b; }
+    .burst-particle.p7 { --burst-x: -55px; --burst-y: -105px; --burst-color: #ff9a9e; }
+    .burst-particle.p8 { --burst-x: 48px; --burst-y: 104px; --burst-color: #8df2df; }
+
+    .game-category:first-child .game-card.preview-big-win .burst-particle {
+      animation: preview-burst 1.25s cubic-bezier(.15, .65, .25, 1) both;
+    }
+
+    @keyframes preview-shimmer {
+      0% { opacity: 0; transform: translateX(-80%); }
+      25% { opacity: 1; }
+      100% { opacity: 0; transform: translateX(80%); }
+    }
+
+    @keyframes preview-reel-spin {
+      0% { filter: blur(5px); transform: translateY(-33.333%); }
+      75% { filter: blur(1px); transform: translateY(4%); }
+      100% { filter: none; transform: translateY(0); }
+    }
+
+    @keyframes preview-win-pop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.55) rotate(-5deg); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(2deg); }
+      75% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(.95) rotate(0); }
+    }
+
+    @keyframes preview-burst {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(.4) rotate(0); }
+      100% { opacity: 0; transform: translate(var(--burst-x), var(--burst-y)) scale(.15) rotate(240deg); }
+    }
+
+    .game-category:first-child .game-info {
+      position: relative;
+      z-index: 2;
+      justify-content: flex-end;
+      padding-top: clamp(105px, 14vh, 130px);
+      background: linear-gradient(180deg, rgba(8, 10, 19, .08) 0%, rgba(8, 10, 19, .46) 42%, rgba(8, 10, 19, .97) 100%);
     }
 
     .game-category:first-child .game-link::after {
@@ -627,6 +833,36 @@
       inset: 0;
       border-radius: inherit;
       content: "";
+    }
+
+    .game-category:first-child .game-info h4 {
+      background: linear-gradient(95deg, #fff2c9 0%, #ffc78f 48%, #f6a8e3 100%);
+      background-clip: text;
+      color: #ffe7b8;
+      font-size: clamp(1.45rem, 2vw, 1.85rem);
+      -webkit-text-fill-color: transparent;
+    }
+
+    .game-category:first-child .game-info p { color: #d3d5e5; }
+
+    .game-category:first-child .game-link:not(.disabled) {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border: 1px solid rgba(255, 242, 210, .55);
+      border-radius: 999px;
+      color: #24132b;
+      background: linear-gradient(105deg, #ffe27d, #ff9fbd 58%, #b8a2ff);
+      box-shadow: 0 8px 24px rgba(225, 136, 190, .23), inset 0 1px rgba(255, 255, 255, .75);
+      font-size: 1.12rem;
+      font-weight: 950;
+    }
+
+    .game-category:first-child .game-link:not(.disabled):hover,
+    .game-category:first-child .game-link:not(.disabled):focus-visible {
+      color: #1b1024;
+      filter: brightness(1.08);
     }
 
     .game-category:first-child .game-card:focus-within {
@@ -825,6 +1061,25 @@
       .game-info h4 { margin-bottom: 2px; font-size: .92rem; line-height: 1.1; }
       .game-info p { margin-bottom: 2px; font-size: .68rem; line-height: 1.2; }
       .game-link, .game-link:not(.disabled) { font-size: .72rem; line-height: 1.1; }
+      .game-category:first-child .game-info h4 { font-size: clamp(.9rem, 4vw, 1.08rem); }
+      .game-category:first-child .game-link:not(.disabled) { padding: 4px 9px; font-size: .78rem; }
+      .game-category:first-child .game-info {
+        padding: 5px 9px 5px clamp(122px, 35vw, 140px);
+        background: linear-gradient(90deg, rgba(8, 10, 19, .08) 0%, rgba(8, 10, 19, .82) 37%, rgba(8, 10, 19, .97) 100%);
+      }
+      .preview-machine { top: 10%; left: 7%; width: 30%; height: 80%; transform: none; }
+      .preview-reels { gap: 2px; padding: 4px; border-radius: 9px; }
+      .preview-reel { border-radius: 5px; }
+      .preview-reel-symbols { font-size: clamp(.55rem, 3vw, .9rem); }
+      .preview-caption { display: none; }
+      .preview-stamp {
+        top: 5px;
+        right: 6px;
+        left: auto;
+        padding: 3px 5px;
+        font-size: .38rem;
+        letter-spacing: .06em;
+      }
 
       footer { flex: 0 0 auto; padding: 6px 0; font-size: .64rem; line-height: 1.2; }
       footer p { margin: 0; }
@@ -890,9 +1145,32 @@
         <section class="game-category" aria-labelledby="slots-category-title">
           <h3 class="category-title" id="slots-category-title">Slots</h3>
           <article class="game-card">
-            <div class="game-art">
-              <span class="game-tag">Slot</span>
-              <span class="game-icon" aria-hidden="true">✧</span>
+            <div class="gameplay-effects" aria-hidden="true">
+              <span class="preview-stamp">CONCEPT ART · NOT LIVE</span>
+              <div class="preview-machine">
+                <div class="preview-reels">
+                  <div class="preview-reel">
+                    <div class="preview-reel-symbols"><span>✦</span><span>☾</span><span>✧</span><span>◆</span><span>✦</span><span>☾</span></div>
+                  </div>
+                  <div class="preview-reel">
+                    <div class="preview-reel-symbols"><span>☾</span><span>✧</span><span>✦</span><span>◆</span><span>☾</span><span>✧</span></div>
+                  </div>
+                  <div class="preview-reel">
+                    <div class="preview-reel-symbols"><span>✧</span><span>◆</span><span>☾</span><span>✦</span><span>✧</span><span>◆</span></div>
+                  </div>
+                </div>
+                <span class="preview-caption">AETHERIA · VISUAL TEASER</span>
+              </div>
+              <span class="preview-win">BIG WIN!</span>
+              <span class="preview-shimmer"></span>
+              <span class="burst-particle p1"></span>
+              <span class="burst-particle p2"></span>
+              <span class="burst-particle p3"></span>
+              <span class="burst-particle p4"></span>
+              <span class="burst-particle p5"></span>
+              <span class="burst-particle p6"></span>
+              <span class="burst-particle p7"></span>
+              <span class="burst-particle p8"></span>
             </div>
             <div class="game-info">
               <h4>Aetheria: Celestial Fortune</h4>
@@ -938,5 +1216,42 @@
   <footer class="shell">
     <p>FunPlay is a collection of demo games. Coin purchases, balances, wins, and bonuses are simulated at 1 KES = 1 coin; Paystack is not connected.</p>
   </footer>
+  <script>
+    (() => {
+      const card = document.querySelector('.game-category:first-child .game-card');
+      if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      let cycleTimer;
+      let spinTimer;
+      let winTimer;
+
+      function clearPreview() {
+        window.clearTimeout(cycleTimer);
+        window.clearTimeout(spinTimer);
+        window.clearTimeout(winTimer);
+        card.classList.remove('preview-spinning', 'preview-big-win');
+      }
+
+      function runPreview() {
+        if (document.visibilityState !== 'visible') return;
+        card.classList.add('preview-spinning');
+        spinTimer = window.setTimeout(() => {
+          card.classList.remove('preview-spinning');
+          if (document.visibilityState === 'visible' && Math.random() < .32) {
+            card.classList.add('preview-big-win');
+            winTimer = window.setTimeout(() => card.classList.remove('preview-big-win'), 1800);
+          }
+        }, 900);
+        cycleTimer = window.setTimeout(runPreview, 5000 + Math.random() * 5000);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        clearPreview();
+        if (document.visibilityState === 'visible') cycleTimer = window.setTimeout(runPreview, 900);
+      });
+
+      cycleTimer = window.setTimeout(runPreview, 1600);
+    })();
+  </script>
 </body>
 </html>

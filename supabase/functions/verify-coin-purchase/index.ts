@@ -1,3 +1,4 @@
+import { isAccountActive } from "../_shared/account-status.ts";
 import { createServiceClient, getAuthenticatedUser } from "../_shared/supabase.ts";
 import { handleOptions, jsonResponse, requiredEnv } from "../_shared/http.ts";
 
@@ -17,9 +18,13 @@ Deno.serve(async (request: Request) => {
     }
 
     const admin = createServiceClient();
+    if (!await isAccountActive(admin, user.id)) {
+      return jsonResponse({ error: "This account is suspended or banned." }, 403);
+    }
+
     const { data: purchase, error: purchaseError } = await admin
       .from("coin_purchases")
-      .select("user_id, amount_kes_minor, currency, status")
+      .select("user_id, amount_minor, currency, status")
       .eq("reference", reference)
       .eq("user_id", user.id)
       .maybeSingle();
@@ -59,7 +64,7 @@ Deno.serve(async (request: Request) => {
     if (
       transaction?.status !== "success" ||
       transaction?.reference !== reference ||
-      transaction?.amount !== purchase.amount_kes_minor ||
+      transaction?.amount !== purchase.amount_minor ||
       transaction?.currency !== purchase.currency
     ) {
       return jsonResponse({ status: transaction?.status ?? "pending" }, 202);
@@ -67,7 +72,7 @@ Deno.serve(async (request: Request) => {
 
     const { data: creditResult, error: creditError } = await admin.rpc("credit_coin_purchase", {
       p_reference: reference,
-      p_amount_kes_minor: transaction.amount,
+      p_amount_minor: transaction.amount,
       p_currency: transaction.currency,
     });
     if (creditError) {

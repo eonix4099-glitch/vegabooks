@@ -1,4 +1,5 @@
 import { createRoundOutcome, BET_LEVELS } from "../_shared/slot-engine.mjs";
+import { isAccountActive } from "../_shared/account-status.ts";
 import { createServiceClient, getAuthenticatedUser } from "../_shared/supabase.ts";
 import { handleOptions, jsonResponse } from "../_shared/http.ts";
 
@@ -34,6 +35,10 @@ Deno.serve(async (request: Request) => {
     }
 
     const admin = createServiceClient();
+    if (!await isAccountActive(admin, user.id)) {
+      return jsonResponse({ error: "This account is suspended or banned." }, 403);
+    }
+
     const { data: existingSpin, error: existingError } = await admin
       .from("paid_spins")
       .select("bet, outcome, wallet_after")

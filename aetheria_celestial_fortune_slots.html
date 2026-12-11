@@ -9,6 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/css/intlTelInput.css">
     <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/intlTelInput.min.js"></script>
+    <script src="https://js.paystack.co/v2/inline.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -86,6 +87,67 @@
                 inset 0 1px 1px rgba(255, 255, 255, 0.14),
                 inset 0 -1px 2px rgba(0, 0, 0, 0.6);
             transition: border-color 0.8s ease, box-shadow 0.8s ease;
+        }
+
+        .checkout-spinner {
+            position: relative;
+            width: 76px;
+            height: 76px;
+            border: 2px solid rgba(243, 210, 153, .22);
+            border-top-color: #ffe4a8;
+            border-right-color: #e7a5ed;
+            border-radius: 50%;
+            box-shadow: 0 0 24px rgba(209, 157, 255, .18), inset 0 0 18px rgba(209, 157, 255, .12);
+            animation: checkout-orbit 1.45s linear infinite;
+        }
+
+        .checkout-spinner::before,
+        .checkout-spinner::after {
+            position: absolute;
+            content: "";
+            border-radius: 50%;
+        }
+
+        .checkout-spinner::before {
+            inset: 9px;
+            border: 2px solid transparent;
+            border-bottom-color: #f3d299;
+            border-left-color: rgba(167, 243, 208, .8);
+            animation: checkout-orbit .95s linear infinite reverse;
+        }
+
+        .checkout-spinner::after {
+            top: 4px;
+            left: 31px;
+            width: 10px;
+            height: 10px;
+            background: #fff0bd;
+            box-shadow: 0 0 16px #f4c77e, 0 0 28px rgba(238, 150, 233, .8);
+        }
+
+        .checkout-spinner span {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            color: #ffe8ad;
+            font-size: 1.5rem;
+            text-shadow: 0 0 16px rgba(255, 215, 132, .9);
+            animation: checkout-pulse 1.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes checkout-orbit {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes checkout-pulse {
+            to { opacity: .48; transform: scale(.78); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .checkout-spinner,
+            .checkout-spinner::before,
+            .checkout-spinner span { animation: none; }
         }
 
         .champagne-bezel {
@@ -1113,9 +1175,10 @@
                         <span aria-hidden="true">←</span>
                         <span class="hidden sm:inline">ALL GAMES</span>
                     </a>
-                    <button id="topDepositBtn" type="button" aria-label="Buy coins" class="tactile-btn deposit-cta px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide">
+                    <button id="topDepositBtn" type="button" aria-label="Top up" class="tactile-btn deposit-cta px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide">
                         TOP UP
                     </button>
+                    <button id="referralBtn" type="button" class="hidden tactile-btn px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide text-amber-100" disabled>INVITE</button>
                     <button id="accountBtn" type="button" class="auth-entry-btn tactile-btn px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide text-amber-100">SIGN IN</button>
                     <div id="modeBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass text-xs font-bold tracking-wider uppercase text-amber-200">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="modeDot"></span>
@@ -1316,6 +1379,10 @@
                     <button id="authEmailMethodBtn" type="button" aria-pressed="true" class="auth-method-btn tactile-btn">Email</button>
                     <button id="authPhoneMethodBtn" type="button" aria-pressed="false" class="auth-method-btn tactile-btn">Phone</button>
                 </div>
+                <div id="authCountryField" class="hidden">
+                    <label for="authCountry" class="auth-field-label">Country / region</label>
+                    <select id="authCountry" autocomplete="country" class="auth-input w-full border bg-black/40 px-3 py-2.5 text-white focus:border-amber-300 focus:outline-none"></select>
+                </div>
                 <div id="authEmailField">
                     <label for="authEmail" class="auth-field-label">Email address</label>
                     <input id="authEmail" type="email" autocomplete="email" required class="auth-input w-full border bg-black/40 px-3 py-2.5 text-white focus:border-amber-300 focus:outline-none">
@@ -1350,29 +1417,27 @@
         <div role="dialog" aria-modal="true" aria-labelledby="purchaseTitle" class="liquid-glass border border-amber-300/40 rounded-2xl w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
             <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
                 <div>
-                    <h2 id="purchaseTitle" class="font-display font-bold text-lg sm:text-2xl champagne-text">BUY COINS</h2>
+                    <h2 id="purchaseTitle" class="font-display font-bold text-lg sm:text-2xl champagne-text">TOP UP</h2>
                     <p class="text-xs text-slate-400">Secure checkout powered by Paystack.</p>
                 </div>
-                <button id="closePurchaseBtn" type="button" aria-label="Close coin purchase window" class="tactile-btn w-9 h-9 rounded-xl flex items-center justify-center text-slate-200 hover:text-white font-bold">✕</button>
+                <button id="closePurchaseBtn" type="button" aria-label="Close top-up window" class="tactile-btn w-9 h-9 rounded-xl flex items-center justify-center text-slate-200 hover:text-white font-bold">✕</button>
             </div>
             <div class="p-4 sm:p-6 overflow-y-auto space-y-4 text-sm">
-                <p class="text-xs uppercase tracking-wider text-slate-300 font-bold">Choose purchase amount (KES)</p>
-                <div class="grid grid-cols-3 gap-2" role="group" aria-label="Purchase amount presets">
-                    <button type="button" data-purchase-amount="50" aria-pressed="true" class="purchase-preset tactile-btn active-toggle rounded-xl px-3 py-3 text-sm font-extrabold">KES. 50</button>
-                    <button type="button" data-purchase-amount="100" aria-pressed="false" class="purchase-preset tactile-btn rounded-xl px-3 py-3 text-sm font-extrabold">KES. 100</button>
-                    <button type="button" data-purchase-amount="200" aria-pressed="false" class="purchase-preset tactile-btn rounded-xl px-3 py-3 text-sm font-extrabold">KES. 200</button>
+                <div>
+                    <label for="purchaseCountry" class="block text-xs uppercase tracking-wider text-slate-300 font-bold">Country / region</label>
+                    <select id="purchaseCountry" autocomplete="country" class="mt-2 w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-white focus:border-amber-300 focus:outline-none"></select>
                 </div>
-                <label for="purchaseAmount" class="block text-xs uppercase tracking-wider text-slate-300 font-bold">Or enter a custom amount (KES)</label>
-                <div class="flex gap-2">
-                    <input id="purchaseAmount" type="number" min="50" max="999999999999.99" step="0.01" value="50" inputmode="decimal" class="min-w-0 flex-1 rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-white focus:border-amber-300 focus:outline-none">
-                    <button id="confirmPurchaseBtn" type="button" class="tactile-btn px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase text-amber-100">Continue to Paystack</button>
+                <div id="purchaseBundles" class="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Fixed top-up bundles"></div>
+                <div class="flex flex-col gap-2 sm:flex-row">
+                    <button id="confirmPurchaseBtn" type="button" class="tactile-btn flex-1 px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase text-amber-100">Continue to Paystack</button>
+                    <button id="resumePurchaseBtn" type="button" class="hidden tactile-btn flex-1 px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase text-amber-100">Resume checkout</button>
                 </div>
-                <p class="text-xs text-slate-400">Minimum purchase: <strong class="text-amber-200">KES. 50</strong>. KES. 1 = 1 coin.</p>
+                <button id="verifyPurchaseBtn" type="button" class="hidden tactile-btn w-full px-4 py-2.5 rounded-xl text-xs font-bold uppercase text-slate-100">Check payment status</button>
                 <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-300/30 space-y-2">
-                    <h3 class="font-display font-bold text-amber-200">100% FIRST-PURCHASE COIN BONUS</h3>
-                    <p class="text-xs text-slate-300 leading-relaxed">The first eligible purchase on your account earns the same number of bonus coins as coins purchased, capped at 5,000 bonus coins.</p>
+                    <h3 class="font-display font-bold text-amber-200">100% FIRST-PURCHASE BONUS</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">Your first eligible purchase earns a matching bonus.</p>
                     <ul class="list-disc pl-4 space-y-1 text-xs text-slate-300 leading-relaxed">
-                        <li>Wager the awarded bonus 10× before the remaining bonus unlocks to your coin balance.</li>
+                        <li>Wager the awarded bonus 10× before the remaining bonus unlocks to your main balance.</li>
                         <li>Only spins paid from the bonus wallet count. Bonus-funded wins stay in that wallet; free spins do not count toward wagering.</li>
                         <li>Maximum bonus-funded bet while wagering: 5% of the bonus awarded.</li>
                         <li>Unused bonus expires 7 days after it is awarded. One bonus per account.</li>
@@ -1381,6 +1446,13 @@
                 <p id="purchaseStatus" role="status" aria-live="polite" class="min-h-5 text-xs text-amber-200"></p>
                 <button id="cancelPurchaseBtn" type="button" class="tactile-btn w-full px-4 py-2.5 rounded-xl text-xs font-bold uppercase text-slate-200">Close</button>
             </div>
+        </div>
+    </div>
+    <div id="checkoutLoadingOverlay" class="hidden fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-5 backdrop-blur-md">
+        <div class="w-full max-w-sm rounded-3xl border border-amber-200/30 bg-slate-950/95 px-7 py-8 text-center shadow-[0_0_70px_rgba(177,130,255,.25)]" role="status" aria-live="polite" aria-busy="true">
+            <div class="checkout-spinner mx-auto mb-5" aria-hidden="true"><span>✦</span></div>
+            <h2 id="checkoutLoadingTitle" class="font-display text-xl font-bold champagne-text">Preparing secure checkout</h2>
+            <p id="checkoutLoadingMessage" class="mt-2 text-sm text-slate-300">Keeping you right here in the game.</p>
         </div>
     </div>
 
@@ -1807,6 +1879,10 @@
         const DEMO_SIGNUP_PROMPT_DELAY_MS = 3 * 60 * 1000;
         const DEMO_STORAGE_KEY = 'aetheriaDemoWindowV1';
         const PENDING_PAID_SPIN_KEY = 'aetheriaPendingPaidSpinV1';
+        const PENDING_COIN_PURCHASE_KEY = 'aetheriaPendingCoinPurchaseV1';
+        const coinPricingPromise = import('./coin-pricing.mjs');
+        let coinPricing = null;
+        let selectedPurchaseMultiplier = 1;
         let idleDemoTimer = null;
         let demoSignupPromptTimer = null;
         let lastPlayerActivityAt = Date.now();
@@ -1822,6 +1898,49 @@
         let authMethod = 'email';
         let authIntent = 'signin';
         let paymentVerificationInProgress = false;
+        let selectedPurchaseEligible = true;
+        let pendingCoinPurchase = null;
+        function loadPendingCoinPurchase() {
+            try {
+                const raw = window.sessionStorage.getItem(PENDING_COIN_PURCHASE_KEY);
+                if (!raw) return null;
+                const pending = JSON.parse(raw);
+                if (
+                    !pending ||
+                    !/^coin-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(pending.reference) ||
+                    typeof pending.accessCode !== 'string' ||
+                    pending.accessCode.length < 1 ||
+                    typeof pending.userId !== 'string' ||
+                    !/^[A-Z]{2}$/.test(pending.countryCode) ||
+                    !/^[A-Z]{3}$/.test(pending.currency) ||
+                    ![1, 5, 10, 25, 50].includes(pending.tierMultiplier) ||
+                    !Number.isSafeInteger(pending.amount) ||
+                    !Number.isSafeInteger(pending.coins) ||
+                    pending.coins <= 0 ||
+                    pending.coins % 10 !== 0
+                ) {
+                    throw new Error('Stored coin-purchase recovery data is invalid.');
+                }
+                return pending;
+            } catch (error) {
+                console.error('Unable to load pending coin-purchase recovery data.', error);
+                return null;
+            }
+        }
+        function savePendingCoinPurchase(pending) {
+            pendingCoinPurchase = pending;
+            try {
+                if (pending) {
+                    window.sessionStorage.setItem(PENDING_COIN_PURCHASE_KEY, JSON.stringify(pending));
+                } else {
+                    window.sessionStorage.removeItem(PENDING_COIN_PURCHASE_KEY);
+                }
+                return true;
+            } catch (error) {
+                console.error('Unable to save pending coin-purchase recovery data.', error);
+                return false;
+            }
+        }
         function loadPendingPaidSpin() {
             try {
                 const raw = window.sessionStorage.getItem(PENDING_PAID_SPIN_KEY);
@@ -1857,6 +1976,7 @@
             }
         }
         const savedPendingPaidSpin = loadPendingPaidSpin();
+        pendingCoinPurchase = loadPendingCoinPurchase();
         function loadDemoWindow() {
             try {
                 const saved = window.localStorage.getItem(DEMO_STORAGE_KEY);
@@ -1912,6 +2032,7 @@
             accountUser: null,
             accountWallet: null,
             walletLoaded: false,
+            referralCode: null,
             demoWalletSnapshot: null,
             pendingRealMode: Boolean(savedPendingPaidSpin),
             pendingPurchaseAfterSignIn: false,
@@ -1933,6 +2054,7 @@
             demoPlayBtn: document.getElementById('demoPlayBtn'),
             demoPlayStatus: document.getElementById('demoPlayStatus'),
             realPlayBtn: document.getElementById('realPlayBtn'),
+            referralBtn: document.getElementById('referralBtn'),
             accountBtn: document.getElementById('accountBtn'),
             authModal: document.getElementById('authModal'),
             authForm: document.getElementById('authForm'),
@@ -1944,6 +2066,8 @@
             authMethodSelector: document.getElementById('authMethodSelector'),
             authEmailMethodBtn: document.getElementById('authEmailMethodBtn'),
             authPhoneMethodBtn: document.getElementById('authPhoneMethodBtn'),
+            authCountryField: document.getElementById('authCountryField'),
+            authCountry: document.getElementById('authCountry'),
             authEmailField: document.getElementById('authEmailField'),
             authEmail: document.getElementById('authEmail'),
             authPhoneField: document.getElementById('authPhoneField'),
@@ -1959,11 +2083,17 @@
             topDepositBtn: document.getElementById('topDepositBtn'),
             walletToggleBtn: document.getElementById('walletToggleBtn'),
             coinPurchaseModal: document.getElementById('coinPurchaseModal'),
-            purchaseAmount: document.getElementById('purchaseAmount'),
+            purchaseCountry: document.getElementById('purchaseCountry'),
+            purchaseBundles: document.getElementById('purchaseBundles'),
             confirmPurchaseBtn: document.getElementById('confirmPurchaseBtn'),
+            resumePurchaseBtn: document.getElementById('resumePurchaseBtn'),
+            verifyPurchaseBtn: document.getElementById('verifyPurchaseBtn'),
             closePurchaseBtn: document.getElementById('closePurchaseBtn'),
             cancelPurchaseBtn: document.getElementById('cancelPurchaseBtn'),
             purchaseStatus: document.getElementById('purchaseStatus'),
+            checkoutLoadingOverlay: document.getElementById('checkoutLoadingOverlay'),
+            checkoutLoadingTitle: document.getElementById('checkoutLoadingTitle'),
+            checkoutLoadingMessage: document.getElementById('checkoutLoadingMessage'),
             bet: document.getElementById('betDisplay'),
             spinBtn: document.getElementById('spinBtn'),
             spinBtnLabel: document.getElementById('spinBtnLabel'),
@@ -2006,6 +2136,95 @@
                 loadUtils: () => import('https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/utils.js')
             })
             : null;
+
+        function populateCountryOptions(select, selectedCode = 'KE') {
+            const libraryCountries = window.intlTelInput?.getAllCountries?.() || [];
+            const configuredCountries = coinPricing
+                ? [...coinPricing.COIN_PRICE_MARKETS, coinPricing.USD_FALLBACK_MARKET]
+                    .flatMap((market) => market.countries)
+                : [];
+            const countries = libraryCountries.length
+                ? libraryCountries
+                    .map((country) => ({ code: country.iso2.toUpperCase(), name: country.name }))
+                    .sort((left, right) => left.name.localeCompare(right.name))
+                : configuredCountries
+                    .map((country) => ({ code: country.code, name: country.name }))
+                    .sort((left, right) => left.name.localeCompare(right.name));
+
+            select.replaceChildren();
+            for (const country of countries) {
+                const option = document.createElement('option');
+                option.value = country.code;
+                option.textContent = country.name;
+                select.appendChild(option);
+            }
+            select.value = selectedCode.toUpperCase();
+            if (!select.value) select.value = 'KE';
+        }
+
+        function formatLocalPrice(amount, currency) {
+            return new Intl.NumberFormat(navigator.language || 'en', {
+                style: 'currency',
+                currency,
+                maximumFractionDigits: 0,
+            }).format(amount);
+        }
+
+        function preferredCountryCode() {
+            const profileCountry = state.accountUser?.user_metadata?.country_code;
+            if (typeof profileCountry === 'string' && /^[A-Z]{2}$/i.test(profileCountry)) {
+                return profileCountry.toUpperCase();
+            }
+            const phoneCountry = authPhoneWidget?.getSelectedCountry?.()?.iso2;
+            return typeof phoneCountry === 'string' ? phoneCountry.toUpperCase() : 'KE';
+        }
+
+        function renderPurchaseBundles() {
+            if (!coinPricing) throw new Error('Store pricing configuration is unavailable.');
+            const countryCode = els.purchaseCountry.value;
+            const bundles = coinPricing.getCoinBundles(countryCode);
+            let selectedBundle = bundles.find((bundle) =>
+                bundle.multiplier === selectedPurchaseMultiplier && bundle.paymentEligible);
+            if (!selectedBundle) {
+                selectedBundle = bundles.find((bundle) => bundle.paymentEligible) || null;
+                if (selectedBundle) selectedPurchaseMultiplier = selectedBundle.multiplier;
+            }
+            selectedPurchaseEligible = Boolean(selectedBundle);
+            els.purchaseBundles.replaceChildren();
+
+            for (const bundle of bundles) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.dataset.tierMultiplier = String(bundle.multiplier);
+                button.disabled = !bundle.paymentEligible;
+                button.setAttribute('aria-pressed', String(bundle.multiplier === selectedPurchaseMultiplier));
+                button.className = 'purchase-preset tactile-btn rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-left text-sm font-extrabold';
+                button.classList.toggle('active-toggle', bundle.multiplier === selectedPurchaseMultiplier);
+                const price = document.createElement('span');
+                price.className = 'block text-amber-100';
+                price.textContent = formatLocalPrice(bundle.amount, bundle.currency);
+                const minimum = document.createElement('span');
+                minimum.className = 'mt-1 block text-[10px] text-rose-200';
+                minimum.textContent = bundle.paystackSupported
+                    ? (bundle.paymentEligible
+                        ? ''
+                        : `Paystack minimum: ${formatLocalPrice(bundle.minimumAmount, bundle.currency)}`)
+                    : `Paystack checkout unavailable for ${bundle.currency}`;
+                button.append(price, minimum);
+                button.addEventListener('click', () => {
+                    selectedPurchaseMultiplier = bundle.multiplier;
+                    renderPurchaseBundles();
+                });
+                els.purchaseBundles.appendChild(button);
+            }
+            updatePendingPurchaseActions();
+        }
+
+        function setCheckoutLoading(visible, title = 'Preparing secure checkout', message = 'Keeping you right here in the game.') {
+            els.checkoutLoadingTitle.textContent = title;
+            els.checkoutLoadingMessage.textContent = message;
+            els.checkoutLoadingOverlay.classList.toggle('hidden', !visible);
+        }
 
         // --- 4. HELPER UTILITIES ---
         function formatCoinValue(amount) {
@@ -2081,7 +2300,7 @@
             if (wallet.bonus_expires_at && !Number.isFinite(bonusExpiryAt)) {
                 throw new Error('Account wallet returned an invalid bonus expiry.');
             }
-            state.coinBalance = walletAmount(wallet.balance, 'coin balance');
+            state.coinBalance = walletAmount(wallet.balance, 'main balance');
             state.bonusBalance = walletAmount(wallet.bonus_balance, 'bonus balance');
             state.bonusGrantedAmount = walletAmount(wallet.bonus_award, 'bonus award');
             state.bonusWagerTotal = walletAmount(wallet.bonus_wager_total, 'bonus wager total');
@@ -2150,9 +2369,20 @@
             }
         }
 
-        async function verifyReturnedPurchase() {
+        function updatePendingPurchaseActions() {
+            const belongsToCurrentUser = pendingCoinPurchase &&
+                pendingCoinPurchase.userId === state.accountUser?.id;
+            els.resumePurchaseBtn.classList.toggle('hidden', !belongsToCurrentUser);
+            els.verifyPurchaseBtn.classList.toggle('hidden', !belongsToCurrentUser);
+            els.confirmPurchaseBtn.disabled = Boolean(pendingCoinPurchase) || !selectedPurchaseEligible;
+        }
+
+        async function verifyReturnedPurchase(referenceOverride = null) {
             if (!supabaseClient || !state.accountUser || paymentVerificationInProgress) return;
-            const reference = new URLSearchParams(window.location.search).get('reference');
+            const callbackReference = new URLSearchParams(window.location.search).get('reference');
+            const reference = referenceOverride ||
+                callbackReference ||
+                (pendingCoinPurchase?.userId === state.accountUser.id ? pendingCoinPurchase.reference : null);
             if (!reference) return;
             paymentVerificationInProgress = true;
             try {
@@ -2161,8 +2391,10 @@
                     body: { reference }
                 });
                 if (error) {
-                    els.statusBanner.textContent = await functionErrorMessage(error, 'Payment verification is unavailable. Try again shortly.');
-                    return;
+                    const message = await functionErrorMessage(error, 'Payment verification is unavailable. Try again shortly.');
+                    els.statusBanner.textContent = message;
+                    els.purchaseStatus.textContent = message;
+                    return 'error';
                 }
                 if (data?.status === 'paid') {
                     if (!data.wallet) throw new Error('Payment was confirmed, but the account wallet could not be loaded.');
@@ -2174,12 +2406,45 @@
                         throw new Error('Payment was confirmed, but real play could not be restored.');
                     }
                     els.statusBanner.textContent = 'Payment confirmed';
-                    window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.hash}`);
+                    if (pendingCoinPurchase?.reference === reference) savePendingCoinPurchase(null);
+                    if (callbackReference === reference) {
+                        const callbackUrl = new URL(window.location.href);
+                        callbackUrl.searchParams.delete('reference');
+                        window.history.replaceState(
+                            {},
+                            document.title,
+                            `${callbackUrl.pathname}${callbackUrl.search}${callbackUrl.hash}`
+                        );
+                    }
+                    els.purchaseStatus.textContent = 'Payment confirmed. Your credits have been added.';
+                    els.coinPurchaseModal.classList.add('hidden');
                 } else {
-                    els.statusBanner.textContent = 'Payment is not confirmed yet. Refresh in a moment to check again.';
+                    els.statusBanner.textContent = 'Payment is still processing. Check again shortly.';
+                    els.purchaseStatus.textContent = 'Payment is still processing. Use “Check payment status” again in a moment.';
                 }
+                updatePendingPurchaseActions();
+                return data?.status || 'pending';
             } finally {
                 paymentVerificationInProgress = false;
+            }
+        }
+
+        async function loadReferralCode(userId) {
+            state.referralCode = null;
+            els.referralBtn.disabled = true;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('referral_codes')
+                    .select('code')
+                    .eq('user_id', userId)
+                    .maybeSingle();
+                if (error) throw error;
+                if (state.accountUser?.id !== userId) return;
+                state.referralCode = data?.code || null;
+                els.referralBtn.disabled = !state.referralCode;
+            } catch (error) {
+                console.error('Unable to load the account referral code.', error);
+                els.statusBanner.textContent = 'Referral link is unavailable. Try again later.';
             }
         }
 
@@ -2187,12 +2452,16 @@
             const user = session?.user || null;
             const previousUserId = state.accountUser?.id;
             state.accountUser = user;
+            updatePendingPurchaseActions();
             els.accountBtn.textContent = user ? 'SIGN OUT' : 'SIGN IN';
             els.accountBtn.setAttribute('aria-label', user ? `Sign out ${user.email || user.phone || 'your account'}` : 'Sign in');
+            els.referralBtn.classList.toggle('hidden', !user);
 
             if (!user) {
                 state.walletLoaded = false;
                 state.accountWallet = null;
+                state.referralCode = null;
+                els.referralBtn.disabled = true;
                 if (state.playMode === 'real') setPlayMode('demo');
                 updateHUD();
                 return;
@@ -2208,6 +2477,7 @@
                     els.statusBanner.textContent = 'Sign in with the account that started the pending spin to recover it.';
                     return;
                 }
+                await loadReferralCode(user.id);
                 await verifyReturnedPurchase();
                 if (authIntent !== 'reset') els.authModal.classList.add('hidden');
                 if (state.pendingRealMode || state.pendingPurchaseAfterSignIn) {
@@ -2253,6 +2523,17 @@
                 : authIntent === 'forgot' ? 'Back to sign in' : 'Create account';
             els.authModeSwitch.classList.toggle('hidden', authIntent === 'reset');
             setAuthMethod('email');
+            if (authIntent === 'signup' && !els.authCountry.value) {
+                const phoneCountry = authPhoneWidget?.getSelectedCountry?.()?.iso2?.toUpperCase();
+                els.authCountry.value = state.accountUser?.user_metadata?.country_code || phoneCountry || 'KE';
+            }
+            if (
+                authIntent === 'signup' &&
+                els.authCountry.value &&
+                typeof authPhoneWidget?.setSelectedCountry === 'function'
+            ) {
+                authPhoneWidget.setSelectedCountry(els.authCountry.value.toLowerCase());
+            }
             els.authModal.classList.remove('hidden');
             if (authIntent === 'forgot' || authIntent === 'reset') els.authPassword.value = '';
             (authIntent === 'reset' ? els.authPassword : els.authEmail).focus();
@@ -2265,6 +2546,8 @@
             const credentialIntent = authIntent === 'signup' || authIntent === 'signin';
             const showIdentity = authIntent !== 'reset';
             els.authMethodSelector.classList.toggle('hidden', !credentialIntent);
+            els.authCountryField.classList.toggle('hidden', authIntent !== 'signup');
+            els.authCountry.required = authIntent === 'signup';
             els.authEmailField.classList.toggle('hidden', !showIdentity || !isEmail);
             els.authPhoneField.classList.toggle('hidden', !showIdentity || isEmail);
             els.authPasswordField.classList.toggle('hidden', authIntent === 'forgot');
@@ -2337,10 +2620,7 @@
         }
 
         function authRedirectUrl() {
-            const redirectUrl = new URL(window.location.href);
-            redirectUrl.search = '';
-            redirectUrl.hash = '';
-            return redirectUrl.toString();
+            return 'https://vegabooks.cseric069.workers.dev/aetheria_celestial_fortune_slots';
         }
 
         function getMaximumBonusBet() {
@@ -2404,7 +2684,7 @@
             state.bonusWagerRemaining = 0;
             state.bonusExpiryAt = 0;
             state.selectedWallet = 'coins';
-            els.statusBanner.textContent = 'Bonus wagering complete; remaining bonus coins were moved to your coin balance.';
+            els.statusBanner.textContent = 'Bonus wagering complete; remaining bonus credits were moved to your main balance.';
             return true;
         }
 
@@ -2450,7 +2730,7 @@
             } else {
                 els.demoPlayBtn.disabled = Boolean(state.pendingPaidSpin);
                 els.demoPlayStatus.textContent = '15:00 READY';
-                els.demoPlayBtn.title = 'Start a 15-minute demo session with virtual coins.';
+                els.demoPlayBtn.title = 'Start a 15-minute demo session with virtual credits.';
             }
 
             const demoUnavailable = !state.demoStorageAvailable ||
@@ -2598,8 +2878,8 @@
             const useBonusDisabled = state.bonusBalance <= 0 || state.spinning || state.inFreeSpins;
             els.walletToggleBtn.disabled = useBonusDisabled;
             els.walletToggleBtn.setAttribute('aria-pressed', String(state.selectedWallet === 'bonus'));
-            els.walletToggleBtn.setAttribute('aria-label', state.selectedWallet === 'bonus' ? 'Switch to coin wallet' : 'Switch to bonus wallet');
-            els.walletToggleBtn.textContent = state.selectedWallet === 'bonus' ? 'USE COINS' : 'USE BONUS';
+            els.walletToggleBtn.setAttribute('aria-label', state.selectedWallet === 'bonus' ? 'Switch to main balance' : 'Switch to bonus wallet');
+            els.walletToggleBtn.textContent = state.selectedWallet === 'bonus' ? 'USE CREDITS' : 'USE BONUS';
             els.walletToggleBtn.classList.toggle('opacity-50', useBonusDisabled);
             els.topDepositBtn.disabled = state.spinning || state.inFreeSpins;
             els.autoBtn.classList.toggle('stop-toggle', state.autoPlayActive);
@@ -2706,7 +2986,7 @@
                 state.spinWallet = state.selectedWallet;
                 if (state.spinWallet === 'bonus') {
                     if (state.bonusBalance < currentBet) {
-                        els.statusBanner.textContent = 'Insufficient bonus coins — switch to your coin balance or lower your bet.';
+                        els.statusBanner.textContent = 'Insufficient bonus credits — switch to your main balance or lower your bet.';
                         stopAutoplay();
                         return;
                     }
@@ -2719,7 +2999,7 @@
                     state.bonusWagerRemaining = Math.max(0, state.bonusWagerRemaining - currentBet);
                 } else {
                     if (state.coinBalance < currentBet) {
-                        els.statusBanner.textContent = 'Not enough virtual coins for this demo bet. Choose REAL PLAY to use your account wallet.';
+                        els.statusBanner.textContent = 'Not enough virtual credits for this demo bet. Choose REAL PLAY to use your account wallet.';
                         stopAutoplay();
                         return;
                     }
@@ -3556,6 +3836,10 @@
 
         function openPurchaseModal() {
             if (state.spinning || state.inFreeSpins) return;
+            if (!coinPricing) {
+                els.statusBanner.textContent = 'Store pricing is unavailable. Refresh and try again.';
+                return;
+            }
             if (!state.accountUser) {
                 state.pendingPurchaseAfterSignIn = true;
                 openAuthModal();
@@ -3567,29 +3851,28 @@
             }
             audio.playButtonTick();
             els.purchaseStatus.textContent = '';
-            els.purchaseAmount.value = '50';
-            updatePurchasePresetSelection();
+            const countryCode = preferredCountryCode();
+            const recoverablePurchase = pendingCoinPurchase?.userId === state.accountUser.id
+                ? pendingCoinPurchase
+                : null;
+            els.purchaseCountry.value = recoverablePurchase?.countryCode || countryCode;
+            if (!els.purchaseCountry.value) els.purchaseCountry.value = 'KE';
+            selectedPurchaseMultiplier = recoverablePurchase?.tierMultiplier || 1;
+            renderPurchaseBundles();
+            updatePendingPurchaseActions();
+            if (recoverablePurchase) {
+                els.purchaseStatus.textContent = 'A checkout is already pending. Resume it or check its payment status before starting another.';
+            } else if (pendingCoinPurchase) {
+                els.purchaseStatus.textContent = 'A checkout is pending for another account. Sign in with that account to recover it.';
+            }
             els.coinPurchaseModal.classList.remove('hidden');
-            els.purchaseAmount.focus();
+            els.purchaseCountry.focus();
         }
 
-        const purchasePresetButtons = document.querySelectorAll('[data-purchase-amount]');
-        function updatePurchasePresetSelection() {
-            const amount = Number(els.purchaseAmount.value);
-            purchasePresetButtons.forEach((button) => {
-                const selected = Number(button.dataset.purchaseAmount) === amount;
-                button.setAttribute('aria-pressed', String(selected));
-                button.classList.toggle('active-toggle', selected);
-            });
-        }
-
-        purchasePresetButtons.forEach((button) => {
-            button.addEventListener('click', () => {
-                els.purchaseAmount.value = button.dataset.purchaseAmount;
-                updatePurchasePresetSelection();
-            });
+        els.purchaseCountry.addEventListener('change', () => {
+            selectedPurchaseMultiplier = 1;
+            renderPurchaseBundles();
         });
-        els.purchaseAmount.addEventListener('input', updatePurchasePresetSelection);
         els.topDepositBtn.addEventListener('click', () => {
             if (!state.accountUser || !state.walletLoaded) {
                 state.pendingPurchaseAfterSignIn = true;
@@ -3600,6 +3883,41 @@
             openPurchaseModal();
         });
 
+        function resumePendingCheckout() {
+            if (!pendingCoinPurchase || pendingCoinPurchase.userId !== state.accountUser?.id) {
+                els.purchaseStatus.textContent = 'Sign in with the account that started this checkout to resume it.';
+                return;
+            }
+            try {
+                if (typeof window.PaystackPop !== 'function') {
+                    throw new Error('Paystack checkout did not load. Check your connection and try again.');
+                }
+                new window.PaystackPop().resumeTransaction(pendingCoinPurchase.accessCode);
+                els.purchaseStatus.textContent = 'Complete payment in the secure Paystack window, then return here to check its status.';
+            } catch (error) {
+                console.error('Unable to resume the Paystack checkout.', error);
+                els.purchaseStatus.textContent = error.message || 'Unable to resume checkout. Try again.';
+            }
+        }
+
+        async function verifyPendingCheckout() {
+            if (!pendingCoinPurchase || pendingCoinPurchase.userId !== state.accountUser?.id) {
+                els.purchaseStatus.textContent = 'Sign in with the account that started this checkout to verify it.';
+                return;
+            }
+            setCheckoutLoading(true, 'Verifying your payment', 'Checking the transaction securely with Paystack.');
+            try {
+                await verifyReturnedPurchase(pendingCoinPurchase.reference);
+            } catch (error) {
+                console.error('Unable to verify the coin purchase.', error);
+                els.purchaseStatus.textContent = error.message || 'Payment verification is unavailable. Try again shortly.';
+            } finally {
+                setCheckoutLoading(false);
+            }
+        }
+
+        els.resumePurchaseBtn.addEventListener('click', resumePendingCheckout);
+        els.verifyPurchaseBtn.addEventListener('click', verifyPendingCheckout);
         els.confirmPurchaseBtn.addEventListener('click', async () => {
             if (!supabaseClient || !state.accountUser) {
                 state.pendingPurchaseAfterSignIn = true;
@@ -3607,16 +3925,10 @@
                 openAuthModal();
                 return;
             }
-            const enteredAmount = Number(els.purchaseAmount.value);
-            const amountMinor = Math.round(enteredAmount * 100);
-            if (
-                !Number.isFinite(enteredAmount) ||
-                enteredAmount < 50 ||
-                enteredAmount > 999999999999.99 ||
-                !Number.isSafeInteger(amountMinor) ||
-                Math.abs(amountMinor / 100 - enteredAmount) > Number.EPSILON * Math.max(1, enteredAmount)
-            ) {
-                els.purchaseStatus.textContent = 'Enter a valid purchase amount of at least KES. 50.';
+            if (pendingCoinPurchase) {
+                els.purchaseStatus.textContent = pendingCoinPurchase.userId === state.accountUser.id
+                    ? 'Resume or verify your pending checkout before starting another.'
+                    : 'A checkout is pending for another account. Sign in with that account to recover it.';
                 return;
             }
 
@@ -3626,27 +3938,62 @@
             }
 
             els.confirmPurchaseBtn.disabled = true;
-            els.purchaseStatus.textContent = 'Connecting to secure checkout...';
+            els.purchaseStatus.textContent = '';
+            setCheckoutLoading(true, 'Preparing your bundle', 'Connecting securely to Paystack.');
             try {
+                const countryCode = els.purchaseCountry.value.toUpperCase();
+                const pricing = coinPricing.getCountryPricing(countryCode);
+                const currentMetadata = state.accountUser.user_metadata || {};
+                if (
+                    currentMetadata.country_code !== countryCode ||
+                    currentMetadata.currency !== pricing.currency
+                ) {
+                    const { data: updatedUser, error: updateError } = await supabaseClient.auth.updateUser({
+                        data: { country_code: countryCode, currency: pricing.currency }
+                    });
+                    if (updateError) throw updateError;
+                    state.accountUser = updatedUser.user;
+                }
                 const { data, error } = await supabaseClient.functions.invoke('create-coin-purchase', {
-                    body: { amountKes: enteredAmount }
+                    body: { tierMultiplier: selectedPurchaseMultiplier }
                 });
                 if (error) {
                     throw new Error(await functionErrorMessage(error, 'Unable to start checkout.'));
                 }
-                const checkoutUrl = new URL(data?.authorizationUrl);
                 if (
-                    checkoutUrl.protocol !== 'https:' ||
-                    !(checkoutUrl.hostname === 'paystack.com' || checkoutUrl.hostname.endsWith('.paystack.com'))
+                    typeof data?.reference !== 'string' ||
+                    !/^coin-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(data.reference) ||
+                    typeof data?.accessCode !== 'string' ||
+                    !data.accessCode ||
+                    data.countryCode !== els.purchaseCountry.value ||
+                    data.currency !== coinPricing.getCountryPricing(els.purchaseCountry.value).currency ||
+                    data.tierMultiplier !== selectedPurchaseMultiplier ||
+                    !Number.isSafeInteger(data.amount) ||
+                    !Number.isSafeInteger(data.coins) ||
+                    data.coins <= 0 ||
+                    data.coins % 10 !== 0
                 ) {
-                    throw new Error('Paystack returned an invalid checkout address.');
+                    throw new Error('Paystack returned incomplete checkout details.');
                 }
-                window.location.assign(checkoutUrl.href);
+                savePendingCoinPurchase({
+                    reference: data.reference,
+                    accessCode: data.accessCode,
+                    userId: state.accountUser.id,
+                    countryCode: data.countryCode,
+                    currency: data.currency,
+                    tierMultiplier: data.tierMultiplier,
+                    amount: data.amount,
+                    coins: data.coins
+                });
+                updatePendingPurchaseActions();
+                setCheckoutLoading(false);
+                resumePendingCheckout();
             } catch (error) {
                 console.error('Unable to initialize the coin purchase.', error);
                 els.purchaseStatus.textContent = error.message || 'Unable to start checkout. Try again later.';
             } finally {
-                els.confirmPurchaseBtn.disabled = false;
+                setCheckoutLoading(false);
+                updatePendingPurchaseActions();
             }
         });
 
@@ -3672,6 +4019,24 @@
             }
         });
 
+        els.referralBtn.addEventListener('click', async () => {
+            if (!state.accountUser || !state.referralCode) return;
+            try {
+                const inviteUrl = new URL(window.location.href);
+                inviteUrl.search = '';
+                inviteUrl.hash = '';
+                inviteUrl.searchParams.set('ref', state.referralCode);
+                if (!navigator.clipboard?.writeText) {
+                    throw new Error('Clipboard access is unavailable in this browser.');
+                }
+                await navigator.clipboard.writeText(inviteUrl.href);
+                els.statusBanner.textContent = 'Invite link copied';
+            } catch (error) {
+                console.error('Unable to copy the referral link.', error);
+                els.statusBanner.textContent = error.message || 'Unable to copy the referral link.';
+            }
+        });
+
         els.accountBtn.addEventListener('click', async () => {
             if (!state.accountUser) {
                 openAuthModal();
@@ -3692,6 +4057,17 @@
 
         els.authEmailMethodBtn.addEventListener('click', () => setAuthMethod('email'));
         els.authPhoneMethodBtn.addEventListener('click', () => setAuthMethod('phone'));
+        els.authCountry.addEventListener('change', () => {
+            if (typeof authPhoneWidget?.setSelectedCountry === 'function' && els.authCountry.value) {
+                authPhoneWidget.setSelectedCountry(els.authCountry.value.toLowerCase());
+            }
+        });
+        if (typeof authPhoneWidget?.getSelectedCountry === 'function') {
+            els.authPhone.addEventListener('countrychange', () => {
+                const country = authPhoneWidget.getSelectedCountry();
+                if (country?.iso2) els.authCountry.value = country.iso2.toUpperCase();
+            });
+        }
         els.authPasswordToggleBtn.addEventListener('click', () => {
             setAuthPasswordVisibility(els.authPassword.type === 'password');
         });
@@ -3754,11 +4130,31 @@
 
                 if (authIntent === 'signup') {
                     els.authStatus.textContent = 'Creating your account...';
-                    const { data, error } = await supabaseClient.auth.signUp(credentials);
+                    const referralCode = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase();
+                    const signupCredentials = { ...credentials };
+                    const countryCode = els.authCountry.value.toUpperCase();
+                    const pricing = coinPricing?.getCountryPricing(countryCode);
+                    if (!pricing) throw new Error('Choose a country before creating your account.');
+                    const userMetadata = {
+                        country_code: countryCode,
+                        currency: pricing.currency
+                    };
+                    if (referralCode && /^[A-F0-9]{16}$/.test(referralCode)) {
+                        userMetadata.referral_code = referralCode;
+                    }
+                    signupCredentials.options = { data: userMetadata };
+                    const { data, error } = await supabaseClient.auth.signUp(signupCredentials);
                     if (error) throw error;
                     if (!data.session) {
                         throw new Error('No active session was returned. Disable email and phone confirmations in Supabase Auth for password-only access. If this account already exists, choose Sign in.');
                     }
+                    const callbackUrl = new URL(window.location.href);
+                    callbackUrl.searchParams.delete('ref');
+                    window.history.replaceState(
+                        {},
+                        document.title,
+                        `${callbackUrl.pathname}${callbackUrl.search}${callbackUrl.hash}`
+                    );
                     els.authStatus.textContent = 'Account created. Signing you in...';
                 } else {
                     els.authStatus.textContent = 'Signing you in...';
@@ -3908,6 +4304,16 @@
             updateHUD();
             window.setInterval(updateDemoAccess, 1000);
             animateCanvases();
+            try {
+                coinPricing = await coinPricingPromise;
+                const countryCode = preferredCountryCode();
+                populateCountryOptions(els.authCountry, countryCode);
+                populateCountryOptions(els.purchaseCountry, countryCode);
+                renderPurchaseBundles();
+            } catch (error) {
+                console.error('Unable to load coin-store pricing configuration.', error);
+                els.statusBanner.textContent = 'Store pricing is unavailable. Refresh and try again.';
+            }
             const query = new URLSearchParams(window.location.search);
             if (query.has('reference') && !state.accountUser) {
                 els.statusBanner.textContent = 'Sign in to verify your Paystack payment.';

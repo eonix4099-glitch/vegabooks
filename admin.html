@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Aetheria Admin</title>
+    <script src="supabase-client-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: Inter, "Segoe UI", sans-serif;
+            background: #080b13;
+            color: #eef0f6;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at top, #1d2032, #080b13 60%); }
+        button, input, select, textarea { font: inherit; }
+        button { cursor: pointer; }
+        .shell { width: min(1240px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 56px; }
+        header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid #ffffff18; }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-mark { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid #e8c98790; border-radius: 12px; color: #f0d7a1; font-size: 22px; }
+        .eyebrow { color: #d3b77f; font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+        h1, h2, p { margin: 0; }
+        h1 { margin-top: 4px; font-size: 22px; letter-spacing: .04em; }
+        .header-actions { display: flex; align-items: center; gap: 10px; }
+        .badge { padding: 7px 10px; border: 1px solid #e8c98750; border-radius: 999px; color: #e7d3a6; font-size: 11px; font-weight: 700; }
+        .panel { margin-top: 28px; padding: 24px; border: 1px solid #ffffff18; border-radius: 18px; background: #111522d9; box-shadow: 0 18px 60px #0005; }
+        .login-panel { width: min(440px, 100%); margin: 72px auto 0; }
+        .login-panel h2 { margin-bottom: 8px; font-size: 21px; }
+        .muted { color: #9da5b8; font-size: 13px; line-height: 1.55; }
+        label { display: block; margin: 16px 0 7px; color: #c4c9d5; font-size: 12px; font-weight: 700; }
+        input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid #ffffff22; border-radius: 10px; outline: none; background: #090c14; color: #f1f3f8; }
+        input:focus, select:focus, textarea:focus { border-color: #dfc17e; }
+        textarea { min-height: 42px; resize: vertical; }
+        .btn { padding: 10px 13px; border: 1px solid #ffffff24; border-radius: 10px; background: #1a2030; color: #f2f3f6; font-size: 12px; font-weight: 800; }
+        .btn:hover { border-color: #dfc17e88; background: #242a3a; }
+        .btn:disabled { cursor: wait; opacity: .55; }
+        .btn-primary { border-color: #e2c47d; background: linear-gradient(135deg, #d6b66f, #a77a31); color: #16120a; }
+        .btn-danger { border-color: #f8717180; color: #fca5a5; }
+        .btn-small { padding: 7px 9px; font-size: 10px; }
+        .hidden { display: none !important; }
+        .message { min-height: 20px; margin-top: 14px; color: #f3d48f; font-size: 13px; }
+        .message.error { color: #fca5a5; }
+        .console-head { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin: 28px 0 20px; }
+        .console-head h2 { margin-bottom: 6px; font-size: 26px; }
+        .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 18px; padding-bottom: 2px; }
+        .tab { flex: 0 0 auto; padding: 10px 14px; border: 1px solid #ffffff1b; border-radius: 10px; background: #111522; color: #b7bdca; font-size: 12px; font-weight: 800; }
+        .tab[aria-selected="true"] { border-color: #e3c77f90; background: #e3c77f16; color: #f3daa4; }
+        .toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+        .toolbar .field { flex: 1 1 200px; }
+        .toolbar label { margin-top: 0; }
+        .note { margin-bottom: 14px; padding: 11px 13px; border: 1px solid #e3c77f2a; border-radius: 10px; background: #e3c77f0b; color: #c7cddd; font-size: 12px; line-height: 1.5; }
+        .table-wrap { overflow-x: auto; border: 1px solid #ffffff14; border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; min-width: 760px; text-align: left; }
+        th, td { padding: 12px 13px; border-bottom: 1px solid #ffffff12; vertical-align: top; }
+        th { background: #ffffff08; color: #aeb5c5; font-size: 10px; letter-spacing: .11em; text-transform: uppercase; }
+        td { color: #e0e4ec; font-size: 12px; }
+        tr:last-child td { border-bottom: 0; }
+        .identity { max-width: 240px; overflow-wrap: anywhere; }
+        .identity small, .subtle { display: block; margin-top: 4px; color: #8e97aa; font-size: 10px; }
+        .status { display: inline-flex; padding: 5px 8px; border-radius: 999px; background: #34d39919; color: #86efac; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+        .status.suspended { background: #fbbf2419; color: #fcd34d; }
+        .status.banned { background: #f8717119; color: #fca5a5; }
+        .actions { display: flex; flex-wrap: wrap; gap: 5px; min-width: 170px; }
+        .pagination { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 14px; color: #9da5b8; font-size: 12px; }
+        @media (max-width: 640px) {
+            .shell { width: min(100% - 20px, 1240px); padding-top: 18px; }
+            .panel { padding: 17px; }
+            .badge { display: none; }
+            .console-head { align-items: start; flex-direction: column; }
+            h1 { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <header>
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">✦</div>
+                <div>
+                    <div class="eyebrow">Aetheria</div>
+                    <h1>Account Admin</h1>
+                </div>
+            </div>
+            <div class="header-actions">
+                <span class="badge">RESTRICTED ACCESS</span>
+                <button id="signOutBtn" class="btn hidden" type="button">Sign out</button>
+            </div>
+        </header>
+
+        <section id="loginPanel" class="panel login-panel">
+            <h2>Admin sign in</h2>
+            <p class="muted">Use your Aetheria account. Access is checked securely by Supabase.</p>
+            <form id="loginForm">
+                <label for="email">Email</label>
+                <input id="email" type="email" autocomplete="username" required>
+                <label for="password">Password</label>
+                <input id="password" type="password" autocomplete="current-password" required>
+                <button id="signInBtn" class="btn btn-primary" type="submit" style="width:100%;margin-top:18px">Sign in</button>
+            </form>
+            <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
+        </section>
+
+        <main id="consolePanel" class="hidden">
+            <div class="console-head">
+                <div>
+                    <div class="eyebrow">Operations</div>
+                    <h2>Account management</h2>
+                    <p class="muted">Manage access and review account activity.</p>
+                </div>
+            </div>
+            <nav class="tabs" aria-label="Admin sections">
+                <button class="tab" type="button" data-tab="accounts" aria-selected="true">Accounts</button>
+                <button class="tab" type="button" data-tab="payments" aria-selected="false">Payments</button>
+                <button class="tab" type="button" data-tab="referrals" aria-selected="false">Referrals</button>
+            </nav>
+            <p id="consoleMessage" class="message" role="status" aria-live="polite"></p>
+
+            <section id="accountsPanel" class="panel">
+                <div class="toolbar">
+                    <div class="field">
+                        <label for="accountSearch">Search loaded accounts</label>
+                        <input id="accountSearch" type="search" placeholder="Email, phone, ID, or referral code">
+                    </div>
+                    <div class="field">
+                        <label for="moderationReason">Reason for account action</label>
+                        <input id="moderationReason" type="text" maxlength="500" placeholder="Required and audit logged">
+                    </div>
+                    <div class="field" style="max-width:170px">
+                        <label for="suspensionDuration">Suspend for</label>
+                        <select id="suspensionDuration">
+                            <option value="1h">1 hour</option>
+                            <option value="24h" selected>24 hours</option>
+                            <option value="7d">7 days</option>
+                            <option value="30d">30 days</option>
+                        </select>
+                    </div>
+                    <button id="refreshAccountsBtn" class="btn" type="button">Refresh</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Account</th><th>Status</th><th>Wallet</th><th>Referral code</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="accountsBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination">
+                    <button id="accountsPrevBtn" class="btn btn-small" type="button" disabled>Previous</button>
+                    <span id="accountsPageLabel">Page 1</span>
+                    <button id="accountsNextBtn" class="btn btn-small" type="button">Next</button>
+                </div>
+            </section>
+
+            <section id="paymentsPanel" class="panel hidden">
+                <p class="note">Read-only payment records from Supabase. This page does not initiate, verify, refund, or otherwise call Paystack.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Date</th><th>Account ID</th><th>Reference</th><th>Amount</th><th>Coins</th><th>Status</th></tr>
+                        </thead>
+                        <tbody id="paymentsBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination">
+                    <button id="paymentsPrevBtn" class="btn btn-small" type="button" disabled>Previous</button>
+                    <span id="paymentsPageLabel">Page 1</span>
+                    <button id="paymentsNextBtn" class="btn btn-small" type="button">Next</button>
+                </div>
+            </section>
+
+            <section id="referralsPanel" class="panel hidden">
+                <p class="note">Signup attribution only. Referrals do not automatically earn coins or trigger payments.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Date</th><th>Referrer ID</th><th>New account ID</th><th>Code used</th></tr>
+                        </thead>
+                        <tbody id="referralsBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination">
+                    <button id="referralsPrevBtn" class="btn btn-small" type="button" disabled>Previous</button>
+                    <span id="referralsPageLabel">Page 1</span>
+                    <button id="referralsNextBtn" class="btn btn-small" type="button">Next</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const config = window.AETHERIA_SUPABASE_CONFIG;
+        const supabaseClient = window.supabase?.createClient && config?.publishableKey
+            ? window.supabase.createClient(config.url, config.publishableKey)
+            : null;
+        const state = {
+            session: null,
+            activeTab: 'accounts',
+            accountsPage: 1,
+            paymentsPage: 1,
+            referralsPage: 1,
+            accounts: [],
+        };
+        const els = {
+            loginPanel: document.getElementById('loginPanel'),
+            loginForm: document.getElementById('loginForm'),
+            loginMessage: document.getElementById('loginMessage'),
+            signInBtn: document.getElementById('signInBtn'),
+            signOutBtn: document.getElementById('signOutBtn'),
+            consolePanel: document.getElementById('consolePanel'),
+            consoleMessage: document.getElementById('consoleMessage'),
+            accountsPanel: document.getElementById('accountsPanel'),
+            paymentsPanel: document.getElementById('paymentsPanel'),
+            referralsPanel: document.getElementById('referralsPanel'),
+            accountsBody: document.getElementById('accountsBody'),
+            paymentsBody: document.getElementById('paymentsBody'),
+            referralsBody: document.getElementById('referralsBody'),
+            accountSearch: document.getElementById('accountSearch'),
+            moderationReason: document.getElementById('moderationReason'),
+            suspensionDuration: document.getElementById('suspensionDuration'),
+        };
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
+            })[character]);
+        }
+
+        function formatDate(value) {
+            if (!value) return '—';
+            const date = new Date(value);
+            return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+        }
+
+        function setMessage(message, isError = false, login = false) {
+            const element = login ? els.loginMessage : els.consoleMessage;
+            element.textContent = message || '';
+            element.classList.toggle('error', isError);
+        }
+
+        async function adminRequest(action, options = {}) {
+            if (!supabaseClient) throw new Error('Supabase client configuration is missing.');
+            const { data, error } = await supabaseClient.functions.invoke('admin-console', {
+                body: { action, ...options },
+            });
+            if (error) {
+                let message = error.message || 'Admin request failed.';
+                if (error.context instanceof Response) {
+                    try {
+                        const payload = await error.context.clone().json();
+                        if (typeof payload?.error === 'string') message = payload.error;
+                    } catch {
+                        message = error.message || 'Admin request failed.';
+                    }
+                }
+                throw new Error(message);
+            }
+            return data;
+        }
+
+        function updatePagination(name, page, hasNext) {
+            document.getElementById(`${name}PageLabel`).textContent = `Page ${page}`;
+            document.getElementById(`${name}PrevBtn`).disabled = page <= 1;
+            document.getElementById(`${name}NextBtn`).disabled = !hasNext;
+        }
+
+        function renderAccounts(accounts) {
+            state.accounts = accounts;
+            const query = els.accountSearch.value.trim().toLowerCase();
+            const visible = accounts.filter((account) =>
+                [account.email, account.phone, account.id, account.referralCode]
+                    .some((value) => String(value || '').toLowerCase().includes(query))
+            );
+            els.accountsBody.innerHTML = visible.map((account) => {
+                const status = escapeHtml(account.status);
+                const statusClass = status === 'banned' ? 'banned' : status === 'suspended' ? 'suspended' : '';
+                const statusNote = account.expiresAt
+                    ? `until ${escapeHtml(formatDate(account.expiresAt))}`
+                    : account.reason
+                        ? escapeHtml(account.reason)
+                        : '';
+                return `<tr>
+                    <td class="identity">${escapeHtml(account.email || account.phone || 'No email or phone')}<small>${escapeHtml(account.id)} · joined ${escapeHtml(formatDate(account.createdAt))}</small></td>
+                    <td><span class="status ${statusClass}">${status}</span>${statusNote ? `<small class="subtle">${statusNote}</small>` : ''}</td>
+                    <td>${escapeHtml(account.balance)} coins<small class="subtle">${escapeHtml(account.bonusBalance)} bonus</small></td>
+                    <td>${escapeHtml(account.referralCode || '—')}</td>
+                    <td><div class="actions">
+                        <button class="btn btn-small" type="button" data-account-action="suspend" data-user-id="${escapeHtml(account.id)}">Suspend</button>
+                        <button class="btn btn-small btn-danger" type="button" data-account-action="ban" data-user-id="${escapeHtml(account.id)}">Ban</button>
+                        <button class="btn btn-small" type="button" data-account-action="restore" data-user-id="${escapeHtml(account.id)}">Restore</button>
+                    </div></td>
+                </tr>`;
+            }).join('') || '<tr><td colspan="5" class="muted">No accounts match this search.</td></tr>';
+        }
+
+        async function loadAccounts() {
+            setMessage('Loading accounts...');
+            const result = await adminRequest('accounts', { page: state.accountsPage });
+            renderAccounts(result.accounts || []);
+            updatePagination('accounts', result.page, result.hasMore);
+            setMessage('');
+        }
+
+        async function loadPayments() {
+            setMessage('Loading payment records...');
+            const result = await adminRequest('payments', { page: state.paymentsPage });
+            els.paymentsBody.innerHTML = (result.payments || []).map((payment) => `<tr>
+                <td>${escapeHtml(formatDate(payment.created_at))}<small class="subtle">${payment.paid_at ? `paid ${escapeHtml(formatDate(payment.paid_at))}` : ''}</small></td>
+                <td class="identity">${escapeHtml(payment.user_id)}</td>
+                <td>${escapeHtml(payment.reference)}</td>
+                <td>${escapeHtml(payment.currency)} ${Number(payment.amount_local).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 3 })}<small class="subtle">${escapeHtml(payment.country_code)}</small></td>
+                <td>${escapeHtml(payment.coins)}<small class="subtle">${escapeHtml(payment.bonus_awarded)} bonus</small></td>
+                <td><span class="status ${payment.status === 'paid' ? '' : payment.status === 'failed' ? 'banned' : 'suspended'}">${escapeHtml(payment.status)}</span></td>
+            </tr>`).join('') || '<tr><td colspan="6" class="muted">No payment records found.</td></tr>';
+            updatePagination('payments', result.page, result.page * result.pageSize < result.total);
+            setMessage('');
+        }
+
+        async function loadReferrals() {
+            setMessage('Loading referrals...');
+            const result = await adminRequest('referrals', { page: state.referralsPage });
+            els.referralsBody.innerHTML = (result.referrals || []).map((referral) => `<tr>
+                <td>${escapeHtml(formatDate(referral.created_at))}</td>
+                <td class="identity">${escapeHtml(referral.referrer_id)}</td>
+                <td class="identity">${escapeHtml(referral.referred_user_id)}</td>
+                <td>${escapeHtml(referral.referral_code)}</td>
+            </tr>`).join('') || '<tr><td colspan="4" class="muted">No referrals recorded yet.</td></tr>';
+            updatePagination('referrals', result.page, result.page * result.pageSize < result.total);
+            setMessage('');
+        }
+
+        async function loadActiveTab() {
+            try {
+                if (state.activeTab === 'accounts') await loadAccounts();
+                if (state.activeTab === 'payments') await loadPayments();
+                if (state.activeTab === 'referrals') await loadReferrals();
+            } catch (error) {
+                console.error('Unable to load admin data.', error);
+                setMessage(error.message || 'Unable to load admin data.', true);
+                if (/not authorized|not configured/i.test(error.message || '')) {
+                    els.consolePanel.classList.add('hidden');
+                    els.loginPanel.classList.remove('hidden');
+                    setMessage(error.message, true, true);
+                }
+            }
+        }
+
+        function showTab(tab) {
+            state.activeTab = tab;
+            document.querySelectorAll('[data-tab]').forEach((button) => {
+                button.setAttribute('aria-selected', String(button.dataset.tab === tab));
+            });
+            els.accountsPanel.classList.toggle('hidden', tab !== 'accounts');
+            els.paymentsPanel.classList.toggle('hidden', tab !== 'payments');
+            els.referralsPanel.classList.toggle('hidden', tab !== 'referrals');
+            void loadActiveTab();
+        }
+
+        async function applySession(session) {
+            state.session = session;
+            const authenticated = Boolean(session);
+            els.loginPanel.classList.toggle('hidden', authenticated);
+            els.consolePanel.classList.toggle('hidden', !authenticated);
+            els.signOutBtn.classList.toggle('hidden', !authenticated);
+            if (authenticated) await loadActiveTab();
+        }
+
+        els.loginForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!supabaseClient) {
+                setMessage('Supabase client configuration is missing.', true, true);
+                return;
+            }
+            els.signInBtn.disabled = true;
+            setMessage('Signing in...', false, true);
+            try {
+                const { error } = await supabaseClient.auth.signInWithPassword({
+                    email: document.getElementById('email').value.trim(),
+                    password: document.getElementById('password').value,
+                });
+                if (error) throw error;
+            } catch (error) {
+                setMessage(error.message || 'Unable to sign in.', true, true);
+            } finally {
+                els.signInBtn.disabled = false;
+            }
+        });
+
+        els.signOutBtn.addEventListener('click', async () => {
+            const { error } = await supabaseClient.auth.signOut();
+            if (error) setMessage(error.message || 'Unable to sign out.', true);
+        });
+
+        document.querySelectorAll('[data-tab]').forEach((button) => {
+            button.addEventListener('click', () => showTab(button.dataset.tab));
+        });
+
+        els.accountSearch.addEventListener('input', () => renderAccounts(state.accounts));
+        document.getElementById('refreshAccountsBtn').addEventListener('click', () => void loadAccounts());
+        els.accountsBody.addEventListener('click', async (event) => {
+            const button = event.target.closest('[data-account-action]');
+            if (!button) return;
+            const action = button.dataset.accountAction;
+            const reason = els.moderationReason.value.trim();
+            if (reason.length < 3) {
+                setMessage('Enter a reason before changing account access.', true);
+                els.moderationReason.focus();
+                return;
+            }
+            const question = action === 'ban'
+                ? 'Permanently ban this account?'
+                : action === 'restore'
+                    ? 'Restore this account?'
+                    : 'Suspend this account for the selected duration?';
+            if (!window.confirm(question)) return;
+            button.disabled = true;
+            setMessage('Updating account access...');
+            try {
+                await adminRequest(action, {
+                    userId: button.dataset.userId,
+                    reason,
+                    duration: els.suspensionDuration.value,
+                });
+                setMessage('Account access updated.');
+                await loadAccounts();
+            } catch (error) {
+                setMessage(error.message || 'Unable to update account access.', true);
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        for (const name of ['accounts', 'payments', 'referrals']) {
+            document.getElementById(`${name}PrevBtn`).addEventListener('click', () => {
+                const key = `${name}Page`;
+                state[key] = Math.max(1, state[key] - 1);
+                void loadActiveTab();
+            });
+            document.getElementById(`${name}NextBtn`).addEventListener('click', () => {
+                const key = `${name}Page`;
+                state[key] += 1;
+                void loadActiveTab();
+            });
+        }
+
+        async function initialize() {
+            if (!supabaseClient) {
+                setMessage('Supabase client configuration is missing.', true, true);
+                return;
+            }
+            supabaseClient.auth.onAuthStateChange((_event, session) => {
+                void applySession(session);
+            });
+            const { data, error } = await supabaseClient.auth.getSession();
+            if (error) {
+                setMessage(error.message || 'Unable to restore the admin session.', true, true);
+                return;
+            }
+            await applySession(data.session);
+        }
+
+        void initialize();
+    </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+import { copyFileSync, mkdirSync, rmSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const outputDirectory = resolve(projectRoot, "dist");
+const publicFiles = [
+  "admin.html",
+  "aetheria_celestial_fortune_slots.html",
+  "index.html",
+  "supabase-client-config.js",
+];
+
+rmSync(outputDirectory, { recursive: true, force: true });
+mkdirSync(outputDirectory, { recursive: true });
+
+for (const file of publicFiles) {
+  copyFileSync(resolve(projectRoot, file), resolve(outputDirectory, file));
+}
+
+copyFileSync(
+  resolve(projectRoot, "supabase/functions/_shared/coin-pricing.mjs"),
+  resolve(outputDirectory, "coin-pricing.mjs"),
+);

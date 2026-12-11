@@ -25,7 +25,7 @@ Deno.serve(async (request: Request) => {
       typeof reference !== "string" ||
       transaction?.status !== "success" ||
       !Number.isSafeInteger(transaction?.amount) ||
-      transaction?.currency !== "KES"
+      typeof transaction?.currency !== "string"
     ) {
       return jsonResponse({ error: "Invalid successful payment event." }, 400);
     }
@@ -33,13 +33,13 @@ Deno.serve(async (request: Request) => {
     const admin = createServiceClient();
     const { data: purchase, error: purchaseError } = await admin
       .from("coin_purchases")
-      .select("amount_kes_minor, currency, status")
+      .select("amount_minor, currency, status")
       .eq("reference", reference)
       .maybeSingle();
     if (purchaseError) throw purchaseError;
     if (!purchase) return jsonResponse({ error: "Purchase not found." }, 404);
     if (
-      purchase.amount_kes_minor !== transaction.amount ||
+      purchase.amount_minor !== transaction.amount ||
       purchase.currency !== transaction.currency
     ) {
       return jsonResponse({ error: "Payment amount does not match the purchase." }, 400);
@@ -50,7 +50,7 @@ Deno.serve(async (request: Request) => {
 
     const { error: creditError } = await admin.rpc("credit_coin_purchase", {
       p_reference: reference,
-      p_amount_kes_minor: transaction.amount,
+      p_amount_minor: transaction.amount,
       p_currency: transaction.currency,
     });
     if (creditError) throw creditError;

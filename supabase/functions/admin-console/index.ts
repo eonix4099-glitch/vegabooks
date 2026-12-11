@@ -1,0 +1,226 @@
+import { createServiceClient, getAuthenticatedUser } from "../_shared/supabase.ts";
+import { handleOptions, jsonResponse } from "../_shared/http.ts";
+
+const USER_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const PAGE_SIZE = 50;
+const SUSPENSION_DURATIONS: Record<string, { hours: number; authDuration: string }> = {
+  "1h": { hours: 1, authDuration: "1h" },
+  "24h": { hours: 24, authDuration: "24h" },
+  "7d": { hours: 168, authDuration: "168h" },
+  "30d": { hours: 720, authDuration: "720h" },
+};
+
+function configuredAdminIds(): Set<string> | null {
+  const rawIds = Deno.env.get("ADMIN_USER_IDS");
+  if (!rawIds) return null;
+  const ids = rawIds.split(",").map((id) => id.trim().toLowerCase()).filter(Boolean);
+  if (!ids.length || ids.some((id) => !USER_ID_PATTERN.test(id))) return null;
+  return new Set(ids);
+}
+
+function requestedPage(value: unknown): number {
+  const page = Number(value);
+  return Number.isInteger(page) && page >= 1 && page <= 1000 ? page : 1;
+}
+
+async function loadAccounts(admin: ReturnType<typeof createServiceClient>, page: number) {
+  const { data, error } = await admin.auth.admin.listUsers({ page, perPage: PAGE_SIZE });
+  if (error) throw error;
+
+  const users = data.users;
+  const userIds = users.map((user) => user.id);
+  if (!userIds.length) return { accounts: [], page, pageSize: PAGE_SIZE, hasMore: false };
+
+  const [statuses, wallets, referralCodes] = await Promise.all([
+    admin.from("account_admin_status")
+      .select("user_id,status,reason,expires_at,updated_at")
+      .in("user_id", userIds),
+    admin.from("coin_wallets")
+      .select("user_id,balance,bonus_balance")
+      .in("user_id", userIds),
+    admin.from("referral_codes")
+      .select("user_id,code")
+      .in("user_id", userIds),
+  ]);
+  if (statuses.error) throw statuses.error;
+  if (wallets.error) throw wallets.error;
+  if (referralCodes.error) throw referralCodes.error;
+
+  const statusByUser = new Map((statuses.data || []).map((status) => [status.user_id, status]));
+  const walletByUser = new Map((wallets.data || []).map((wallet) => [wallet.user_id, wallet]));
+  const referralByUser = new Map((referralCodes.data || []).map((entry) => [entry.user_id, entry.code]));
+
+  return {
+    accounts: users.map((user) => {
+      const savedStatus = statusByUser.get(user.id);
+      const isSuspended = savedStatus &&
+        (!savedStatus.expires_at || Date.parse(savedStatus.expires_at) > Date.now());
+      const wallet = walletByUser.get(user.id);
+      return {
+        id: user.id,
+        email: user.email || "",
+        phone: user.phone || "",
+        createdAt: user.created_at,
+        lastSignInAt: user.last_sign_in_at || null,
+        status: isSuspended ? savedStatus.status : "active",
+        reason: isSuspended ? savedStatus.reason : "",
+        expiresAt: isSuspended ? savedStatus.expires_at : null,
+        balance: wallet?.balance ?? 0,
+        bonusBalance: wallet?.bonus_balance ?? 0,
+        referralCode: referralByUser.get(user.id) || "",
+      };
+    }),
+    page,
+    pageSize: PAGE_SIZE,
+    hasMore: users.length === PAGE_SIZE,
+  };
+}
+
+async function loadPayments(admin: ReturnType<typeof createServiceClient>, page: number) {
+  const start = (page - 1) * PAGE_SIZE;
+  const { data, count, error } = await admin
+    .from("coin_purchases")
+    .select("id,user_id,reference,amount_minor,amount_local,country_code,coins,currency,status,bonus_awarded,created_at,paid_at", {
+      count: "exact",
+    })
+    .order("created_at", { ascending: false })
+    .range(start, start + PAGE_SIZE - 1);
+  if (error) throw error;
+  return { payments: data || [], total: count || 0, page, pageSize: PAGE_SIZE };
+}
+
+async function loadReferrals(admin: ReturnType<typeof createServiceClient>, page: number) {
+  const start = (page - 1) * PAGE_SIZE;
+  const { data, count, error } = await admin
+    .from("referrals")
+    .select("id,referrer_id,referred_user_id,referral_code,created_at", { count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(start, start + PAGE_SIZE - 1);
+  if (error) throw error;
+  return { referrals: data || [], total: count || 0, page, pageSize: PAGE_SIZE };
+}
+
+async function setAccountStatus(
+  admin: ReturnType<typeof createServiceClient>,
+  actorId: string,
+  adminIds: Set<string>,
+  body: Record<string, unknown>,
+) {
+  const targetId = typeof body.userId === "string" ? body.userId.toLowerCase() : "";
+  const action = body.action;
+  const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+  if (!USER_ID_PATTERN.test(targetId)) {
+    return jsonResponse({ error: "Select a valid account." }, 400);
+  }
+  if (adminIds.has(targetId)) {
+    return jsonResponse({ error: "Admin accounts cannot be suspended or banned here." }, 400);
+  }
+  if (reason.length < 3 || reason.length > 500) {
+    return jsonResponse({ error: "Enter a reason between 3 and 500 characters." }, 400);
+  }
+
+  const { data: target, error: targetError } = await admin.auth.admin.getUserById(targetId);
+  if (targetError) throw targetError;
+  if (!target.user) return jsonResponse({ error: "Account not found." }, 404);
+
+  let expiresAt: string | null = null;
+  if (action === "suspend") {
+    const duration = typeof body.duration === "string" ? SUSPENSION_DURATIONS[body.duration] : null;
+    if (!duration) return jsonResponse({ error: "Choose a valid suspension duration." }, 400);
+    expiresAt = new Date(Date.now() + duration.hours * 60 * 60 * 1000).toISOString();
+    const { error } = await admin.from("account_admin_status").upsert({
+      user_id: targetId,
+      status: "suspended",
+      reason,
+      expires_at: expiresAt,
+      updated_by: actorId,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) throw error;
+
+    const { error: banError } = await admin.auth.admin.updateUserById(targetId, {
+      ban_duration: duration.authDuration,
+    });
+    if (banError) {
+      console.error("The application suspension was saved, but the Supabase sign-in ban failed.", banError);
+      return jsonResponse({ error: "Suspension saved, but sign-in could not be blocked. Retry or contact support." }, 502);
+    }
+  } else if (action === "ban") {
+    const { error } = await admin.from("account_admin_status").upsert({
+      user_id: targetId,
+      status: "banned",
+      reason,
+      expires_at: null,
+      updated_by: actorId,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) throw error;
+
+    const { error: banError } = await admin.auth.admin.updateUserById(targetId, {
+      ban_duration: "876000h",
+    });
+    if (banError) {
+      console.error("The application ban was saved, but the Supabase sign-in ban failed.", banError);
+      return jsonResponse({ error: "Ban saved, but sign-in could not be blocked. Retry or contact support." }, 502);
+    }
+  } else if (action === "restore") {
+    const { error: unbanError } = await admin.auth.admin.updateUserById(targetId, {
+      ban_duration: "none",
+    });
+    if (unbanError) throw unbanError;
+
+    const { error } = await admin.from("account_admin_status").delete().eq("user_id", targetId);
+    if (error) throw error;
+  } else {
+    return jsonResponse({ error: "Choose suspend, ban, or restore." }, 400);
+  }
+
+  const { error: auditError } = await admin.from("admin_action_log").insert({
+    actor_user_id: actorId,
+    target_user_id: targetId,
+    action,
+    reason,
+    details: { expires_at: expiresAt },
+  });
+  if (auditError) throw auditError;
+
+  return jsonResponse({ success: true, action, userId: targetId, expiresAt });
+}
+
+Deno.serve(async (request: Request) => {
+  const preflight = handleOptions(request);
+  if (preflight) return preflight;
+  if (request.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405);
+
+  try {
+    const user = await getAuthenticatedUser(request);
+    if (!user) return jsonResponse({ error: "Sign in to use the admin console." }, 401);
+
+    const adminIds = configuredAdminIds();
+    if (!adminIds) {
+      return jsonResponse({ error: "Admin access is not configured. Set ADMIN_USER_IDS in Supabase secrets." }, 503);
+    }
+    if (!adminIds.has(user.id.toLowerCase())) {
+      return jsonResponse({ error: "This account is not authorized to use the admin console." }, 403);
+    }
+
+    const body = await request.json();
+    const admin = createServiceClient();
+    if (body?.action === "accounts") {
+      return jsonResponse(await loadAccounts(admin, requestedPage(body.page)));
+    }
+    if (body?.action === "payments") {
+      return jsonResponse(await loadPayments(admin, requestedPage(body.page)));
+    }
+    if (body?.action === "referrals") {
+      return jsonResponse(await loadReferrals(admin, requestedPage(body.page)));
+    }
+    if (["suspend", "ban", "restore"].includes(body?.action)) {
+      return await setAccountStatus(admin, user.id, adminIds, body);
+    }
+    return jsonResponse({ error: "Unknown admin action." }, 400);
+  } catch (error) {
+    console.error("Admin console request failed.", error);
+    return jsonResponse({ error: "The admin request could not be completed." }, 500);
+  }
+});
