@@ -1213,7 +1213,7 @@
                         <div id="balanceDisplay" class="font-display font-bold text-sm sm:text-lg text-white tabular-nums truncate">5,000</div>
                     </div>
                     <div class="bg-black/40 border border-amber-300/20 rounded-xl px-3 py-2">
-                        <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-bold">Total Win (coins)</div>
+                        <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-bold">Total Win</div>
                         <div id="lastWinDisplay" class="font-display font-bold text-sm sm:text-lg champagne-text tabular-nums truncate">0</div>
                     </div>
                     <div class="col-span-2 bg-black/40 border border-amber-300/20 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
@@ -1281,7 +1281,7 @@
                     <div class="flex items-center bg-black/45 border border-white/10 rounded-xl p-1 gap-1.5">
                         <button id="betDownBtn" class="tactile-btn w-8 h-8 sm:w-9 sm:h-9 rounded-lg font-bold text-lg text-amber-200 flex items-center justify-center">−</button>
                         <div class="px-2 text-center min-w-[68px]">
-                            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Total Bet (coins)</div>
+                            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Total Bet</div>
                             <div id="betDisplay" class="font-display font-bold text-xs sm:text-sm text-white tabular-nums">2</div>
                         </div>
                         <button id="betUpBtn" class="tactile-btn w-8 h-8 sm:w-9 sm:h-9 rounded-lg font-bold text-lg text-amber-200 flex items-center justify-center">+</button>
@@ -2167,7 +2167,7 @@
                 if (data?.status === 'paid') {
                     state.accountWallet = data.wallet;
                     setPlayMode('real');
-                    els.statusBanner.textContent = 'Payment confirmed. Your coins are ready.';
+                    els.statusBanner.textContent = 'Payment confirmed';
                     window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.hash}`);
                 } else {
                     els.statusBanner.textContent = 'Payment is not confirmed yet. Refresh in a moment to check again.';
