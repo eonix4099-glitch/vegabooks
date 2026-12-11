@@ -381,6 +381,251 @@
     .game-link:hover, .game-link:focus-visible { color: #ffe8bd; }
     .game-link.disabled { color: #9295a1; cursor: default; }
 
+    .settings-button {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      place-items: center;
+      border: 1px solid rgba(232, 201, 142, .24);
+      border-radius: 12px;
+      color: var(--gold);
+      background: rgba(232, 201, 142, .07);
+      cursor: pointer;
+      font-size: 1.05rem;
+      transition: border-color .18s ease, background .18s ease, transform .18s ease;
+    }
+
+    .settings-button:hover,
+    .settings-button:focus-visible {
+      border-color: rgba(255, 229, 174, .68);
+      background: rgba(232, 201, 142, .13);
+      transform: rotate(8deg);
+    }
+
+    .settings-overlay {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: grid;
+      justify-items: end;
+      background: rgba(5, 6, 11, .66);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .2s ease, visibility .2s ease;
+    }
+
+    .settings-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .settings-drawer {
+      width: min(420px, calc(100% - 18px));
+      height: 100%;
+      overflow-y: auto;
+      border-left: 1px solid rgba(232, 201, 142, .18);
+      background:
+        radial-gradient(circle at 100% 0, rgba(116, 79, 135, .18), transparent 20rem),
+        #111521;
+      box-shadow: -24px 0 70px rgba(0, 0, 0, .38);
+      transform: translateX(100%);
+      transition: transform .24s ease;
+    }
+
+    .settings-overlay.open .settings-drawer { transform: translateX(0); }
+
+    .settings-header {
+      display: flex;
+      min-height: 82px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .settings-header h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.55rem;
+      font-weight: 500;
+    }
+
+    .icon-button {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: #e8dfca;
+      background: rgba(255, 255, 255, .04);
+      cursor: pointer;
+    }
+
+    .icon-button:hover,
+    .icon-button:focus-visible {
+      border-color: rgba(232, 201, 142, .48);
+      background: rgba(232, 201, 142, .08);
+    }
+
+    .settings-content { padding: 18px 22px 28px; }
+
+    .settings-section {
+      padding: 17px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .settings-section:last-child { border-bottom: 0; }
+
+    .settings-section h3 {
+      margin: 0 0 12px;
+      color: #aeb4c2;
+      font-size: .72rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .setting-row {
+      display: flex;
+      min-height: 58px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .setting-copy strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: .91rem;
+    }
+
+    .setting-copy span {
+      color: var(--muted);
+      font-size: .75rem;
+    }
+
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex: 0 0 44px;
+      border: 1px solid rgba(232, 201, 142, .22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .06);
+      cursor: pointer;
+      transition: background .18s ease, border-color .18s ease;
+    }
+
+    .toggle::after {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #aeb4c2;
+      content: "";
+      transition: transform .18s ease, background .18s ease;
+    }
+
+    .toggle[aria-pressed="true"] {
+      border-color: rgba(232, 201, 142, .48);
+      background: rgba(232, 201, 142, .18);
+    }
+
+    .toggle[aria-pressed="true"]::after {
+      background: #f2d9a5;
+      transform: translateX(20px);
+    }
+
+    .settings-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .settings-action,
+    .withdraw-button {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: #ece4d2;
+      background: rgba(255, 255, 255, .035);
+      cursor: pointer;
+      font-size: .82rem;
+      font-weight: 800;
+    }
+
+    .settings-action:hover,
+    .settings-action:focus-visible {
+      border-color: rgba(232, 201, 142, .42);
+      background: rgba(232, 201, 142, .08);
+    }
+
+    .mock-balance {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 14px;
+      border: 1px solid rgba(232, 201, 142, .16);
+      border-radius: 14px;
+      background: rgba(232, 201, 142, .055);
+    }
+
+    .mock-balance span {
+      color: var(--muted);
+      font-size: .72rem;
+    }
+
+    .mock-balance strong {
+      color: #f2d9a5;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.28rem;
+    }
+
+    .withdraw-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 9px;
+    }
+
+    .withdraw-form input {
+      min-width: 0;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: #f5f2eb;
+      background: rgba(5, 6, 11, .42);
+      font: inherit;
+    }
+
+    .withdraw-button {
+      padding-inline: 14px;
+      border-color: rgba(232, 201, 142, .4);
+      color: #201a12;
+      background: linear-gradient(135deg, #f2d9a5, #c99e5d);
+    }
+
+    .withdraw-status {
+      min-height: 18px;
+      margin: 9px 0 0;
+      color: #b8dfc8;
+      font-size: .75rem;
+    }
+
+    .reduce-motion *,
+    .reduce-motion *::before,
+    .reduce-motion *::after {
+      scroll-behavior: auto !important;
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+
     footer {
       padding: 20px 0 28px;
       border-top: 1px solid var(--line);
@@ -401,6 +646,10 @@
       .topbar { min-height: 66px; }
       .topnav { gap: 13px; font-size: .8rem; }
       .topnav .demo-pill { display: none; }
+      .topnav .settings-button { width: 36px; height: 36px; flex-basis: 36px; }
+      .settings-drawer { width: calc(100% - 10px); }
+      .settings-header { min-height: 66px; padding-inline: 16px; }
+      .settings-content { padding-inline: 16px; }
       .hero { padding-bottom: 50px; }
       .hero-art { min-height: 175px; }
       .star { font-size: 5.3rem; }
@@ -936,13 +1185,6 @@
 
     .game-category:first-child .game-link { pointer-events: auto; }
 
-    .game-category:first-child .game-link::after {
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      content: "";
-    }
-
     .game-category:first-child .game-info h4 {
       background: linear-gradient(95deg, #fff2c9 0%, #ffc78f 48%, #f6a8e3 100%);
       background-clip: text;
@@ -1154,7 +1396,7 @@
         flex: 1 1 auto;
         min-height: 0;
         grid-template-columns: 1fr;
-        grid-template-rows: repeat(3, minmax(0, 1fr));
+        grid-template-rows: minmax(0, 1fr);
         gap: 7px;
         padding-bottom: 8px;
       }
@@ -1231,8 +1473,58 @@
       <a href="#games">Games</a>
       <a class="button signin-button" href="/games/aetheria-celestial-fortune-slots?auth=signin">Sign in</a>
       <a class="button signup-button" href="/games/aetheria-celestial-fortune-slots?auth=signup">Sign up</a>
+      <button class="settings-button" id="settingsButton" type="button" aria-label="Open settings" aria-controls="settingsOverlay" aria-expanded="false">⚙</button>
     </nav>
   </header>
+
+  <div class="settings-overlay" id="settingsOverlay" aria-hidden="true">
+    <aside class="settings-drawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="settings-header">
+        <h2 id="settingsTitle">Settings</h2>
+        <button class="icon-button" id="closeSettingsButton" type="button" aria-label="Close settings">×</button>
+      </div>
+      <div class="settings-content">
+        <section class="settings-section" aria-labelledby="preferencesTitle">
+          <h3 id="preferencesTitle">Preferences</h3>
+          <div class="setting-row">
+            <div class="setting-copy">
+              <strong>Sound effects</strong>
+              <span>Save your lobby sound preference</span>
+            </div>
+            <button class="toggle" id="soundPreference" type="button" role="switch" aria-label="Sound effects" aria-pressed="true"></button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-copy">
+              <strong>Reduce motion</strong>
+              <span>Minimize lobby animations</span>
+            </div>
+            <button class="toggle" id="motionPreference" type="button" role="switch" aria-label="Reduce motion" aria-pressed="false"></button>
+          </div>
+        </section>
+
+        <section class="settings-section" aria-labelledby="actionsTitle">
+          <h3 id="actionsTitle">Quick actions</h3>
+          <div class="settings-actions">
+            <button class="settings-action" id="copyLinkButton" type="button">Copy lobby link</button>
+            <button class="settings-action" id="resetPreferencesButton" type="button">Reset preferences</button>
+          </div>
+        </section>
+
+        <section class="settings-section" aria-labelledby="withdrawTitle">
+          <h3 id="withdrawTitle">Demo wallet</h3>
+          <div class="mock-balance">
+            <span>Available to withdraw</span>
+            <strong>2,500 coins</strong>
+          </div>
+          <form class="withdraw-form" id="withdrawForm">
+            <input id="withdrawAmount" name="amount" type="number" min="1" max="2500" step="1" value="100" aria-label="Mock withdrawal amount" required>
+            <button class="withdraw-button" type="submit">Withdraw balance</button>
+          </form>
+          <p class="withdraw-status" id="withdrawStatus" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </aside>
+  </div>
 
   <main>
     <section class="shell hero" aria-labelledby="hero-title">
@@ -1347,6 +1639,98 @@
       });
 
       cycleTimer = window.setTimeout(runPreview, 1600);
+    })();
+
+    (() => {
+      const overlay = document.getElementById('settingsOverlay');
+      const settingsButton = document.getElementById('settingsButton');
+      const closeButton = document.getElementById('closeSettingsButton');
+      const soundPreference = document.getElementById('soundPreference');
+      const motionPreference = document.getElementById('motionPreference');
+      const copyLinkButton = document.getElementById('copyLinkButton');
+      const resetPreferencesButton = document.getElementById('resetPreferencesButton');
+      const withdrawForm = document.getElementById('withdrawForm');
+      const withdrawAmount = document.getElementById('withdrawAmount');
+      const withdrawStatus = document.getElementById('withdrawStatus');
+
+      const storedSound = localStorage.getItem('funplay.sound') !== 'off';
+      const storedMotion = localStorage.getItem('funplay.reduceMotion') === 'on';
+
+      function setToggle(toggle, pressed) {
+        toggle.setAttribute('aria-pressed', String(pressed));
+      }
+
+      function openSettings() {
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+        settingsButton.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+        closeButton.focus();
+      }
+
+      function closeSettings() {
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
+        settingsButton.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+        settingsButton.focus();
+      }
+
+      setToggle(soundPreference, storedSound);
+      setToggle(motionPreference, storedMotion);
+      document.documentElement.classList.toggle('reduce-motion', storedMotion);
+
+      settingsButton.addEventListener('click', openSettings);
+      closeButton.addEventListener('click', closeSettings);
+      overlay.addEventListener('click', (event) => {
+        if (event.target === overlay) closeSettings();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && overlay.classList.contains('open')) closeSettings();
+      });
+
+      soundPreference.addEventListener('click', () => {
+        const enabled = soundPreference.getAttribute('aria-pressed') !== 'true';
+        setToggle(soundPreference, enabled);
+        localStorage.setItem('funplay.sound', enabled ? 'on' : 'off');
+      });
+
+      motionPreference.addEventListener('click', () => {
+        const enabled = motionPreference.getAttribute('aria-pressed') !== 'true';
+        setToggle(motionPreference, enabled);
+        document.documentElement.classList.toggle('reduce-motion', enabled);
+        localStorage.setItem('funplay.reduceMotion', enabled ? 'on' : 'off');
+      });
+
+      copyLinkButton.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          copyLinkButton.textContent = 'Link copied';
+        } catch (error) {
+          copyLinkButton.textContent = 'Copy unavailable';
+        }
+        window.setTimeout(() => { copyLinkButton.textContent = 'Copy lobby link'; }, 1800);
+      });
+
+      resetPreferencesButton.addEventListener('click', () => {
+        localStorage.removeItem('funplay.sound');
+        localStorage.removeItem('funplay.reduceMotion');
+        setToggle(soundPreference, true);
+        setToggle(motionPreference, false);
+        document.documentElement.classList.remove('reduce-motion');
+        resetPreferencesButton.textContent = 'Preferences reset';
+        window.setTimeout(() => { resetPreferencesButton.textContent = 'Reset preferences'; }, 1800);
+      });
+
+      withdrawForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const amount = Number(withdrawAmount.value);
+        if (!Number.isFinite(amount) || amount < 1 || amount > 2500) {
+          withdrawStatus.textContent = 'Enter an amount between 1 and 2,500 coins.';
+          return;
+        }
+        withdrawStatus.textContent = 'Withdrawal processing';
+      });
     })();
   </script>
 </body>

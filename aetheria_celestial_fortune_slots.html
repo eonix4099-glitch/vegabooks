@@ -849,38 +849,38 @@
             justify-self: start;
         }
 
-        .game-controls .turbo-control {
+        .game-controls .pace-control {
             border-color: rgba(251, 146, 60, .46);
             background: linear-gradient(145deg, rgba(180, 83, 9, .24), rgba(17, 20, 31, .96) 72%);
             color: #fed7aa;
             box-shadow: inset 0 1px rgba(255, 237, 213, .12), 0 5px 16px rgba(0, 0, 0, .24), 0 0 14px rgba(249, 115, 22, .1);
         }
 
-        .game-controls .turbo-control > svg {
+        .game-controls .pace-control > svg {
             color: #fbbf24;
             filter: drop-shadow(0 0 5px rgba(251, 191, 36, .55));
             transition: color .18s ease, filter .18s ease, transform .18s ease;
         }
 
-        .game-controls .turbo-control:hover:not(:disabled) {
+        .game-controls .pace-control:hover:not(:disabled) {
             border-color: rgba(251, 191, 36, .82);
             background: linear-gradient(145deg, rgba(234, 88, 12, .32), rgba(24, 24, 34, .98) 72%);
             box-shadow: inset 0 1px rgba(255, 237, 213, .18), 0 6px 20px rgba(0, 0, 0, .3), 0 0 20px rgba(249, 115, 22, .22);
         }
 
-        .game-controls .turbo-control:hover:not(:disabled) > svg {
+        .game-controls .pace-control:hover:not(:disabled) > svg {
             transform: translateY(-1px) scale(1.12);
         }
 
-        .game-controls .turbo-control.active-toggle {
+        .game-controls .pace-control.active-toggle {
             border-color: #fbbf24;
             background: linear-gradient(145deg, rgba(249, 115, 22, .56), rgba(120, 53, 15, .55) 72%);
             color: #fff7ed;
             box-shadow: inset 0 1px rgba(255, 247, 237, .28), 0 0 18px rgba(249, 115, 22, .42), 0 0 30px rgba(251, 191, 36, .16);
-            animation: turboChargePulse 1.4s ease-in-out infinite alternate;
+            animation: paceChargePulse 1.4s ease-in-out infinite alternate;
         }
 
-        .game-controls .turbo-control.active-toggle > svg {
+        .game-controls .pace-control.active-toggle > svg {
             color: #fff1a8;
             filter: drop-shadow(0 0 7px rgba(255, 221, 110, .9));
             transform: scale(1.12);
@@ -944,7 +944,7 @@
             filter: drop-shadow(0 0 6px rgba(251, 113, 133, .75));
         }
 
-        @keyframes turboChargePulse {
+        @keyframes paceChargePulse {
             to { box-shadow: inset 0 1px rgba(255, 247, 237, .34), 0 0 24px rgba(249, 115, 22, .52), 0 0 36px rgba(251, 191, 36, .22); }
         }
 
@@ -1725,12 +1725,13 @@
 
                 <!-- Center Spin Cluster -->
                 <div class="col-span-3 sm:col-span-4 flex items-center justify-center gap-2 sm:gap-3 order-first sm:order-none">
-                    <!-- Turbo Toggle -->
-                    <button id="turboBtn" class="tactile-btn turbo-control px-3 py-2.5 rounded-xl flex flex-col items-center justify-center text-[10px] font-bold tracking-wider uppercase text-slate-300">
+                    <!-- Pace Toggle -->
+                    <button id="paceBtn" type="button" class="tactile-btn pace-control px-3 py-2.5 rounded-xl flex flex-col items-center justify-center text-[10px] font-bold tracking-wider uppercase text-slate-300" aria-label="Switch to Flow pace" aria-pressed="true">
                         <svg class="w-4 h-4 mb-0.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                         </svg>
-                        <span>TURBO</span>
+                        <span id="paceBtnLabel">RUSH</span>
+                        <span id="paceBtnHint" class="mt-0.5 text-[7px] tracking-[.12em] opacity-70">FAST PACE</span>
                     </button>
 
                     <!-- Primary Spin Orb -->
@@ -2136,6 +2137,34 @@
 
         const REEL_COUNT = 5;
         const ROW_COUNT = 3;
+        const SPIN_PACES = {
+            flow: {
+                reelDuration: 920,
+                reelStagger: 145,
+                teaseExtra: 1050,
+                fillerCount: 18,
+                autoplayGap: 520,
+                freeSpinGap: 480,
+                scatterBeat: 950,
+                winBeat: 340,
+                cascadePop: 200,
+                cascadeLand: 240,
+                celebrationHold: 1750
+            },
+            rush: {
+                reelDuration: 540,
+                reelStagger: 85,
+                teaseExtra: 720,
+                fillerCount: 11,
+                autoplayGap: 210,
+                freeSpinGap: 220,
+                scatterBeat: 480,
+                winBeat: 150,
+                cascadePop: 90,
+                cascadeLand: 110,
+                celebrationHold: 1150
+            }
+        };
 
         // 20 fixed paylines across a 5x3 reel grid
         const PAYLINES = [
@@ -2448,7 +2477,7 @@
             freeSpinWallet: 'coins',
             betIndex: 2,
             spinning: false,
-            turbo: false,
+            pace: 'rush',
             cascadeEnabled: true,
             autoPlayActive: false,
             autoSpinsLeft: 0,
@@ -2531,7 +2560,9 @@
             bet: document.getElementById('betDisplay'),
             spinBtn: document.getElementById('spinBtn'),
             spinBtnLabel: document.getElementById('spinBtnLabel'),
-            turboBtn: document.getElementById('turboBtn'),
+            paceBtn: document.getElementById('paceBtn'),
+            paceBtnLabel: document.getElementById('paceBtnLabel'),
+            paceBtnHint: document.getElementById('paceBtnHint'),
             autoBtn: document.getElementById('autoBtn'),
             autoBtnLabel: document.getElementById('autoBtnLabel'),
             autoPlayIcon: document.getElementById('autoPlayIcon'),
@@ -3332,6 +3363,10 @@
             return true;
         }
 
+        function getSpinPace() {
+            return SPIN_PACES[state.pace];
+        }
+
         function updateHUD() {
             updateDemoAccess();
             document.body.classList.toggle('demo-play-mode', state.playMode === 'demo');
@@ -3378,6 +3413,10 @@
             els.autoStopIcon.classList.toggle('hidden', !state.autoPlayActive);
             els.autoBtnLabel.textContent = state.autoPlayActive ? 'STOP' : 'AUTO';
             els.autoBtn.setAttribute('aria-label', state.autoPlayActive ? 'Stop autoplay after the current spin' : 'Start autoplay');
+            els.paceBtnLabel.textContent = state.pace === 'rush' ? 'RUSH' : 'FLOW';
+            els.paceBtnHint.textContent = state.pace === 'rush' ? 'QUICK STOPS' : 'LONGER FLOW';
+            els.paceBtn.setAttribute('aria-pressed', String(state.pace === 'rush'));
+            els.paceBtn.setAttribute('aria-label', `Switch to ${state.pace === 'rush' ? 'Flow' : 'Rush'} pace`);
 
             if (state.inFreeSpins) {
                 document.body.classList.add('free-spins-mode');
@@ -3400,6 +3439,7 @@
             els.betDownBtn.disabled = controlsLocked || state.inFreeSpins;
             els.betUpBtn.disabled = controlsLocked || state.inFreeSpins;
             els.maxBetBtn.disabled = controlsLocked || state.inFreeSpins;
+            els.paceBtn.disabled = controlsLocked;
             els.walletToggleBtn.disabled = controlsLocked || state.inFreeSpins || state.bonusBalance <= 0;
             els.topDepositBtn.disabled = controlsLocked || state.inFreeSpins;
         }
@@ -3554,7 +3594,7 @@
 
             // Continue Free Spins or Autoplay automatically
             if (state.demoActive && state.inFreeSpins && state.freeSpinsLeft > 0) {
-                setTimeout(() => spinReels(), state.turbo ? 180 : 550);
+                setTimeout(() => spinReels(), getSpinPace().freeSpinGap);
             } else if (state.autoPlayActive && state.autoSpinsLeft > 0) {
                 state.autoSpinsLeft--;
                 updateHUD();
@@ -3562,7 +3602,7 @@
                     state.autoSpinTimer = setTimeout(() => {
                         state.autoSpinTimer = null;
                         spinReels();
-                    }, state.turbo ? 180 : 500);
+                    }, getSpinPace().autoplayGap);
                 } else {
                     state.autoPlayActive = false;
                     updateHUD();
@@ -3575,17 +3615,19 @@
             for (let col = 0; col < 4; col++) {
                 if (targetGrid[col].includes('SCATTER')) scattersInFirstFour++;
             }
-            const triggerTeaseOnReel5 = scattersInFirstFour >= 2 && !state.turbo;
+            const triggerTeaseOnReel5 = scattersInFirstFour >= 2;
+            const pace = getSpinPace();
             const reelPromises = [];
             for (let col = 0; col < REEL_COUNT; col++) {
                 const isTeaseReel = col === 4 && triggerTeaseOnReel5;
-                const baseDuration = prefersReducedMotion.matches
-                    ? 220 + col * 35
-                    : state.turbo ? 700 + col * 120 : 1700 + col * 350;
-                const duration = isTeaseReel && !prefersReducedMotion.matches
-                    ? baseDuration + 2300
-                    : baseDuration;
-                reelPromises.push(animateSingleReel(col, targetGrid[col], duration, isTeaseReel));
+                const duration = prefersReducedMotion.matches
+                    ? 110
+                    : pace.reelDuration + (isTeaseReel ? pace.teaseExtra : 0);
+                const stagger = prefersReducedMotion.matches ? 0 : col * pace.reelStagger;
+                reelPromises.push((async () => {
+                    if (stagger) await sleep(stagger);
+                    await animateSingleReel(col, targetGrid[col], duration, isTeaseReel);
+                })());
             }
             await Promise.all(reelPromises);
         }
@@ -3744,7 +3786,7 @@
                 return;
             }
             if (state.playMode === 'real' && state.inFreeSpins && state.freeSpinsLeft > 0) {
-                setTimeout(() => spinReels(), state.turbo ? 180 : 550);
+                setTimeout(() => spinReels(), getSpinPace().freeSpinGap);
             } else if (state.autoPlayActive && state.autoSpinsLeft > 0) {
                 state.autoSpinsLeft--;
                 updateHUD();
@@ -3752,7 +3794,7 @@
                     state.autoSpinTimer = setTimeout(() => {
                         state.autoSpinTimer = null;
                         spinReels();
-                    }, state.turbo ? 180 : 500);
+                    }, getSpinPace().autoplayGap);
                 } else {
                     state.autoPlayActive = false;
                     updateHUD();
@@ -3778,7 +3820,7 @@
                     }
                     if (step.awardedSpins > 0) {
                         els.statusBanner.textContent = `ECLIPSE PORTAL OPENED! +${step.awardedSpins} FREE SPINS AWARDED!`;
-                        await sleep(state.turbo ? 350 : 900);
+                        await sleep(getSpinPace().scatterBeat);
                     }
                 }
 
@@ -3793,7 +3835,7 @@
                     });
                     audio.playWinChime(index + 1, step.stepWin >= bet * 10);
                     els.statusBanner.textContent = `${step.winningLines.length} Winning Line${step.winningLines.length > 1 ? 's' : ''} • ${step.multiplier}x Multiplier • +${formatCoinValue(step.stepWin)}`;
-                    await sleep(state.turbo ? 160 : 450);
+                    await sleep(getSpinPace().winBeat);
                 }
 
                 if (step.nextGrid) {
@@ -3818,7 +3860,7 @@
                 const columnEl = strip.parentElement;
 
                 // Build a vertical strip with the final and current rows separated by blurred filler.
-                const fillerCount = isTeaseReel ? 28 : (state.turbo ? 10 : 16 + colIndex * 3);
+                const fillerCount = isTeaseReel ? 28 : getSpinPace().fillerCount;
                 const currentVisible = state.grid[colIndex] || Array.from({ length: ROW_COUNT }, getRandomSymbolKey);
 
                 strip.style.transition = 'none';
@@ -3848,7 +3890,7 @@
                         columnEl.classList.add('reel-tease');
                         els.statusBanner.textContent = '✦ ECLIPSE TEASE! One more portal triggers Free Spins! ✦';
                         audio.playAnticipationRiser();
-                    }, Math.max(0, durationMs - 1250));
+                    }, Math.max(0, durationMs - 650));
                 }
 
                 // Overshoot cubic-bezier for tactile physical stop
@@ -3902,7 +3944,7 @@
                 els.statusBanner.textContent = `ECLIPSE PORTAL OPENED! +${awardedSpins} FREE SPINS AWARDED!`;
                 updateHUD();
                 launchParticles(90, true);
-                await sleep(state.turbo ? 350 : 1300);
+                await sleep(getSpinPace().scatterBeat);
             }
 
             // Evaluate Paylines (loop if Tumble/Cascade is enabled)
@@ -3932,7 +3974,7 @@
                 }
 
                 // Wait for player to appreciate the winning lines before tumbling
-                await sleep(state.turbo ? 160 : 650);
+                await sleep(getSpinPace().winBeat);
 
                 // Pop out winning symbols and drop new ones from above
                 els.reelViewport.classList.add('is-cascading');
@@ -4043,7 +4085,7 @@
                 }
             });
 
-            await sleep(state.turbo ? 100 : 340);
+            await sleep(getSpinPace().cascadePop);
 
             if (authoritativeGrid) {
                 state.grid = authoritativeGrid.map((column) => [...column]);
@@ -4069,7 +4111,7 @@
                 }
             }
 
-            await sleep(state.turbo ? 140 : 380);
+            await sleep(getSpinPace().cascadeLand);
         }
 
         async function showWinCelebration(totalWin, bet) {
@@ -4096,7 +4138,7 @@
             els.winSubtext.textContent = `${ratio.toFixed(1)}x TOTAL BET`;
             els.winToast.classList.remove('hidden', 'is-exiting');
             launchParticles(particleCount, ratio >= 10);
-            await sleep(state.turbo ? 1400 : 2200);
+            await sleep(getSpinPace().celebrationHold);
             els.winToast.classList.add('is-exiting');
             await sleep(prefersReducedMotion.matches ? 0 : 240);
             els.winToast.classList.add('hidden');
@@ -4667,10 +4709,12 @@
         els.authModal.addEventListener('click', (event) => {
             if (event.target === els.authModal) els.authModal.classList.add('hidden');
         });
-        els.turboBtn.addEventListener('click', () => {
+        els.paceBtn.addEventListener('click', () => {
+            if (state.spinning) return;
             audio.playButtonTick();
-            state.turbo = !state.turbo;
-            els.turboBtn.classList.toggle('active-toggle', state.turbo);
+            state.pace = state.pace === 'rush' ? 'flow' : 'rush';
+            els.paceBtn.classList.toggle('active-toggle', state.pace === 'rush');
+            updateHUD();
         });
 
         els.cascadeToggleBtn.addEventListener('click', () => {
