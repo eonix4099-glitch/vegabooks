@@ -82,6 +82,7 @@
         .referral-table { min-width: 1100px; }
         .referral-actions { display: flex; min-width: 150px; flex-wrap: wrap; gap: 5px; }
         .pagination { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 14px; color: #9da5b8; font-size: 12px; }
+        .table-scroll-hint { display: none; }
         @media (max-width: 640px) {
             .shell { width: min(100% - 20px, 1240px); padding-top: 18px; }
             .panel { padding: 17px; }
@@ -92,6 +93,11 @@
             .kpi-card strong { font-size: 19px; }
             .referral-config { grid-template-columns: 1fr; }
             .referral-config .reason-field { grid-column: auto; }
+            .btn, .tab { min-height: 44px; }
+            .btn-small { min-height: 40px; }
+            input, select, textarea { min-height: 44px; }
+            .table-wrap { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+            .table-scroll-hint { display: block; margin: 6px 2px 0; color: #8e97aa; font-size: 10px; }
         }
     </style>
 </head>
@@ -161,7 +167,7 @@
                     <button id="refreshAccountsBtn" class="btn" type="button">Refresh</button>
                 </div>
                 <p class="note">Manual coin and bonus grants are additive and audit logged. Bonuses follow the standard 10× wagering and 7-day expiry rules.</p>
-                <div class="table-wrap">
+                <div class="table-wrap" role="region" aria-label="Accounts table. Swipe horizontally to view all columns." tabindex="0">
                     <table>
                         <thead>
                             <tr><th>Account</th><th>Status</th><th>Wallet</th><th>Referral code</th><th>Actions</th></tr>
@@ -169,6 +175,7 @@
                         <tbody id="accountsBody"></tbody>
                     </table>
                 </div>
+                <p class="table-scroll-hint">Swipe horizontally to see all account columns.</p>
                 <div class="pagination">
                     <button id="accountsPrevBtn" class="btn btn-small" type="button" disabled>Previous</button>
                     <span id="accountsPageLabel">Page 1</span>
@@ -178,7 +185,7 @@
 
             <section id="paymentsPanel" class="panel hidden">
                 <p class="note">Read-only payment records from Supabase. This page does not initiate, verify, refund, or otherwise call Paystack.</p>
-                <div class="table-wrap">
+                <div class="table-wrap" role="region" aria-label="Payments table. Swipe horizontally to view all columns." tabindex="0">
                     <table>
                         <thead>
                             <tr><th>Date</th><th>Account ID</th><th>Reference</th><th>Amount</th><th>Coins</th><th>Status</th></tr>
@@ -186,6 +193,7 @@
                         <tbody id="paymentsBody"></tbody>
                     </table>
                 </div>
+                <p class="table-scroll-hint">Swipe horizontally to see all payment columns.</p>
                 <div class="pagination">
                     <button id="paymentsPrevBtn" class="btn btn-small" type="button" disabled>Previous</button>
                     <span id="paymentsPageLabel">Page 1</span>
@@ -241,12 +249,13 @@
                     </div>
                     <button id="refreshReferralsBtn" class="btn" type="button">Filter</button>
                 </div>
-                <div class="table-wrap">
+                <div class="table-wrap" role="region" aria-label="Referral ledger. Swipe horizontally to view all columns." tabindex="0">
                     <table class="referral-table">
                         <thead><tr><th>Date</th><th>Referrer</th><th>Referred user</th><th>Qualifying deposit (coins)</th><th>Bonus %</th><th>Bonus coins</th><th>Status</th><th>Referral controls</th></tr></thead>
                         <tbody id="referralsBody"></tbody>
                     </table>
                 </div>
+                <p class="table-scroll-hint">Swipe horizontally to see all referral ledger columns.</p>
                 <div class="pagination">
                     <button id="referralsPrevBtn" class="btn btn-small" type="button" disabled>Previous</button>
                     <span id="referralsPageLabel">Page 1</span>

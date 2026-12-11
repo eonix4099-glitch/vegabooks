@@ -1318,10 +1318,20 @@
         }
 
         @media (max-width: 767px) {
+            .game-header button,
+            .game-header a {
+                min-height: 44px;
+            }
+
             .low-balance-banner {
                 align-items: flex-start;
                 gap: 10px;
                 padding: 10px 12px;
+            }
+
+            .low-balance-topup {
+                min-width: 64px;
+                min-height: 44px;
             }
 
             body.low-balance-active .game-shell {
@@ -1329,8 +1339,19 @@
                 padding-block: 10px 12px;
             }
 
+            .multiplier-row-controls button {
+                min-height: 44px;
+            }
+
             .game-controls .spin-orb {
                 --spin-orbit-radius: 30px;
+            }
+
+            #betDownBtn,
+            #betUpBtn,
+            #maxBetBtn {
+                min-width: 44px;
+                min-height: 44px;
             }
 
             .game-shell {
@@ -1377,6 +1398,10 @@
         }
 
         @media (max-width: 420px) {
+            #betControlsGroup {
+                gap: 4px;
+            }
+
             .game-header > div:first-child {
                 align-items: flex-start;
             }
@@ -1593,7 +1618,7 @@
                 </div>
 
                 <!-- Bet Adjuster + Cascade Toggle -->
-                <div class="col-span-3 sm:col-span-4 flex items-center justify-between sm:justify-end gap-2">
+                <div id="betControlsGroup" class="col-span-3 sm:col-span-4 flex items-center justify-between sm:justify-end gap-2">
                     <!-- Cascade Tumble Mode Toggle -->
                     <button id="cascadeToggleBtn" class="tactile-btn active-toggle px-2.5 py-2 rounded-xl flex flex-col items-center justify-center text-[10px] font-bold tracking-wider uppercase">
                         <span class="text-amber-300 text-xs font-black">✦</span>
