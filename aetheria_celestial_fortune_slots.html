@@ -754,6 +754,101 @@
             background: linear-gradient(180deg, rgba(232,201,142,.13), rgba(232,201,142,.035));
         }
 
+        #betControlsGroup {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            justify-content: stretch;
+            gap: 8px;
+        }
+
+        .game-controls .bet-selector {
+            grid-column: 1 / -1;
+            grid-row: 1;
+            justify-self: center;
+            width: 100%;
+            max-width: 280px;
+            gap: 8px;
+            padding: 6px;
+            border: 1px solid rgba(232, 201, 142, .36);
+            border-radius: 17px;
+            background: linear-gradient(145deg, rgba(232, 201, 142, .12), rgba(8, 10, 17, .78) 58%);
+            box-shadow: inset 0 1px rgba(255,255,255,.08), 0 8px 20px rgba(0,0,0,.24), 0 0 18px rgba(232,201,142,.08);
+        }
+
+        .game-controls .bet-adjust-btn {
+            flex: 0 0 48px;
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            color: #ffe5ad;
+            font-size: 25px;
+            line-height: 1;
+        }
+
+        .game-controls .bet-total-display {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 3px 8px;
+        }
+
+        .game-controls .bet-total-label {
+            color: rgba(255, 226, 169, .72);
+            font-size: 10px;
+            letter-spacing: .16em;
+        }
+
+        .game-controls .bet-total-value {
+            color: #fff8e9;
+            font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+            line-height: 1.15;
+            text-shadow: 0 0 12px rgba(232, 201, 142, .3);
+        }
+
+        .game-controls .max-bet-control {
+            grid-column: 2;
+            grid-row: 2;
+            justify-self: end;
+            width: 100%;
+            max-width: 112px;
+            min-height: 54px;
+            padding: 7px 12px;
+            border: 1px solid rgba(255, 239, 199, .88);
+            border-radius: 15px;
+            background: linear-gradient(145deg, #fff1c8 0%, #e8c16c 48%, #b77c2f 100%);
+            color: #251707;
+            box-shadow: inset 0 1px rgba(255,255,255,.78), inset 0 -2px rgba(106,67,18,.2), 0 7px 18px rgba(145,91,25,.28);
+            font-size: 13px;
+            letter-spacing: .16em;
+            text-shadow: 0 1px rgba(255,255,255,.3);
+        }
+
+        .game-controls .max-bet-control:hover:not(:disabled) {
+            border-color: #fff8e7;
+            background: linear-gradient(145deg, #fff8e4 0%, #f3d48b 48%, #ca9143 100%);
+            box-shadow: inset 0 1px rgba(255,255,255,.9), 0 8px 22px rgba(180,116,34,.4), 0 0 18px rgba(232,201,142,.24);
+        }
+
+        .game-controls .max-bet-control:disabled {
+            filter: saturate(.55) brightness(.78);
+        }
+
+        .game-controls .max-bet-control span {
+            display: block;
+            line-height: 1;
+        }
+
+        .game-controls .max-bet-caption {
+            margin-top: 3px;
+            font-size: 8px;
+            letter-spacing: .24em;
+        }
+
+        #cascadeToggleBtn {
+            grid-column: 1;
+            grid-row: 2;
+            justify-self: start;
+        }
+
         .game-controls .turbo-control {
             border-color: rgba(251, 146, 60, .46);
             background: linear-gradient(145deg, rgba(180, 83, 9, .24), rgba(17, 20, 31, .96) 72%);
@@ -1218,6 +1313,51 @@
             line-height: 1.1;
         }
 
+        .multiplier-row-controls button:focus-visible {
+            outline: 2px solid #fff0c8;
+            outline-offset: 3px;
+        }
+
+        .multiplier-row-controls .demo-mode-btn {
+            border: 1px solid rgba(255, 232, 188, .76);
+            background: linear-gradient(145deg, #f2d9a5, #c99e5d);
+            color: #241707;
+            box-shadow: 0 5px 18px rgba(201, 158, 93, .18), inset 0 1px rgba(255,255,255,.55);
+        }
+
+        .multiplier-row-controls .demo-mode-btn[aria-pressed="false"] {
+            border-color: rgba(232, 201, 142, .25);
+            background: linear-gradient(145deg, rgba(37, 31, 23, .95), rgba(16, 18, 27, .96));
+            color: #d3c4a8;
+            box-shadow: inset 0 1px rgba(255,255,255,.05), 0 4px 12px rgba(0,0,0,.2);
+        }
+
+        .multiplier-row-controls .demo-mode-btn[aria-pressed="false"] .demo-play-counter {
+            color: rgba(211, 196, 168, .78);
+        }
+
+        .multiplier-row-controls .real-mode-btn {
+            border: 1px solid rgba(52, 211, 153, .38);
+            background: linear-gradient(145deg, rgba(6, 78, 59, .38), rgba(9, 20, 25, .96));
+            color: #a7f3d0;
+            box-shadow: inset 0 1px rgba(167,243,208,.07), 0 4px 12px rgba(0,0,0,.2);
+        }
+
+        .multiplier-row-controls .real-mode-btn[aria-pressed="true"] {
+            border-color: rgba(110, 231, 183, .9);
+            background: linear-gradient(145deg, #047857, #064e3b);
+            color: #ecfdf5;
+            box-shadow: inset 0 1px rgba(236,253,245,.25), 0 0 20px rgba(16,185,129,.24), 0 5px 16px rgba(0,0,0,.24);
+        }
+
+        body.demo-play-mode #balanceLabel {
+            color: #fcd34d;
+        }
+
+        body.real-play-mode #balanceLabel {
+            color: #6ee7b7;
+        }
+
         .demo-play-counter {
             display: block;
             margin-top: 3px;
@@ -1348,10 +1488,14 @@
             }
 
             #betDownBtn,
-            #betUpBtn,
+            #betUpBtn {
+                min-width: 48px;
+                min-height: 48px;
+            }
+
             #maxBetBtn {
-                min-width: 44px;
-                min-height: 44px;
+                min-width: 80px;
+                min-height: 54px;
             }
 
             .game-shell {
@@ -1500,11 +1644,11 @@
                     <span id="statusBanner" role="status" aria-live="polite" class="min-w-0 text-slate-200 font-medium truncate">Align celestial relics or 3+ Eclipse Portals</span>
                 </div>
                 <div class="multiplier-row-controls flex items-center">
-                    <button id="demoPlayBtn" type="button" class="deposit-cta rounded-lg font-extrabold uppercase tracking-wider">
+                    <button id="demoPlayBtn" type="button" aria-label="Select Demo Play with virtual coins" aria-pressed="true" class="demo-mode-btn mode-select-btn rounded-lg font-extrabold uppercase tracking-wider">
                         <span>DEMO</span>
                         <span id="demoPlayStatus" class="demo-play-counter">15:00 READY</span>
                     </button>
-                    <button id="realPlayBtn" type="button" class="tactile-btn rounded-lg border border-emerald-300/40 bg-emerald-400/10 font-extrabold uppercase tracking-wider text-emerald-200">REAL PLAY</button>
+                    <button id="realPlayBtn" type="button" aria-label="Select Real Play with account balance" aria-pressed="false" class="real-mode-btn mode-select-btn tactile-btn rounded-lg font-extrabold uppercase tracking-wider">REAL PLAY</button>
                 </div>
                 <div class="multiplier-row-badge flex items-center gap-2 shrink-0">
                     <span class="hidden sm:inline text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Multiplier</span>
@@ -1560,7 +1704,7 @@
                 <!-- Balance & Last Win -->
                 <div class="col-span-3 sm:col-span-4 grid grid-cols-2 gap-2">
                     <div class="bg-black/40 border border-white/10 rounded-xl px-3 py-2">
-                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">BALANCE</div>
+                        <div id="balanceLabel" class="whitespace-nowrap text-[10px] uppercase tracking-wider text-slate-400 font-bold">DEMO BALANCE</div>
                         <div id="balanceDisplay" class="font-display font-bold text-sm sm:text-lg text-white tabular-nums truncate">5,000</div>
                     </div>
                     <div class="bg-black/40 border border-amber-300/20 rounded-xl px-3 py-2">
@@ -1626,18 +1770,19 @@
                     </button>
 
                     <!-- Bet Selector -->
-                    <div class="flex items-center bg-black/45 border border-white/10 rounded-xl p-1 gap-1.5">
-                        <button id="betDownBtn" class="tactile-btn w-8 h-8 sm:w-9 sm:h-9 rounded-lg font-bold text-lg text-amber-200 flex items-center justify-center">−</button>
-                        <div class="px-2 text-center min-w-[68px]">
-                            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Total Bet</div>
-                            <div id="betDisplay" class="font-display font-bold text-xs sm:text-sm text-white tabular-nums">2</div>
+                    <div class="bet-selector flex items-center bg-black/45 border border-white/10 rounded-xl p-1 gap-1.5">
+                        <button id="betDownBtn" type="button" aria-label="Decrease total bet" class="bet-adjust-btn tactile-btn w-8 h-8 sm:w-9 sm:h-9 rounded-lg font-bold text-lg text-amber-200 flex items-center justify-center">−</button>
+                        <div class="bet-total-display text-center">
+                            <div class="bet-total-label text-[9px] uppercase tracking-wider font-bold">Total Bet</div>
+                            <div id="betDisplay" class="bet-total-value font-display font-bold text-white tabular-nums">2</div>
                         </div>
-                        <button id="betUpBtn" class="tactile-btn w-8 h-8 sm:w-9 sm:h-9 rounded-lg font-bold text-lg text-amber-200 flex items-center justify-center">+</button>
+                        <button id="betUpBtn" type="button" aria-label="Increase total bet" class="bet-adjust-btn tactile-btn w-8 h-8 sm:w-9 sm:h-9 rounded-lg font-bold text-lg text-amber-200 flex items-center justify-center">+</button>
                     </div>
 
                     <!-- Max Bet -->
-                    <button id="maxBetBtn" class="tactile-btn px-2.5 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wider uppercase text-amber-200">
-                        MAX
+                    <button id="maxBetBtn" type="button" aria-label="Set maximum bet" class="max-bet-control tactile-btn px-2.5 py-2.5 rounded-xl font-extrabold tracking-wider uppercase text-amber-200">
+                        <span>MAX</span>
+                        <span class="max-bet-caption">BET</span>
                     </button>
                 </div>
 
@@ -1722,8 +1867,8 @@
                     <h3 class="font-display font-bold text-amber-200">100% FIRST-PURCHASE BONUS</h3>
                     <p class="text-xs text-slate-300 leading-relaxed">Your first eligible purchase earns a matching bonus.</p>
                     <ul class="list-disc pl-4 space-y-1 text-xs text-slate-300 leading-relaxed">
-                        <li>Wager the awarded bonus 10× before the remaining bonus unlocks to your main balance.</li>
-                        <li>Only spins paid from the bonus wallet count. Bonus-funded wins stay in that wallet; free spins do not count toward wagering.</li>
+                        <li>Wager the awarded bonus 10× before any remaining bonus-wallet balance, including bonus-funded wins, unlocks to your main balance.</li>
+                        <li>Only spins paid from the bonus wallet count. Bonus-funded wins remain there until wagering completes; free spins do not count toward wagering.</li>
                         <li>Maximum bonus-funded bet while wagering: 5% of the bonus awarded.</li>
                         <li>Unused bonus expires 7 days after it is awarded. One bonus per account.</li>
                     </ul>
@@ -2333,6 +2478,7 @@
         // DOM References
         const els = {
             balance: document.getElementById('balanceDisplay'),
+            balanceLabel: document.getElementById('balanceLabel'),
             lowBalanceBanner: document.getElementById('lowBalanceBanner'),
             lowBalanceTopUpBtn: document.getElementById('lowBalanceTopUpBtn'),
             lastWin: document.getElementById('lastWinDisplay'),
@@ -2547,6 +2693,7 @@
             if (mode === state.playMode) return true;
             if (mode === 'real') {
                 if (!state.accountUser || !state.walletLoaded || !state.accountWallet) return false;
+                if (state.autoPlayActive) stopAutoplay();
                 if (idleDemoTimer !== null) {
                     window.clearTimeout(idleDemoTimer);
                     idleDemoTimer = null;
@@ -2560,6 +2707,7 @@
                     els.statusBanner.textContent = 'Recover the pending account spin before switching modes.';
                     return false;
                 }
+                if (state.autoPlayActive) stopAutoplay();
                 if (state.demoWalletSnapshot) {
                     Object.assign(state, state.demoWalletSnapshot);
                     state.demoWalletSnapshot = null;
@@ -2567,7 +2715,6 @@
                 state.playMode = 'demo';
             }
             updateHUD();
-            if (mode === 'demo') scheduleIdleDemoSpin();
             return true;
         }
 
@@ -2689,12 +2836,13 @@
                     if (!data.wallet) throw new Error('Payment was confirmed, but the account wallet could not be loaded.');
                     state.accountWallet = data.wallet;
                     state.walletLoaded = true;
-                    if (state.playMode === 'real') {
-                        applyAccountWallet(data.wallet);
-                    } else if (!setPlayMode('real')) {
-                        throw new Error('Payment was confirmed, but real play could not be restored.');
-                    }
-                    els.statusBanner.textContent = 'Payment confirmed';
+                    if (state.playMode === 'real') applyAccountWallet(data.wallet);
+                    const paymentMessage = state.playMode === 'demo'
+                        ? 'Payment confirmed. Select REAL PLAY to use your real balance.'
+                        : 'Payment confirmed. Credits were added to your real balance.';
+                    els.statusBanner.textContent = state.playMode === 'demo'
+                        ? 'Payment confirmed · Select REAL PLAY to use your real balance.'
+                        : 'Payment confirmed';
                     if (pendingCoinPurchase?.reference === reference) savePendingCoinPurchase(null);
                     if (callbackReference === reference) {
                         const callbackUrl = new URL(window.location.href);
@@ -2705,7 +2853,7 @@
                             `${callbackUrl.pathname}${callbackUrl.search}${callbackUrl.hash}`
                         );
                     }
-                    els.purchaseStatus.textContent = 'Payment confirmed. Your credits have been added.';
+                    els.purchaseStatus.textContent = paymentMessage;
                     els.coinPurchaseModal.classList.add('hidden');
                 } else if (data?.status === 'abandoned' || data?.status === 'failed') {
                     if (pendingCoinPurchase?.reference === reference) savePendingCoinPurchase(null);
@@ -2780,14 +2928,10 @@
                 if (state.pendingRealMode || state.pendingPurchaseAfterSignIn) {
                     const shouldResumeRealPlay = state.pendingRealMode;
                     state.pendingRealMode = false;
-                    if (
-                        shouldResumeRealPlay &&
-                        !state.pendingPaidSpin &&
-                        isLowBalance(state.accountWallet?.balance, BET_LEVELS[state.betIndex])
-                    ) {
-                        showLowBalancePrompt();
-                    } else if (shouldResumeRealPlay) {
-                        setPlayMode('real');
+                    if (shouldResumeRealPlay && !state.pendingPaidSpin && setPlayMode('real')) {
+                        if (isLowBalance(state.accountWallet?.balance, BET_LEVELS[state.betIndex])) {
+                            showLowBalancePrompt();
+                        }
                     }
                     if (state.pendingPurchaseAfterSignIn) {
                         state.pendingPurchaseAfterSignIn = false;
@@ -3009,6 +3153,7 @@
             const now = Date.now();
             const wasActive = state.demoActive;
             state.demoActive = state.demoStorageAvailable && state.demoStartedAt > 0 && now < state.demoEndsAt;
+            const modeChangeLocked = state.spinning || Boolean(state.pendingPaidSpin);
 
             if (wasActive && !state.demoActive && state.playMode === 'demo') {
                 if (state.autoPlayActive) stopAutoplay();
@@ -3021,11 +3166,15 @@
                 els.demoPlayStatus.textContent = 'UNAVAILABLE';
                 els.demoPlayBtn.title = "Browser storage is unavailable or the saved demo timer is invalid. Enable storage or clear this site's saved data, then reload.";
             } else if (state.playMode === 'real') {
-                els.demoPlayBtn.disabled = true;
-                els.demoPlayStatus.textContent = 'REAL MODE';
-                els.demoPlayBtn.title = 'Demo play is unavailable while using your account wallet.';
+                els.demoPlayBtn.disabled = modeChangeLocked || (!state.demoActive && state.demoNextAvailableAt > now);
+                els.demoPlayStatus.textContent = state.demoActive
+                    ? `${formatDemoTime(state.demoEndsAt - now)} LEFT`
+                    : state.demoNextAvailableAt > now
+                        ? `NEXT ${formatDemoTime(state.demoNextAvailableAt - now)}`
+                        : '15:00 READY';
+                els.demoPlayBtn.title = 'Switch to Demo Play and use virtual coins.';
             } else if (state.demoActive) {
-                els.demoPlayBtn.disabled = state.spinning || Boolean(state.pendingPaidSpin);
+                els.demoPlayBtn.disabled = modeChangeLocked;
                 els.demoPlayStatus.textContent = `${formatDemoTime(state.demoEndsAt - now)} LEFT`;
                 els.demoPlayBtn.title = 'Time remaining in your 15-minute demo window.';
             } else if (state.demoNextAvailableAt > now) {
@@ -3034,7 +3183,7 @@
                 els.demoPlayStatus.textContent = `NEXT ${wait}`;
                 els.demoPlayBtn.title = `Next 15-minute demo window opens in ${wait}.`;
             } else {
-                els.demoPlayBtn.disabled = Boolean(state.pendingPaidSpin);
+                els.demoPlayBtn.disabled = modeChangeLocked;
                 els.demoPlayStatus.textContent = '15:00 READY';
                 els.demoPlayBtn.title = 'Start a 15-minute demo session with virtual credits.';
             }
@@ -3185,8 +3334,13 @@
 
         function updateHUD() {
             updateDemoAccess();
+            document.body.classList.toggle('demo-play-mode', state.playMode === 'demo');
+            document.body.classList.toggle('real-play-mode', state.playMode === 'real');
             els.accountBtn.title = state.accountUser?.email || state.accountUser?.phone || 'Sign in';
             els.balance.textContent = formatCoinValue(state.coinBalance);
+            els.balanceLabel.textContent = state.playMode === 'real' ? 'REAL BALANCE' : 'DEMO BALANCE';
+            els.demoPlayBtn.setAttribute('aria-pressed', String(state.playMode === 'demo'));
+            els.realPlayBtn.setAttribute('aria-pressed', String(state.playMode === 'real'));
             const trackedBalance = state.playMode === 'real'
                 ? state.coinBalance
                 : state.accountWallet?.balance;
@@ -3229,22 +3383,20 @@
                 document.body.classList.add('free-spins-mode');
                 els.freeSpinsBanner.classList.remove('hidden');
                 els.freeSpinsCount.textContent = state.freeSpinsLeft;
-                els.modeLabel.textContent = 'ECLIPSE FREE SPINS';
-                els.modeDot.classList.replace('bg-emerald-400', 'bg-rose-500');
+                els.modeLabel.textContent = `ECLIPSE FREE SPINS · ${state.playMode === 'real' ? 'REAL' : 'DEMO'}`;
+                els.modeDot.classList.remove('bg-amber-400', 'bg-emerald-400');
+                els.modeDot.classList.add('bg-rose-500');
             } else {
                 document.body.classList.remove('free-spins-mode');
                 els.freeSpinsBanner.classList.add('hidden');
-                els.modeLabel.textContent = 'CELESTIAL REALM';
-                els.modeDot.classList.replace('bg-rose-500', 'bg-emerald-400');
+                els.modeLabel.textContent = state.playMode === 'real' ? 'REAL PLAY' : 'DEMO MODE';
+                els.modeDot.classList.remove('bg-rose-500', 'bg-emerald-400', 'bg-amber-400');
+                els.modeDot.classList.add(state.playMode === 'real' ? 'bg-emerald-400' : 'bg-amber-400');
             }
             els.spinBtnLabel.textContent = 'SPIN';
-            if (state.playMode === 'real') {
-                els.modeLabel.textContent = state.inFreeSpins ? 'ECLIPSE FREE SPINS · REAL' : 'REAL PLAY';
-                els.demoPlayStatus.textContent = 'REAL MODE';
-                els.demoPlayBtn.disabled = true;
-            }
             const controlsLocked = state.spinning || Boolean(state.pendingPaidSpin);
             els.accountBtn.disabled = state.spinning;
+            els.realPlayBtn.disabled = controlsLocked;
             els.betDownBtn.disabled = controlsLocked || state.inFreeSpins;
             els.betUpBtn.disabled = controlsLocked || state.inFreeSpins;
             els.maxBetBtn.disabled = controlsLocked || state.inFreeSpins;
@@ -4121,9 +4273,12 @@
 
         // --- 9. EVENT LISTENERS & INTERACTIONS ---
         els.demoPlayBtn.addEventListener('click', () => {
-            if (state.spinning) return;
-            setPlayMode('demo');
-            spinReels();
+            if (state.spinning || state.pendingPaidSpin) return;
+            if (!state.demoActive && state.demoNextAvailableAt > Date.now()) return;
+            audio.playButtonTick();
+            if (setPlayMode('demo')) {
+                els.statusBanner.textContent = 'Demo mode selected. Press SPIN to play with virtual coins.';
+            }
         });
         els.spinBtn.addEventListener('click', () => {
             if (state.autoPlayActive) {
@@ -4179,7 +4334,7 @@
                 openAuthModal();
                 return;
             }
-            if (!state.walletLoaded || !setPlayMode('real')) {
+            if (!state.walletLoaded) {
                 els.statusBanner.textContent = 'Your account wallet is still loading. Try again shortly.';
                 return;
             }
@@ -4214,7 +4369,6 @@
                 openAuthModal();
                 return;
             }
-            setPlayMode('real');
             openPurchaseModal();
         });
 
@@ -4264,11 +4418,6 @@
                 els.purchaseStatus.textContent = pendingCoinPurchase.userId === state.accountUser.id
                     ? 'Resume or verify your pending checkout before starting another.'
                     : 'A checkout is pending for another account. Sign in with that account to recover it.';
-                return;
-            }
-
-            if (!setPlayMode('real')) {
-                els.purchaseStatus.textContent = 'Your account wallet is still loading. Try again shortly.';
                 return;
             }
 
@@ -4353,12 +4502,12 @@
                 els.statusBanner.textContent = 'Your account wallet is still loading. Try again shortly.';
                 return;
             }
-            if (isLowBalance(state.accountWallet?.balance, BET_LEVELS[state.betIndex])) {
-                showLowBalancePrompt();
-                return;
-            }
             if (!setPlayMode('real')) {
                 els.statusBanner.textContent = 'Your account wallet is still loading. Try again shortly.';
+                return;
+            }
+            if (isLowBalance(state.accountWallet?.balance, BET_LEVELS[state.betIndex])) {
+                showLowBalancePrompt();
             }
         });
 
