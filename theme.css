@@ -243,3 +243,158 @@ body:has(.game-shell) #paytableModal > div {
     gap: 8px;
   }
 }
+
+/* Cross-browser responsive application shell */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img,
+svg,
+canvas,
+video {
+  max-width: 100%;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  body:has(.topbar) .topbar {
+    min-height: 64px;
+  }
+
+  body:has(.topbar) .brand {
+    min-width: 40px;
+  }
+
+  body:has(.topbar) #accountAuthButton {
+    min-height: 44px;
+    min-width: 84px;
+    justify-content: center;
+  }
+
+  body:has(.topbar) .game-category:first-child .game-link:not(.disabled) {
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  body:has(.topbar) .settings-actions {
+    grid-template-columns: 1fr;
+  }
+
+  body:has(.topbar) .withdraw-form {
+    grid-template-columns: 1fr;
+  }
+
+  body:has(.topbar) .withdraw-form input,
+  body:has(.topbar) .withdraw-form button {
+    width: 100%;
+  }
+
+  body:has(.topbar) .withdraw-methods {
+    grid-template-columns: 1fr;
+  }
+
+  body:has(.topbar) .phone-verification-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  body:has(.game-shell) .game-header > div:first-child {
+    width: 100%;
+  }
+
+  body:has(.game-shell) .game-header > div:first-child > div:last-child {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  body:has(.game-shell) #topDepositBtn,
+  body:has(.game-shell) #referralBtn,
+  body:has(.game-shell) #accountBtn,
+  body:has(.game-shell) #gameSettingsBtn,
+  body:has(.game-shell) #soundToggleBtn,
+  body:has(.game-shell) #paytableBtn {
+    min-height: 44px;
+  }
+
+  body:has(.game-shell) #gameSettingsBtn,
+  body:has(.game-shell) #accountBtn,
+  body:has(.game-shell) #soundToggleBtn,
+  body:has(.game-shell) #paytableBtn {
+    flex: 0 0 auto;
+  }
+
+  body:has(.game-shell) .game-controls {
+    width: 100%;
+  }
+
+  body:has(.game-shell) .game-controls > div {
+    max-width: 100%;
+  }
+
+  body:has(.game-shell) .game-shell {
+    min-height: 100svh;
+  }
+
+  body:has(.shell > header) .console-head,
+  body:has(.shell > header) .header-actions {
+    width: 100%;
+  }
+
+  body:has(.shell > header) .tabs,
+  body:has(.shell > header) .toolbar {
+    max-width: 100%;
+  }
+}
+
+@media (min-width: 761px) {
+  body:has(.topbar) .hero {
+    min-height: calc(100vh - 180px);
+  }
+
+  body:has(.topbar) .game-category {
+    align-items: start;
+  }
+
+  body:has(.game-shell) .game-header > div:first-child > div:last-child {
+    flex-wrap: nowrap;
+  }
+}
+
+@media (max-width: 360px) {
+  body:has(.game-shell) .game-header > div:first-child > div:last-child {
+    width: min(272px, calc(100vw - 48px));
+    margin-left: auto;
+    gap: 4px;
+  }
+
+  body:has(.game-shell) #topDepositBtn,
+  body:has(.game-shell) #referralBtn {
+    padding-inline: 6px !important;
+  }
+
+  body:has(.game-shell) #paytableBtn {
+    width: 44px;
+    justify-content: center;
+    padding-inline: 6px;
+  }
+
+  body:has(.game-shell) #soundToggleBtn,
+  body:has(.game-shell) #gameSettingsBtn,
+  body:has(.game-shell) #accountBtn {
+    width: 44px;
+    justify-content: center;
+  }
+}

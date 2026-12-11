@@ -1381,7 +1381,12 @@
       .hero { padding-top: 48px; }
       .topnav { gap: 10px; font-size: .9rem; }
       .topnav .signup-button,
-      .topnav .signin-button { min-height: 34px; padding-inline: 10px; font-size: .72rem; }
+      .topnav .signin-button {
+        min-height: 44px;
+        padding-inline: 12px;
+        font-size: .72rem;
+        border-radius: 12px;
+      }
       .hero-art { min-height: 205px; }
       .games { gap: 14px; }
       .game-card:last-child { display: flex; }
@@ -1552,7 +1557,14 @@
       .game-info p { margin-bottom: 2px; font-size: .68rem; line-height: 1.2; }
       .game-link, .game-link:not(.disabled) { font-size: .72rem; line-height: 1.1; }
       .game-category:first-child .game-info h4 { font-size: clamp(.9rem, 4vw, 1.08rem); }
-      .game-category:first-child .game-link:not(.disabled) { padding: 4px 9px; font-size: .78rem; }
+      .game-category:first-child .game-link:not(.disabled) {
+        min-height: 44px;
+        justify-content: center;
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-size: .78rem;
+        line-height: 1;
+      }
       .game-category:first-child .game-info {
         padding: 5px 9px 5px clamp(122px, 35vw, 140px);
         background: linear-gradient(90deg, rgba(8, 10, 19, .08) 0%, rgba(8, 10, 19, .82) 37%, rgba(8, 10, 19, .97) 100%);
