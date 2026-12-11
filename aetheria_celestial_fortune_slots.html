@@ -1608,8 +1608,6 @@
                         TOP UP
                     </button>
                     <button id="referralBtn" type="button" class="hidden tactile-btn px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide text-amber-100" disabled>INVITE</button>
-                    <button id="accountBtn" type="button" class="auth-entry-btn tactile-btn px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide text-amber-100">SIGN IN</button>
-                    <button id="gameSettingsBtn" type="button" class="hidden tactile-btn w-10 h-10 rounded-xl text-amber-200 items-center justify-center" aria-label="Open settings">⚙</button>
                     <div id="modeBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass text-xs font-bold tracking-wider uppercase text-amber-200">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="modeDot"></span>
                         <span id="modeLabel">CELESTIAL REALM</span>
@@ -1631,6 +1629,11 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                         <span class="hidden sm:inline">PAYTABLE</span>
+                    </button>
+                    <button id="gameSettingsBtn" type="button" class="hidden tactile-btn w-10 h-10 rounded-xl text-amber-200 items-center justify-center" aria-label="Open settings" title="Settings">⚙</button>
+                    <button id="accountBtn" type="button" class="auth-entry-btn tactile-btn px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide text-amber-100" title="Sign in">
+                        <span aria-hidden="true">↪</span>
+                        <span class="hidden sm:inline">SIGN IN</span>
                     </button>
                 </div>
             </div>
@@ -2931,8 +2934,11 @@
             const previousUserId = state.accountUser?.id;
             state.accountUser = user;
             updatePendingPurchaseActions();
-            els.accountBtn.textContent = user ? 'SIGN OUT' : 'SIGN IN';
+            els.accountBtn.innerHTML = user
+                ? '<span aria-hidden="true">↪</span><span class="hidden sm:inline ml-1">EXIT</span>'
+                : '<span aria-hidden="true">↪</span><span class="hidden sm:inline ml-1">SIGN IN</span>';
             els.accountBtn.setAttribute('aria-label', user ? `Sign out ${user.email || user.phone || 'your account'}` : 'Sign in');
+            els.accountBtn.title = user ? 'Sign out' : 'Sign in';
             els.referralBtn.classList.toggle('hidden', !user);
             els.gameSettingsBtn.classList.toggle('hidden', !user);
 
