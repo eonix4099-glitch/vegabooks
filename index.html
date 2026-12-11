@@ -22,6 +22,8 @@
   <meta name="twitter:description" content="A little wonder. A lot of play. Explore the FunPlay game room and discover Aetheria: Celestial Fortune.">
   <meta name="twitter:image" content="https://vegabooks.cseric069.workers.dev/og-funplay.png">
   <title>FunPlay — Game Room</title>
+  <script src="/supabase-client-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       color-scheme: dark;
@@ -617,6 +619,143 @@
       font-size: .75rem;
     }
 
+    #withdrawSection[hidden] { display: none; }
+
+    .phone-verification {
+      display: grid;
+      gap: 9px;
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid rgba(232, 201, 142, .16);
+      border-radius: 14px;
+      background: rgba(232, 201, 142, .055);
+    }
+
+    .phone-verification[hidden] { display: none; }
+
+    .phone-verification label {
+      color: var(--muted);
+      font-size: .72rem;
+    }
+
+    .phone-verification input {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: #f5f2eb;
+      background: rgba(5, 6, 11, .42);
+      font: inherit;
+    }
+
+    .verification-fields {
+      display: grid;
+      gap: 9px;
+    }
+
+    .verification-fields[hidden] { display: none; }
+
+    .withdraw-methods {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .withdraw-method {
+      min-height: 58px;
+      padding: 8px 6px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: #f1eee6;
+      background: rgba(255, 255, 255, .035);
+      cursor: pointer;
+      font-size: .72rem;
+      font-weight: 800;
+    }
+
+    .withdraw-method.active {
+      border-color: rgba(232, 201, 142, .62);
+      background: rgba(232, 201, 142, .12);
+    }
+
+    .withdraw-method.mobile.active {
+      border-color: #27c5a6;
+      background: rgba(39, 197, 166, .12);
+    }
+
+    .withdraw-method.paypal.active {
+      border-color: #68aef7;
+      background: rgba(33, 121, 189, .12);
+    }
+
+    .withdraw-method.crypto.active {
+      border-color: #f0a51b;
+      background: rgba(240, 165, 27, .12);
+    }
+
+    .withdraw-details {
+      display: grid;
+      gap: 9px;
+      margin-top: 10px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(5, 6, 11, .28);
+    }
+
+    .withdraw-details[hidden] { display: none; }
+
+    .withdraw-details.mobile {
+      border-color: rgba(39, 197, 166, .32);
+      background: linear-gradient(145deg, rgba(39, 197, 166, .09), rgba(5, 6, 11, .32));
+    }
+
+    .withdraw-details.paypal {
+      border-color: rgba(104, 174, 247, .38);
+      background: linear-gradient(145deg, rgba(33, 121, 189, .12), rgba(5, 6, 11, .32));
+    }
+
+    .withdraw-details.crypto {
+      border-color: rgba(240, 165, 27, .38);
+      background: linear-gradient(145deg, rgba(240, 165, 27, .1), rgba(5, 6, 11, .32));
+    }
+
+    .withdraw-details label {
+      color: var(--muted);
+      font-size: .72rem;
+    }
+
+    .withdraw-details select,
+    .withdraw-details input {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: #f5f2eb;
+      background: #11131b;
+      font: inherit;
+    }
+
+    .phone-verification-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .phone-verification-actions button {
+      min-height: 44px;
+      border: 1px solid rgba(232, 201, 142, .4);
+      border-radius: 12px;
+      color: #201a12;
+      background: linear-gradient(135deg, #f2d9a5, #c99e5d);
+      cursor: pointer;
+      font-size: .82rem;
+      font-weight: 800;
+    }
+
     .reduce-motion *,
     .reduce-motion *::before,
     .reduce-motion *::after {
@@ -644,6 +783,10 @@
     @media (max-width: 520px) {
       .shell { width: min(100% - 28px, 1120px); }
       .topbar { min-height: 66px; }
+      .brand { gap: 0; }
+      .brand > span:last-child { display: none; }
+      .topnav { margin-left: auto; }
+      .topnav > a[href="#games"] { display: none; }
       .topnav { gap: 13px; font-size: .8rem; }
       .topnav .demo-pill { display: none; }
       .topnav .settings-button { width: 36px; height: 36px; flex-basis: 36px; }
@@ -1471,9 +1614,7 @@
     </a>
     <nav class="topnav" aria-label="Main navigation">
       <a href="#games">Games</a>
-      <a class="button signin-button" href="/games/aetheria-celestial-fortune-slots?auth=signin">Sign in</a>
-      <a class="button signup-button" href="/games/aetheria-celestial-fortune-slots?auth=signup">Sign up</a>
-      <button class="settings-button" id="settingsButton" type="button" aria-label="Open settings" aria-controls="settingsOverlay" aria-expanded="false">⚙</button>
+      <button class="button signin-button" id="accountAuthButton" type="button">Sign in</button>
     </nav>
   </header>
 
@@ -1510,16 +1651,72 @@
           </div>
         </section>
 
-        <section class="settings-section" aria-labelledby="withdrawTitle">
-          <h3 id="withdrawTitle">Demo wallet</h3>
+        <section class="settings-section" id="withdrawSection" aria-labelledby="withdrawTitle" hidden>
+          <h3 id="withdrawTitle">Wallet</h3>
           <div class="mock-balance">
-            <span>Available to withdraw</span>
-            <strong>2,500 coins</strong>
+            <span>Real balance available to withdraw</span>
+            <strong id="withdrawBalance">Sign in to view</strong>
           </div>
           <form class="withdraw-form" id="withdrawForm">
-            <input id="withdrawAmount" name="amount" type="number" min="1" max="2500" step="1" value="100" aria-label="Mock withdrawal amount" required>
+            <input id="withdrawAmount" name="amount" type="number" min="1" step="0.01" value="100" aria-label="Withdrawal amount" required>
             <button class="withdraw-button" type="submit">Withdraw balance</button>
           </form>
+          <div id="withdrawMethodPicker" hidden>
+            <div class="withdraw-methods" role="radiogroup" aria-label="Withdrawal method">
+              <button class="withdraw-method mobile" type="button" data-method="mobile" role="radio" aria-checked="false">Mobile Money</button>
+              <button class="withdraw-method paypal" type="button" data-method="paypal" role="radio" aria-checked="false">PayPal</button>
+              <button class="withdraw-method crypto" type="button" data-method="crypto" role="radio" aria-checked="false">Crypto Wallet</button>
+            </div>
+            <form class="withdraw-details mobile" id="mobileDetails" hidden>
+              <label for="withdrawCountry">Country</label>
+              <select id="withdrawCountry" required>
+                <option value="">Select country</option>
+              </select>
+              <div id="mobileProviderField" hidden>
+                <label for="mobileProvider">Mobile money provider</label>
+                <select id="mobileProvider" required></select>
+              </div>
+              <div id="mobilePhoneField" hidden>
+                <label for="withdrawPhone">Confirmed phone number</label>
+                <input id="withdrawPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+254 700 000 000" required>
+                <button class="withdraw-button" type="button" id="confirmMobilePhone">Confirm phone number</button>
+              </div>
+              <div id="mobileConfirmFields" hidden>
+                <label for="withdrawVerificationCode">6-digit verification code</label>
+                <input id="withdrawVerificationCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000">
+              </div>
+              <button class="withdraw-button" id="submitMobileWithdrawal" type="submit" hidden>Submit withdrawal</button>
+            </form>
+            <form class="withdraw-details paypal" id="paypalDetails" hidden>
+              <label for="paypalEmail">PayPal email</label>
+              <input id="paypalEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+              <div id="paypalConfirmField" hidden>
+                <label for="paypalEmailConfirm">Confirm PayPal email</label>
+                <input id="paypalEmailConfirm" type="email" autocomplete="email" placeholder="Repeat email" required>
+              </div>
+              <button class="withdraw-button" id="submitPaypalWithdrawal" type="submit" hidden>Submit withdrawal</button>
+            </form>
+            <form class="withdraw-details crypto" id="cryptoDetails" hidden>
+              <label for="cryptoCoin">Coin</label>
+              <select id="cryptoCoin" required>
+                <option value="">Select coin</option>
+                <option value="BTC">Bitcoin (BTC)</option>
+                <option value="ETH">Ethereum (ETH)</option>
+                <option value="USDT">Tether (USDT)</option>
+                <option value="USDC">USD Coin (USDC)</option>
+                <option value="SOL">Solana (SOL)</option>
+              </select>
+              <div id="cryptoAddressFields" hidden>
+                <label for="cryptoNetwork">Network</label>
+                <select id="cryptoNetwork" required></select>
+                <label for="cryptoAddress">Wallet address</label>
+                <input id="cryptoAddress" type="text" autocomplete="off" spellcheck="false" placeholder="Enter wallet address" required>
+                <label for="cryptoAddressConfirm">Confirm wallet address</label>
+                <input id="cryptoAddressConfirm" type="text" autocomplete="off" spellcheck="false" placeholder="Repeat wallet address" required>
+              </div>
+              <button class="withdraw-button" id="submitCryptoWithdrawal" type="submit" hidden>Submit withdrawal</button>
+            </form>
+          </div>
           <p class="withdraw-status" id="withdrawStatus" role="status" aria-live="polite"></p>
         </section>
       </div>
@@ -1593,7 +1790,7 @@
   </main>
 
   <footer class="shell">
-    <p>FunPlay is a collection of demo games. Coin purchases, balances, wins, and bonuses are simulated at 1 KES = 1 coin; Paystack is not connected.</p>
+    <p>FunPlay is a collection of games and entertainment experiences.</p>
   </footer>
   <script>
     (() => {
@@ -1649,9 +1846,42 @@
       const motionPreference = document.getElementById('motionPreference');
       const copyLinkButton = document.getElementById('copyLinkButton');
       const resetPreferencesButton = document.getElementById('resetPreferencesButton');
+      const accountAuthButton = document.getElementById('accountAuthButton');
+      const withdrawSection = document.getElementById('withdrawSection');
       const withdrawForm = document.getElementById('withdrawForm');
       const withdrawAmount = document.getElementById('withdrawAmount');
       const withdrawStatus = document.getElementById('withdrawStatus');
+      const withdrawMethodPicker = document.getElementById('withdrawMethodPicker');
+      const mobileDetails = document.getElementById('mobileDetails');
+      const paypalDetails = document.getElementById('paypalDetails');
+      const cryptoDetails = document.getElementById('cryptoDetails');
+      const withdrawCountry = document.getElementById('withdrawCountry');
+      const mobileProviderField = document.getElementById('mobileProviderField');
+      const mobileProvider = document.getElementById('mobileProvider');
+      const mobilePhoneField = document.getElementById('mobilePhoneField');
+      const withdrawPhone = document.getElementById('withdrawPhone');
+      const confirmMobilePhone = document.getElementById('confirmMobilePhone');
+      const mobileConfirmFields = document.getElementById('mobileConfirmFields');
+      const withdrawVerificationCode = document.getElementById('withdrawVerificationCode');
+      const submitMobileWithdrawal = document.getElementById('submitMobileWithdrawal');
+      const paypalEmail = document.getElementById('paypalEmail');
+      const paypalConfirmField = document.getElementById('paypalConfirmField');
+      const paypalEmailConfirm = document.getElementById('paypalEmailConfirm');
+      const submitPaypalWithdrawal = document.getElementById('submitPaypalWithdrawal');
+      const cryptoCoin = document.getElementById('cryptoCoin');
+      const cryptoAddressFields = document.getElementById('cryptoAddressFields');
+      const cryptoNetwork = document.getElementById('cryptoNetwork');
+      const cryptoAddress = document.getElementById('cryptoAddress');
+      const cryptoAddressConfirm = document.getElementById('cryptoAddressConfirm');
+      const submitCryptoWithdrawal = document.getElementById('submitCryptoWithdrawal');
+      const withdrawBalance = document.getElementById('withdrawBalance');
+      const supabaseConfig = window.AETHERIA_SUPABASE_CONFIG;
+      const supabaseClient = window.supabase?.createClient && supabaseConfig?.publishableKey
+        ? window.supabase.createClient(supabaseConfig.url, supabaseConfig.publishableKey)
+        : null;
+      let accountUser = null;
+      let accountBalance = null;
+      let verifiedPhone = '';
 
       const storedSound = localStorage.getItem('funplay.sound') !== 'off';
       const storedMotion = localStorage.getItem('funplay.reduceMotion') === 'on';
@@ -1663,7 +1893,7 @@
       function openSettings() {
         overlay.classList.add('open');
         overlay.setAttribute('aria-hidden', 'false');
-        settingsButton.setAttribute('aria-expanded', 'true');
+        if (settingsButton) settingsButton.setAttribute('aria-expanded', 'true');
         document.body.style.overflow = 'hidden';
         closeButton.focus();
       }
@@ -1671,16 +1901,19 @@
       function closeSettings() {
         overlay.classList.remove('open');
         overlay.setAttribute('aria-hidden', 'true');
-        settingsButton.setAttribute('aria-expanded', 'false');
+        if (settingsButton) settingsButton.setAttribute('aria-expanded', 'false');
         document.body.style.overflow = '';
-        settingsButton.focus();
+        if (settingsButton) settingsButton.focus();
       }
 
       setToggle(soundPreference, storedSound);
       setToggle(motionPreference, storedMotion);
       document.documentElement.classList.toggle('reduce-motion', storedMotion);
 
-      settingsButton.addEventListener('click', openSettings);
+      if (settingsButton) settingsButton.addEventListener('click', openSettings);
+      if (new URLSearchParams(window.location.search).get('settings') === '1') {
+        window.setTimeout(openSettings, 300);
+      }
       closeButton.addEventListener('click', closeSettings);
       overlay.addEventListener('click', (event) => {
         if (event.target === overlay) closeSettings();
@@ -1722,14 +1955,281 @@
         window.setTimeout(() => { resetPreferencesButton.textContent = 'Reset preferences'; }, 1800);
       });
 
+      async function refreshAccountWallet(session) {
+        accountUser = session?.user || null;
+        accountBalance = null;
+        withdrawSection.hidden = !accountUser;
+        if (accountAuthButton) {
+          accountAuthButton.textContent = accountUser ? '↪ Sign out' : 'Sign in';
+          accountAuthButton.setAttribute('aria-label', accountUser ? 'Sign out' : 'Sign in');
+          accountAuthButton.title = accountUser ? 'Sign out' : 'Sign in';
+        }
+        if (!accountUser) {
+          withdrawBalance.textContent = 'Sign in to view';
+          return;
+        }
+        if (!supabaseClient) {
+          withdrawBalance.textContent = 'Wallet unavailable';
+          return;
+        }
+        const { data: wallet, error } = await supabaseClient
+          .from('coin_wallets')
+          .select('balance')
+          .eq('user_id', accountUser.id)
+          .maybeSingle();
+        if (error) {
+          withdrawBalance.textContent = 'Wallet unavailable';
+          return;
+        }
+        accountBalance = Number(wallet?.balance ?? 0);
+        withdrawBalance.textContent = accountBalance.toLocaleString();
+      }
+
+      if (supabaseClient) {
+        supabaseClient.auth.getSession().then(({ data }) => refreshAccountWallet(data.session));
+        supabaseClient.auth.onAuthStateChange((_event, session) => refreshAccountWallet(session));
+      }
+
+      accountAuthButton.addEventListener('click', async () => {
+        if (accountUser && supabaseClient) {
+          accountAuthButton.disabled = true;
+          const { error } = await supabaseClient.auth.signOut();
+          accountAuthButton.disabled = false;
+          if (error) {
+            withdrawStatus.textContent = 'Unable to sign out. Try again.';
+            return;
+          }
+          window.location.assign('/');
+          return;
+        }
+        window.location.assign('/games/aetheria-celestial-fortune-slots?auth=signin');
+      });
+
       withdrawForm.addEventListener('submit', (event) => {
         event.preventDefault();
         const amount = Number(withdrawAmount.value);
-        if (!Number.isFinite(amount) || amount < 1 || amount > 2500) {
-          withdrawStatus.textContent = 'Enter an amount between 1 and 2,500 coins.';
+        if (!Number.isFinite(amount) || amount < 1) {
+          withdrawStatus.textContent = 'Enter a valid withdrawal amount.';
           return;
         }
-        withdrawStatus.textContent = 'Withdrawal processing';
+        if (!accountUser) {
+          withdrawStatus.textContent = 'Sign in to your account before requesting a withdrawal.';
+          return;
+        }
+        if (accountBalance === null) {
+          withdrawStatus.textContent = 'Your account wallet is still loading.';
+          return;
+        }
+        if (amount > accountBalance) {
+          withdrawStatus.textContent = `The available balance is ${accountBalance.toLocaleString()}.`;
+          return;
+        }
+        withdrawMethodPicker.hidden = false;
+        withdrawStatus.textContent = 'Choose a withdrawal method.';
+      });
+
+      const MOBILE_PROVIDERS = {
+        KE: ['M-PESA'], UG: ['MTN Mobile Money', 'Airtel Money'], TZ: ['M-PESA', 'Mixx by Yas', 'Airtel Money'],
+        GH: ['MTN MoMo', 'Telecel Cash', 'AT Money'], NG: ['Opay', 'PalmPay', 'Bank Transfer'],
+        RW: ['MTN MoMo', 'Airtel Money'], ZA: ['Mobile Money'],
+        CI: ['MTN MoMo', 'Orange Money', 'Wave'], BJ: ['MTN MoMo', 'Moov Money'], SN: ['Orange Money', 'Free Money', 'Wave'],
+        CM: ['MTN MoMo', 'Orange Money'], ZM: ['MTN MoMo', 'Airtel Money', 'Zamtel Kwacha'],
+        MW: ['Airtel Money', 'TNM Mpamba'], BW: ['Orange Money', 'Mascom MyZaka'],
+        EG: ['Vodafone Cash', 'Orange Money', 'Etisalat Cash'], ET: ['Telebirr', 'M-PESA']
+      };
+
+      async function loadWithdrawalCountries() {
+        try {
+          const { COIN_PRICE_MARKETS } = await import('/coin-pricing.mjs');
+          const countries = COIN_PRICE_MARKETS.flatMap((market) => market.countries || []);
+          withdrawCountry.innerHTML = '<option value="">Select country</option>' +
+            countries.map((country) => `<option value="${country.code}">${country.name}</option>`).join('');
+        } catch (error) {
+          withdrawStatus.textContent = 'Unable to load country options.';
+        }
+      }
+      loadWithdrawalCountries();
+
+      function selectWithdrawalMethod(method) {
+        document.querySelectorAll('.withdraw-method').forEach((button) => {
+          const active = button.dataset.method === method;
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-checked', String(active));
+        });
+        mobileDetails.hidden = method !== 'mobile';
+        paypalDetails.hidden = method !== 'paypal';
+        cryptoDetails.hidden = method !== 'crypto';
+        withdrawStatus.textContent = '';
+      }
+
+      document.querySelectorAll('.withdraw-method').forEach((button) => {
+        button.addEventListener('click', () => selectWithdrawalMethod(button.dataset.method));
+      });
+
+      withdrawCountry.addEventListener('change', () => {
+        const providers = MOBILE_PROVIDERS[withdrawCountry.value] || [];
+        mobileProvider.innerHTML = '<option value="">Select provider</option>' +
+          providers.map((provider) => `<option value="${provider}">${provider}</option>`).join('');
+        mobileProviderField.hidden = providers.length === 0;
+        mobilePhoneField.hidden = true;
+        mobileConfirmFields.hidden = true;
+        submitMobileWithdrawal.hidden = true;
+      });
+
+      mobileProvider.addEventListener('change', () => {
+        mobilePhoneField.hidden = !mobileProvider.value;
+        mobileConfirmFields.hidden = true;
+        submitMobileWithdrawal.hidden = true;
+      });
+
+      confirmMobilePhone.addEventListener('click', async () => {
+        const phone = withdrawPhone.value.trim().replace(/[\s()-]/g, '');
+        if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+          withdrawStatus.textContent = 'Enter a valid international phone number.';
+          withdrawPhone.focus();
+          return;
+        }
+        confirmMobilePhone.disabled = true;
+        withdrawStatus.textContent = 'Sending confirmation code...';
+        try {
+          const { error } = await supabaseClient.auth.signInWithOtp({ phone });
+          if (error) throw error;
+          mobileConfirmFields.hidden = false;
+          submitMobileWithdrawal.hidden = false;
+          withdrawStatus.textContent = 'Confirmation code sent.';
+          withdrawVerificationCode.focus();
+        } catch (error) {
+          withdrawStatus.textContent = error.message || 'Unable to send confirmation code.';
+        } finally {
+          confirmMobilePhone.disabled = false;
+        }
+      });
+
+      async function submitWithdrawal(details) {
+        if (!supabaseClient || !accountUser) {
+          withdrawStatus.textContent = 'Sign in again before submitting the withdrawal.';
+          return;
+        }
+        const amount = Number(withdrawAmount.value);
+        const { data: requestResult, error: requestError } = await supabaseClient.functions.invoke('request-withdrawal', {
+          body: { amount, ...details }
+        });
+        if (requestError) throw requestError;
+        if (!requestResult?.requestId) throw new Error('The withdrawal request could not be submitted.');
+        accountBalance = Number(requestResult.wallet?.balance);
+        withdrawBalance.textContent = accountBalance.toLocaleString();
+        withdrawStatus.textContent = `Withdrawal request submitted for manual review. Reference: ${requestResult.requestId}.`;
+      }
+
+      mobileDetails.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const phone = withdrawPhone.value.trim().replace(/[\s()-]/g, '');
+        const code = withdrawVerificationCode.value.trim();
+        if (!withdrawCountry.value || !mobileProvider.value || !/^\+[1-9]\d{7,14}$/.test(phone)) {
+          withdrawStatus.textContent = 'Complete the mobile money details.';
+          return;
+        }
+        if (!/^\d{6}$/.test(code)) {
+          withdrawStatus.textContent = 'Enter the 6-digit confirmation code.';
+          return;
+        }
+        submitMobileWithdrawal.disabled = true;
+        withdrawStatus.textContent = 'Confirming phone number...';
+        try {
+          const { data, error } = await supabaseClient.auth.verifyOtp({ phone, token: code, type: 'sms' });
+          if (error) throw error;
+          if (!data.user || data.user.id !== accountUser.id) throw new Error('The confirmed phone must belong to this account.');
+          await submitWithdrawal({
+            method: 'mobile_money',
+            countryCode: withdrawCountry.value,
+            provider: mobileProvider.value,
+            phone
+          });
+        } catch (error) {
+          withdrawStatus.textContent = error.message || 'Unable to submit the mobile money withdrawal.';
+        } finally {
+          submitMobileWithdrawal.disabled = false;
+        }
+      });
+
+      paypalEmail.addEventListener('input', () => {
+        const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(paypalEmail.value.trim());
+        paypalConfirmField.hidden = !valid;
+        submitPaypalWithdrawal.hidden = !valid;
+        if (!valid) paypalEmailConfirm.value = '';
+      });
+
+      paypalDetails.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const email = paypalEmail.value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          withdrawStatus.textContent = 'Enter a valid PayPal email.';
+          return;
+        }
+        if (paypalEmailConfirm.value.trim().toLowerCase() !== email) {
+          withdrawStatus.textContent = 'The PayPal email addresses must match.';
+          paypalEmailConfirm.focus();
+          return;
+        }
+        submitPaypalWithdrawal.disabled = true;
+        withdrawStatus.textContent = 'Submitting PayPal withdrawal...';
+        try {
+          await submitWithdrawal({ method: 'paypal', paypalEmail: email });
+        } catch (error) {
+          withdrawStatus.textContent = error.message || 'Unable to submit the PayPal withdrawal.';
+        } finally {
+          submitPaypalWithdrawal.disabled = false;
+        }
+      });
+
+      cryptoCoin.addEventListener('change', () => {
+        const networks = {
+          BTC: ['Bitcoin'],
+          ETH: ['Ethereum'],
+          USDT: ['Ethereum (ERC20)', 'Tron (TRC20)', 'Solana'],
+          USDC: ['Ethereum (ERC20)', 'Solana'],
+          SOL: ['Solana']
+        };
+        const selectedNetworks = networks[cryptoCoin.value] || [];
+        cryptoNetwork.innerHTML = '<option value="">Select network</option>' +
+          selectedNetworks.map((network) => `<option value="${network}">${network}</option>`).join('');
+        cryptoAddressFields.hidden = !cryptoCoin.value;
+        submitCryptoWithdrawal.hidden = !cryptoCoin.value;
+        cryptoAddress.value = '';
+        cryptoAddressConfirm.value = '';
+      });
+
+      cryptoDetails.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!cryptoCoin.value || !cryptoNetwork.value) {
+          withdrawStatus.textContent = 'Choose a coin and network.';
+          return;
+        }
+        const address = cryptoAddress.value.trim();
+        if (address.length < 20) {
+          withdrawStatus.textContent = 'Enter a valid wallet address.';
+          cryptoAddress.focus();
+          return;
+        }
+        if (cryptoAddressConfirm.value.trim() !== address) {
+          withdrawStatus.textContent = 'The wallet addresses must match.';
+          cryptoAddressConfirm.focus();
+          return;
+        }
+        submitCryptoWithdrawal.disabled = true;
+        withdrawStatus.textContent = 'Submitting crypto withdrawal...';
+        try {
+          await submitWithdrawal({
+            method: 'crypto',
+            cryptoCoin: cryptoCoin.value,
+            cryptoNetwork: cryptoNetwork.value,
+            cryptoAddress: address
+          });
+        } catch (error) {
+          withdrawStatus.textContent = error.message || 'Unable to submit the crypto withdrawal.';
+        } finally {
+          submitCryptoWithdrawal.disabled = false;
+        }
       });
     })();
   </script>
