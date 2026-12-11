@@ -9,4 +9,5 @@
 /admin/account-management/ /admin/account-management 301
 / /index.html 200
 /games/aetheria-celestial-fortune-slots /aetheria_celestial_fortune_slots.html 200
+/admin/supabase-client-config.js /supabase-client-config.js 200
 /admin/account-management /admin.html 200

@@ -1127,6 +1127,66 @@
             max-width: 940px;
         }
 
+        .low-balance-banner[hidden] {
+            display: none !important;
+        }
+
+        .low-balance-banner {
+            border: 1px solid rgba(245, 190, 96, .55);
+            border-radius: 14px;
+            background: linear-gradient(110deg, rgba(91, 52, 16, .94), rgba(38, 28, 27, .96));
+            box-shadow: 0 0 22px rgba(245, 158, 11, .13), inset 0 1px rgba(255, 231, 186, .08);
+            color: #ffedc5;
+        }
+
+        .low-balance-banner:not([hidden]) {
+            animation: low-balance-enter .24s ease-out both;
+        }
+
+        .low-balance-banner.is-triggered {
+            animation: low-balance-trigger .42s ease-in-out;
+        }
+
+        .low-balance-topup {
+            min-height: 36px;
+            border: 1px solid rgba(255, 241, 205, .7);
+            border-radius: 10px;
+            background: linear-gradient(135deg, #ffe3a2, #d99d45);
+            box-shadow: 0 4px 14px rgba(217, 157, 69, .2);
+            color: #241708;
+            font-size: .72rem;
+            font-weight: 900;
+            letter-spacing: .06em;
+            transition: filter .16s ease, transform .16s ease;
+        }
+
+        .low-balance-topup:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .low-balance-topup:active {
+            transform: translateY(1px);
+        }
+
+        .low-balance-topup:focus-visible,
+        .low-balance-banner:focus-visible {
+            outline: 2px solid #fff0c8;
+            outline-offset: 3px;
+        }
+
+        @keyframes low-balance-enter {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes low-balance-trigger {
+            0%, 100% { transform: translateX(0); box-shadow: 0 0 22px rgba(245, 158, 11, .13); }
+            25% { transform: translateX(-4px); box-shadow: 0 0 28px rgba(245, 158, 11, .34); }
+            50% { transform: translateX(4px); }
+            75% { transform: translateX(-2px); }
+        }
+
         .slot-stage > div:first-child {
             min-height: 46px;
             margin-bottom: 12px;
@@ -1258,6 +1318,17 @@
         }
 
         @media (max-width: 767px) {
+            .low-balance-banner {
+                align-items: flex-start;
+                gap: 10px;
+                padding: 10px 12px;
+            }
+
+            body.low-balance-active .game-shell {
+                gap: 12px;
+                padding-block: 10px 12px;
+            }
+
             .game-controls .spin-orb {
                 --spin-orbit-radius: 30px;
             }
@@ -1454,6 +1525,10 @@
 
         <!-- BOTTOM CONTROL DECK: Balance, Bet Controls, Tumble/Turbo, Spin Orb, Autoplay -->
         <footer class="game-controls liquid-glass rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+            <div id="lowBalanceBanner" class="low-balance-banner flex items-center justify-between gap-4 px-4 py-3" role="alert" aria-live="assertive" aria-atomic="true" tabindex="-1" hidden>
+                <p class="min-w-0 flex-1 text-xs sm:text-sm font-semibold leading-snug">Low balance for this bet — top up to continue.</p>
+                <button id="lowBalanceTopUpBtn" type="button" class="low-balance-topup shrink-0 px-4 py-2.5">TOP UP</button>
+            </div>
             <!-- Top Row on Mobile / Integrated Row on Desktop -->
             <div class="grid grid-cols-3 sm:grid-cols-12 items-center gap-2 sm:gap-3">
                 
@@ -2221,6 +2296,7 @@
             demoWalletSnapshot: null,
             pendingRealMode: Boolean(savedPendingPaidSpin),
             pendingPurchaseAfterSignIn: false,
+            lowBalancePromptRequested: false,
             pendingPaidSpin: savedPendingPaidSpin,
             freeSpinsLeft: 0,
             freeSpinBet: 2,
@@ -2232,6 +2308,8 @@
         // DOM References
         const els = {
             balance: document.getElementById('balanceDisplay'),
+            lowBalanceBanner: document.getElementById('lowBalanceBanner'),
+            lowBalanceTopUpBtn: document.getElementById('lowBalanceTopUpBtn'),
             lastWin: document.getElementById('lastWinDisplay'),
             bonusBalance: document.getElementById('bonusBalanceDisplay'),
             bonusWager: document.getElementById('bonusWagerDisplay'),
@@ -2654,6 +2732,7 @@
                 state.walletLoaded = false;
                 state.accountWallet = null;
                 state.referralCode = null;
+                state.lowBalancePromptRequested = false;
                 els.referralBtn.disabled = true;
                 if (state.playMode === 'real') setPlayMode('demo');
                 updateHUD();
@@ -2674,8 +2753,17 @@
                 await verifyReturnedPurchase();
                 if (authIntent !== 'reset') els.authModal.classList.add('hidden');
                 if (state.pendingRealMode || state.pendingPurchaseAfterSignIn) {
+                    const shouldResumeRealPlay = state.pendingRealMode;
                     state.pendingRealMode = false;
-                    setPlayMode('real');
+                    if (
+                        shouldResumeRealPlay &&
+                        !state.pendingPaidSpin &&
+                        isLowBalance(state.accountWallet?.balance, BET_LEVELS[state.betIndex])
+                    ) {
+                        showLowBalancePrompt();
+                    } else if (shouldResumeRealPlay) {
+                        setPlayMode('real');
+                    }
                     if (state.pendingPurchaseAfterSignIn) {
                         state.pendingPurchaseAfterSignIn = false;
                         openPurchaseModal();
@@ -3020,6 +3108,28 @@
             scheduleIdleDemoSpin();
         }
 
+        function isLowBalance(balance, totalBet) {
+            const numericBalance = Number(balance);
+            const numericTotalBet = Number(totalBet);
+            return Number.isFinite(numericBalance) &&
+                Number.isFinite(numericTotalBet) &&
+                (numericBalance <= 0 || numericBalance < numericTotalBet);
+        }
+
+        function showLowBalancePrompt() {
+            state.lowBalancePromptRequested = true;
+            updateHUD();
+            if (els.lowBalanceBanner.hidden) return;
+            els.lowBalanceBanner.classList.remove('is-triggered');
+            void els.lowBalanceBanner.offsetWidth;
+            els.lowBalanceBanner.classList.add('is-triggered');
+            els.lowBalanceBanner.scrollIntoView({
+                behavior: prefersReducedMotion.matches ? 'auto' : 'smooth',
+                block: 'nearest'
+            });
+            els.lowBalanceBanner.focus({ preventScroll: true });
+        }
+
         function startDemoSession() {
             updateDemoAccess();
             const now = Date.now();
@@ -3052,6 +3162,15 @@
             updateDemoAccess();
             els.accountBtn.title = state.accountUser?.email || state.accountUser?.phone || 'Sign in';
             els.balance.textContent = formatCoinValue(state.coinBalance);
+            const trackedBalance = state.playMode === 'real'
+                ? state.coinBalance
+                : state.accountWallet?.balance;
+            const showLowBalance = state.walletLoaded &&
+                (state.playMode === 'real' || state.lowBalancePromptRequested) &&
+                isLowBalance(trackedBalance, BET_LEVELS[state.betIndex]);
+            els.lowBalanceBanner.hidden = !showLowBalance;
+            document.body.classList.toggle('low-balance-active', showLowBalance);
+            if (!showLowBalance) state.lowBalancePromptRequested = false;
             els.bonusBalance.textContent = formatCoinValue(state.bonusBalance);
             els.bet.textContent = formatCoinValue(BET_LEVELS[state.betIndex]);
             els.multiplierBadge.textContent = `${state.globalMultiplier}x`;
@@ -4063,6 +4182,7 @@
             selectedPurchaseMultiplier = 1;
             renderPurchaseBundles();
         });
+        els.lowBalanceTopUpBtn.addEventListener('click', () => openPurchaseModal());
         els.topDepositBtn.addEventListener('click', () => {
             if (!state.accountUser || !state.walletLoaded) {
                 state.pendingPurchaseAfterSignIn = true;
@@ -4204,7 +4324,15 @@
                 openAuthModal();
                 return;
             }
-            if (!state.walletLoaded || !setPlayMode('real')) {
+            if (!state.walletLoaded) {
+                els.statusBanner.textContent = 'Your account wallet is still loading. Try again shortly.';
+                return;
+            }
+            if (isLowBalance(state.accountWallet?.balance, BET_LEVELS[state.betIndex])) {
+                showLowBalancePrompt();
+                return;
+            }
+            if (!setPlayMode('real')) {
                 els.statusBanner.textContent = 'Your account wallet is still loading. Try again shortly.';
             }
         });
