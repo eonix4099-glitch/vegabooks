@@ -661,17 +661,16 @@
     }
 
     .game-art-link {
-      position: relative;
+      position: absolute;
+      z-index: 1;
+      inset: 0;
       display: block;
-      flex: 1 1 auto;
-      min-height: 160px;
       overflow: hidden;
       color: inherit;
       text-decoration: none;
     }
 
     .game-art-link:focus-visible {
-      z-index: 2;
       outline: 2px solid var(--gold);
       outline-offset: -4px;
     }
@@ -853,10 +852,13 @@
     .game-category:first-child .game-info {
       position: relative;
       z-index: 2;
+      pointer-events: none;
       justify-content: flex-end;
       padding-top: clamp(105px, 14vh, 130px);
       background: linear-gradient(180deg, rgba(8, 10, 19, .08) 0%, rgba(8, 10, 19, .46) 42%, rgba(8, 10, 19, .97) 100%);
     }
+
+    .game-category:first-child .game-link { pointer-events: auto; }
 
     .game-category:first-child .game-link::after {
       position: absolute;
@@ -1082,7 +1084,6 @@
       }
 
       .game-card { min-height: 0; flex-direction: row; border-radius: 14px; }
-      .game-art-link { min-height: 0; flex: 0 0 37%; border-right: 1px solid var(--line); }
       .game-icon { font-size: 2rem; }
       .game-tag { top: 6px; left: 4px; padding: 3px 4px; font-size: .47rem; letter-spacing: 0; }
       .game-info { min-width: 0; padding: 5px 9px; }
@@ -1092,7 +1093,8 @@
       .game-category:first-child .game-info h4 { font-size: clamp(.9rem, 4vw, 1.08rem); }
       .game-category:first-child .game-link:not(.disabled) { padding: 4px 9px; font-size: .78rem; }
       .game-category:first-child .game-info {
-        padding: 5px 9px;
+        padding: 5px 9px 5px clamp(122px, 35vw, 140px);
+        background: linear-gradient(90deg, rgba(8, 10, 19, .08) 0%, rgba(8, 10, 19, .82) 37%, rgba(8, 10, 19, .97) 100%);
       }
       .preview-machine { top: 10%; left: 7%; width: 30%; height: 80%; transform: none; }
       .preview-reels { gap: 2px; padding: 4px; border-radius: 9px; }
@@ -1124,7 +1126,6 @@
       .section-heading > p { max-width: 110px; font-size: .62rem; }
       .category-title { font-size: .48rem; }
       .games { gap: 5px; padding-bottom: 5px; }
-      .game-art-link { flex-basis: 56px; }
       .game-tag { font-size: .42rem; }
       .game-info { padding: 3px 7px; }
       .game-info h4 { margin-bottom: 1px; font-size: .82rem; line-height: 1.05; }
