@@ -21,7 +21,7 @@ Review the migration, then push it to the linked project:
 supabase db push
 ```
 
-These migrations create account-owned wallets, purchase and spin records, row-level security policies, server-only credit/settlement functions, and the limited purchase-table permissions required by the `create-coin-purchase` Edge Function.
+These migrations create account-owned wallets, purchase and spin records, row-level security policies, server-only credit/settlement functions, and the limited service-role permissions used by the Edge Functions.
 
 ## 3. Add server secrets
 
