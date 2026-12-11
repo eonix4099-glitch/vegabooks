@@ -13,6 +13,7 @@ const publicFiles = [
   "og-aetheria.png",
   "og-funplay.png",
   "supabase-client-config.js",
+  "theme.css",
 ];
 
 rmSync(outputDirectory, { recursive: true, force: true });
