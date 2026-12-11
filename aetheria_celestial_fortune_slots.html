@@ -2418,6 +2418,13 @@
                     }
                     els.purchaseStatus.textContent = 'Payment confirmed. Your credits have been added.';
                     els.coinPurchaseModal.classList.add('hidden');
+                } else if (data?.status === 'abandoned' || data?.status === 'failed') {
+                    if (pendingCoinPurchase?.reference === reference) savePendingCoinPurchase(null);
+                    const message = data.status === 'abandoned'
+                        ? 'Checkout was closed without payment. You can try again.'
+                        : 'Payment failed. You can try again.';
+                    els.statusBanner.textContent = message;
+                    els.purchaseStatus.textContent = message;
                 } else {
                     els.statusBanner.textContent = 'Payment is still processing. Check again shortly.';
                     els.purchaseStatus.textContent = 'Payment is still processing. Use “Check payment status” again in a moment.';
