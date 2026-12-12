@@ -1648,7 +1648,7 @@
 
             .champagne-bezel,
             .reel-viewport {
-                height: clamp(220px, 31svh, 290px);
+                height: clamp(235px, 34svh, 300px);
             }
 
             .reel-viewport {
@@ -1722,21 +1722,23 @@
             }
 
             #betControlsGroup {
-                justify-content: center;
+                justify-content: space-between;
                 width: 100%;
                 display: flex;
                 flex-wrap: nowrap;
                 height: 62px;
                 min-height: 62px;
                 align-items: center;
+                gap: 4px;
             }
 
             .game-controls .bet-selector {
                 grid-column: auto;
                 grid-row: auto;
                 flex: 1 1 auto;
-                max-width: 150px;
-                min-width: 150px;
+                width: auto;
+                max-width: none;
+                min-width: 0;
                 height: 62px;
                 min-height: 62px;
                 align-items: center;
