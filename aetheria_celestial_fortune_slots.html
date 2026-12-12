@@ -1666,6 +1666,120 @@
                 --spin-orbit-radius: 24px;
             }
         }
+
+        @media (max-width: 767px) {
+            .game-controls {
+                gap: 8px;
+                padding: 8px;
+            }
+
+            .game-controls > .grid.grid-cols-3 {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+
+            .game-controls > .grid.grid-cols-3 > div.col-span-3 {
+                grid-column: 1 / -1;
+            }
+
+            .game-controls > .grid.grid-cols-3 > div:nth-child(1) {
+                grid-row: 1;
+            }
+
+            .game-controls > .grid.grid-cols-3 > div:nth-child(2) {
+                grid-row: 2;
+                order: initial;
+            }
+
+            .game-controls > .grid.grid-cols-3 > div:nth-child(3) {
+                grid-row: 3;
+            }
+
+            .game-controls > .grid.grid-cols-3 > div:first-child {
+                padding: 0;
+            }
+
+            .game-controls > .grid.grid-cols-3 > div:first-child > .col-span-2 {
+                display: none;
+            }
+
+            .game-controls > .grid.grid-cols-3 > div:first-child > div {
+                min-height: 42px;
+                padding-block: 5px;
+            }
+
+            #betControlsGroup {
+                justify-content: center;
+                width: 100%;
+                flex-wrap: nowrap;
+                height: 62px;
+                min-height: 62px;
+                align-items: center;
+            }
+
+            .game-controls .bet-selector {
+                flex: 1 1 auto;
+                max-width: 150px;
+                min-width: 150px;
+            }
+
+            #cascadeToggleBtn {
+                width: 44px;
+                min-width: 44px;
+                padding-inline: 4px;
+            }
+
+            #cascadeToggleBtn > span:last-child {
+                display: none;
+            }
+
+            #maxBetBtn {
+                width: 68px;
+                min-width: 68px;
+                padding-inline: 6px;
+            }
+
+            .game-controls .spin-orb {
+                width: 68px;
+                height: 68px;
+            }
+        }
+
+        @media (max-height: 700px) and (max-width: 767px) {
+            .game-shell {
+                gap: 8px;
+                padding-block: 6px 8px;
+            }
+
+            .slot-stage {
+                margin-block: 0;
+            }
+
+            .game-header > div:first-child {
+                min-height: 48px;
+                padding-bottom: 6px;
+            }
+
+            .game-controls {
+                padding: 6px;
+            }
+
+            .game-controls .spin-orb {
+                width: 58px;
+                height: 58px;
+            }
+
+            #betDownBtn,
+            #betUpBtn {
+                min-width: 44px;
+                min-height: 44px;
+            }
+
+            #maxBetBtn {
+                min-width: 68px;
+                min-height: 44px;
+            }
+        }
     </style>
     <link rel="stylesheet" href="/theme.css">
     <link rel="stylesheet" href="/components/big-win-celebration.css">
