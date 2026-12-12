@@ -82,7 +82,15 @@
       }
       dismiss.onclick = () => closeOverlay(toast);
 
-      window.setTimeout(() => dismiss.focus({ preventScroll: true }), 80);
+      window.setTimeout(() => {
+        if (dismiss.isConnected) dismiss.focus({ preventScroll: true });
+      }, 80);
+      document.addEventListener('visibilitychange', function resumeCelebration() {
+        if (document.visibilityState === 'visible') {
+          document.removeEventListener('visibilitychange', resumeCelebration);
+          closeOverlay(toast);
+        }
+      });
       const hold = window.matchMedia('(prefers-reduced-motion: reduce)').matches
         ? Math.min(options.holdMs || 900, 240)
         : options.holdMs || 1750;

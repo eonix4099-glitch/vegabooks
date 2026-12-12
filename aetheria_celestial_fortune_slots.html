@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Enter Aetheria: Celestial Fortune, a celestial slot adventure with cascading reels, mysterious relics, and an eclipse realm.">
     <link rel="canonical" href="https://vegabooks.cseric069.workers.dev/games/aetheria-celestial-fortune-slots">
     <meta property="og:type" content="website">
@@ -51,6 +51,12 @@
             box-sizing: border-box;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+        }
+
+        button,
+        a {
+            touch-action: manipulation;
         }
 
         .iti { width: 100%; }
@@ -77,6 +83,7 @@
             color: #f8fafc;
             font-family: 'Plus Jakarta Sans', sans-serif;
             overflow-x: hidden;
+            min-height: 100vh;
             min-height: 100dvh;
             display: flex;
             flex-direction: column;
@@ -694,8 +701,13 @@
         .game-shell {
             width: min(100%, 1240px);
             max-width: 1240px !important;
+            min-height: 100vh;
             min-height: 100svh;
-            padding: clamp(14px, 2.4vw, 30px) clamp(14px, 3.2vw, 42px);
+            padding:
+                max(14px, env(safe-area-inset-top))
+                max(14px, env(safe-area-inset-right))
+                max(14px, env(safe-area-inset-bottom))
+                max(14px, env(safe-area-inset-left));
             gap: clamp(18px, 3vh, 30px);
         }
 
@@ -1613,9 +1625,14 @@
             }
 
             .game-shell {
+                min-height: 100vh;
                 min-height: 100svh;
                 gap: 16px;
-                padding-block: 12px 16px;
+                padding:
+                    calc(12px + env(safe-area-inset-top))
+                    max(12px, env(safe-area-inset-right))
+                    calc(16px + env(safe-area-inset-bottom))
+                    max(12px, env(safe-area-inset-left));
             }
 
             .multiplier-row {
@@ -1686,6 +1703,12 @@
         }
 
         @media (max-width: 767px) {
+            input,
+            textarea,
+            select {
+                font-size: 16px !important;
+            }
+
             .game-controls {
                 gap: 8px;
                 padding: 8px;
@@ -2482,13 +2505,15 @@
             }
 
             init() {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return false;
                 if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     this.ctx = new AudioCtx();
                 }
                 if (this.ctx.state === 'suspended') {
-                    this.ctx.resume();
+                    void this.ctx.resume().catch(() => {});
                 }
+                return true;
             }
 
             toggle() {
@@ -2498,7 +2523,7 @@
 
             playSpinStart() {
                 if (!this.enabled) return;
-                this.init();
+                if (!this.init()) return;
                 const now = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
@@ -2515,7 +2540,7 @@
 
             playReelStop(reelIndex, isScatter = false) {
                 if (!this.enabled) return;
-                this.init();
+                if (!this.init()) return;
                 const now = this.ctx.currentTime;
 
                 // Tactile mechanical thud
@@ -2548,7 +2573,7 @@
 
             playAnticipationRiser() {
                 if (!this.enabled) return;
-                this.init();
+                if (!this.init()) return;
                 const now = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
@@ -2573,7 +2598,7 @@
 
             playWinChime(cascadeStep = 1, isBigWin = false) {
                 if (!this.enabled) return;
-                this.init();
+                if (!this.init()) return;
                 const now = this.ctx.currentTime;
                 const baseNotes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
                 const pitchShift = Math.pow(1.06, Math.min(cascadeStep - 1, 6));
@@ -2596,7 +2621,7 @@
 
             playButtonTick() {
                 if (!this.enabled) return;
-                this.init();
+                if (!this.init()) return;
                 const now = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
@@ -2623,6 +2648,17 @@
         const DEMO_STORAGE_KEY = 'aetheriaDemoWindowV1';
         const PENDING_PAID_SPIN_KEY = 'aetheriaPendingPaidSpinV1';
         const PENDING_COIN_PURCHASE_KEY = 'aetheriaPendingCoinPurchaseV1';
+        function createRequestId() {
+            if (typeof crypto?.randomUUID === 'function') return crypto.randomUUID();
+            if (crypto?.getRandomValues) {
+                const bytes = crypto.getRandomValues(new Uint8Array(16));
+                bytes[6] = (bytes[6] & 0x0f) | 0x40;
+                bytes[8] = (bytes[8] & 0x3f) | 0x80;
+                const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+                return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+            }
+            return `spin-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        }
         const coinPricingPromise = import('/coin-pricing.mjs');
         let coinPricing = null;
         let selectedPurchaseMultiplier = 1;
@@ -2761,12 +2797,14 @@
             freeSpinWallet: 'coins',
             betIndex: 2,
             spinning: false,
+            spinStartedAt: 0,
             pace: 'rush',
             cascadeEnabled: true,
             autoPlayActive: false,
             autoSpinsLeft: 0,
             autoSpinsTotal: 0,
             autoSpinTimer: null,
+            spinWatchdogTimer: null,
             demoStorageAvailable: savedDemoWindow.available,
             demoStartedAt: savedDemoWindow.startedAt,
             demoEndsAt: savedDemoWindow.endsAt,
@@ -3771,9 +3809,26 @@
             const strip = document.getElementById(`strip-${colIndex}`);
             strip.style.transition = 'none';
             strip.style.transform = 'translateY(0)';
+            strip.style.height = '';
             strip.innerHTML = '';
             symbolsArr.forEach(symKey => {
                 strip.appendChild(createSymbolCellElement(symKey, animateDrop ? 'cascade-drop' : ''));
+            });
+            fitReelsToViewport();
+        }
+
+        function fitReelsToViewport() {
+            const viewportHeight = els.reelViewport?.getBoundingClientRect().height || 0;
+            if (!viewportHeight) return;
+
+            document.querySelectorAll('.reel-strip').forEach(strip => {
+                if (strip.children.length !== ROW_COUNT) return;
+                const rowHeight = viewportHeight / ROW_COUNT;
+                strip.style.height = `${viewportHeight}px`;
+                strip.querySelectorAll('.symbol-cell').forEach(cell => {
+                    cell.style.height = `${rowHeight}px`;
+                    cell.style.aspectRatio = 'auto';
+                });
             });
         }
 
@@ -3830,6 +3885,7 @@
             }
 
             state.spinning = true;
+            armSpinWatchdog();
             els.spinBtn.disabled = true;
             els.spinBtn.classList.add('is-spinning');
             els.reelViewport.classList.add('is-spinning');
@@ -3876,6 +3932,7 @@
                 console.error('Demo spin could not be completed.', error);
                 els.statusBanner.textContent = 'The spin was interrupted. Tap SPIN to try again.';
             } finally {
+                clearSpinWatchdog();
                 els.reelViewport.classList.remove('is-spinning', 'is-cascading');
                 els.spinBtn.classList.remove('is-spinning');
                 state.spinning = false;
@@ -3984,7 +4041,7 @@
             if (!pending) {
                 if (expireBonusIfNeeded()) updateHUD();
                 pending = {
-                    requestId: crypto.randomUUID(),
+                    requestId: createRequestId(),
                     userId: state.accountUser.id,
                     bet: BET_LEVELS[state.betIndex],
                 wallet: state.selectedWallet,
@@ -4002,6 +4059,7 @@
             let wasFreeSpin = false;
             let roundCompleted = false;
             state.spinning = true;
+            armSpinWatchdog();
             els.spinBtn.disabled = true;
             els.spinBtn.classList.add('is-spinning');
             els.reelViewport.classList.add('is-spinning');
@@ -4099,6 +4157,7 @@
                 console.error('Paid spin could not be completed.', error);
                 els.statusBanner.textContent = error.message || 'Unable to complete the secure spin. Try again.';
             } finally {
+                clearSpinWatchdog();
                 els.reelViewport.classList.remove('is-spinning', 'is-cascading');
                 els.spinBtn.classList.remove('is-spinning');
                 state.spinning = false;
@@ -4465,6 +4524,12 @@
             els.winSubtext.textContent = `${ratio.toFixed(1)}x TOTAL BET`;
             els.winToast.classList.remove('hidden', 'is-exiting');
             launchParticles(particleCount, ratio >= 10);
+            if (typeof window.BigWinCelebration?.show !== 'function') {
+                await sleep(getSpinPace().celebrationHold);
+                els.winToast.classList.add('hidden');
+                els.winToast.classList.remove('big-win-celebration');
+                return;
+            }
             await window.BigWinCelebration.show({
                 title: tierTitle,
                 amount: formatCoinValue(totalWin),
@@ -4478,6 +4543,29 @@
             return new Promise(resolve => setTimeout(resolve, duration));
         }
 
+        function armSpinWatchdog() {
+            state.spinStartedAt = Date.now();
+            if (state.spinWatchdogTimer !== null) window.clearTimeout(state.spinWatchdogTimer);
+            state.spinWatchdogTimer = window.setTimeout(() => {
+                if (!state.spinning) return;
+                state.spinning = false;
+                state.spinWatchdogTimer = null;
+                els.reelViewport.classList.remove('is-spinning', 'is-cascading');
+                els.spinBtn.classList.remove('is-spinning');
+                els.spinBtn.disabled = false;
+                els.statusBanner.textContent = 'The spin stalled in the mobile browser. Tap SPIN to continue.';
+                updateHUD();
+            }, 90000);
+        }
+
+        function clearSpinWatchdog() {
+            if (state.spinWatchdogTimer !== null) {
+                window.clearTimeout(state.spinWatchdogTimer);
+                state.spinWatchdogTimer = null;
+            }
+            state.spinStartedAt = 0;
+        }
+
         // --- 7. AMBIENT NEBULA & CELEBRATION PARTICLE CANVASES ---
         const ambientCanvas = document.getElementById('ambientCanvas');
         const ambCtx = ambientCanvas.getContext('2d');
@@ -4486,12 +4574,24 @@
 
         let stars = [];
         let bursts = [];
+        let canvasCssWidth = window.innerWidth;
+        let canvasCssHeight = window.innerHeight;
 
         function resizeCanvases() {
-            ambientCanvas.width = window.innerWidth;
-            ambientCanvas.height = window.innerHeight;
-            celebCanvas.width = window.innerWidth;
-            celebCanvas.height = window.innerHeight;
+            const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+            canvasCssWidth = window.innerWidth;
+            canvasCssHeight = window.innerHeight;
+            ambientCanvas.width = Math.round(canvasCssWidth * pixelRatio);
+            ambientCanvas.height = Math.round(canvasCssHeight * pixelRatio);
+            celebCanvas.width = Math.round(canvasCssWidth * pixelRatio);
+            celebCanvas.height = Math.round(canvasCssHeight * pixelRatio);
+            ambientCanvas.style.width = `${canvasCssWidth}px`;
+            ambientCanvas.style.height = `${canvasCssHeight}px`;
+            celebCanvas.style.width = `${canvasCssWidth}px`;
+            celebCanvas.style.height = `${canvasCssHeight}px`;
+            ambCtx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+            celCtx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+            window.requestAnimationFrame(() => fitReelsToViewport());
         }
         window.addEventListener('resize', resizeCanvases);
         resizeCanvases();
@@ -4533,12 +4633,12 @@
 
         function animateCanvases() {
             // 1. Ambient Nebula & Starfield
-            ambCtx.clearRect(0, 0, ambientCanvas.width, ambientCanvas.height);
+            ambCtx.clearRect(0, 0, canvasCssWidth, canvasCssHeight);
 
             const isEclipse = state.inFreeSpins;
             const grad = ambCtx.createRadialGradient(
-                ambientCanvas.width * 0.5, ambientCanvas.height * 0.35, 40,
-                ambientCanvas.width * 0.5, ambientCanvas.height * 0.5, Math.max(ambientCanvas.width, ambientCanvas.height) * 0.75
+                canvasCssWidth * 0.5, canvasCssHeight * 0.35, 40,
+                canvasCssWidth * 0.5, canvasCssHeight * 0.5, Math.max(canvasCssWidth, canvasCssHeight) * 0.75
             );
 
             if (isEclipse) {
@@ -4551,15 +4651,15 @@
                 grad.addColorStop(1, 'rgba(6, 7, 12, 0)');
             }
             ambCtx.fillStyle = grad;
-            ambCtx.fillRect(0, 0, ambientCanvas.width, ambientCanvas.height);
+            ambCtx.fillRect(0, 0, canvasCssWidth, canvasCssHeight);
 
             stars.forEach(s => {
                 s.y += s.speedY;
                 s.alpha += s.twinkle;
                 if (s.alpha > 0.9 || s.alpha < 0.15) s.twinkle *= -1;
                 if (s.y < 0) {
-                    s.y = ambientCanvas.height;
-                    s.x = Math.random() * ambientCanvas.width;
+                    s.y = canvasCssHeight;
+                    s.x = Math.random() * canvasCssWidth;
                 }
                 ambCtx.beginPath();
                 ambCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
@@ -4570,7 +4670,7 @@
             });
 
             // 2. Celebration Sparkle Particles
-            celCtx.clearRect(0, 0, celebCanvas.width, celebCanvas.height);
+            celCtx.clearRect(0, 0, canvasCssWidth, canvasCssHeight);
             for (let i = bursts.length - 1; i >= 0; i--) {
                 const p = bursts[i];
                 p.x += p.vx;
@@ -5154,6 +5254,29 @@
                 }
                 return;
             }
+            lastPlayerActivityAt = Date.now();
+            if (
+                state.spinning &&
+                state.playMode === 'demo' &&
+                state.spinStartedAt > 0 &&
+                Date.now() - state.spinStartedAt > 90000
+            ) {
+                clearSpinWatchdog();
+                state.spinning = false;
+                els.reelViewport.classList.remove('is-spinning', 'is-cascading');
+                els.spinBtn.classList.remove('is-spinning');
+                els.spinBtn.disabled = false;
+                els.statusBanner.textContent = 'The spin was interrupted. Tap SPIN to continue.';
+                updateHUD();
+            }
+            scheduleIdleDemoSpin();
+            scheduleDemoSignupPrompt();
+        });
+
+        window.addEventListener('pageshow', () => {
+            resizeCanvases();
+            updateDemoAccess();
+            updateHUD();
             lastPlayerActivityAt = Date.now();
             scheduleIdleDemoSpin();
             scheduleDemoSignupPrompt();
