@@ -1992,17 +1992,12 @@
                         <div id="balanceDisplay" class="font-display font-bold text-sm sm:text-lg text-white tabular-nums truncate">5,000</div>
                     </div>
                     <div class="bg-black/40 border border-amber-300/20 rounded-xl px-3 py-2">
-                        <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-bold">Total Win</div>
-                        <div id="lastWinDisplay" class="font-display font-bold text-sm sm:text-lg champagne-text tabular-nums truncate">0</div>
-                    </div>
-                    <div class="col-span-2 bg-black/40 border border-amber-300/20 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-bold">BONUS</div>
-                            <div id="bonusBalanceDisplay" class="font-display font-bold text-sm text-amber-100 tabular-nums">0</div>
-                            <div id="bonusWagerDisplay" class="text-[9px] text-slate-400 leading-snug">First-purchase bonus available after a paid purchase</div>
-                        </div>
-                        <div class="flex shrink-0 gap-1.5">
-                            <button id="walletToggleBtn" type="button" aria-pressed="false" class="tactile-btn px-2 py-2 rounded-lg text-[9px] font-extrabold tracking-wider uppercase text-amber-100" disabled>USE BONUS</button>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-bold">Total Win</div>
+                                <div id="lastWinDisplay" class="font-display font-bold text-sm sm:text-lg champagne-text tabular-nums truncate">0</div>
+                            </div>
+                            <button id="walletToggleBtn" type="button" aria-pressed="false" class="tactile-btn shrink-0 px-2 py-1.5 rounded-lg text-[8px] font-extrabold tracking-wide uppercase text-amber-100" disabled>USE BONUS</button>
                         </div>
                     </div>
                 </div>
@@ -3676,7 +3671,7 @@
             els.lowBalanceBanner.hidden = !showLowBalance;
             document.body.classList.toggle('low-balance-active', showLowBalance);
             if (!showLowBalance) state.lowBalancePromptRequested = false;
-            els.bonusBalance.textContent = formatCoinValue(state.bonusBalance);
+            if (els.bonusBalance) els.bonusBalance.textContent = formatCoinValue(state.bonusBalance);
             els.bet.textContent = formatCoinValue(BET_LEVELS[state.betIndex]);
             els.multiplierBadge.textContent = `${state.globalMultiplier}x`;
             const bonusActive = state.bonusWagerRemaining > 0;
@@ -3686,9 +3681,9 @@
                 const maxBetMessage = state.selectedWallet === 'bonus'
                     ? ` · Max bet ${formatCoinValue(getMaximumBonusBet())}`
                     : '';
-                els.bonusWager.textContent = `${formatCoinValue(wagered)} / ${formatCoinValue(state.bonusWagerTotal)} wagered · ${daysRemaining}d left${maxBetMessage}`;
+                if (els.bonusWager) els.bonusWager.textContent = `${formatCoinValue(wagered)} / ${formatCoinValue(state.bonusWagerTotal)} wagered · ${daysRemaining}d left${maxBetMessage}`;
             } else {
-                els.bonusWager.textContent = state.welcomeBonusClaimed
+                if (els.bonusWager) els.bonusWager.textContent = state.welcomeBonusClaimed
                     ? 'First-purchase bonus already used on this account'
                     : 'First-purchase bonus available after a paid purchase';
             }
