@@ -1646,6 +1646,11 @@
                 border-radius: 17px;
             }
 
+            .champagne-bezel,
+            .reel-viewport {
+                height: clamp(220px, 31svh, 290px);
+            }
+
             .reel-viewport {
                 border-radius: 15px;
             }
@@ -3838,6 +3843,9 @@
                 ? `Eclipse Free Spins Active — Multiplier at ${state.globalMultiplier}x!`
                 : 'Channeling the stars...';
 
+            let totalRoundWin = 0;
+            let bonusExpired = false;
+            let bonusSettled = false;
             try {
                 // Pre-generate final outcome grid (5 reels x 3 rows)
                 const targetGrid = [];
@@ -3851,7 +3859,7 @@
                 state.grid = targetGrid;
 
                 // Evaluate wins & cascades
-                const totalRoundWin = await resolveRoundWins();
+                totalRoundWin = await resolveRoundWins();
 
                 // Check if Free Spins just ended
                 if (state.inFreeSpins && state.freeSpinsLeft <= 0) {
@@ -3860,8 +3868,8 @@
                     updateHUD();
                 }
 
-                const bonusExpired = expireBonusIfNeeded();
-                !bonusExpired && !state.inFreeSpins && settleBonusWallet();
+                bonusExpired = expireBonusIfNeeded();
+                bonusSettled = !bonusExpired && !state.inFreeSpins && settleBonusWallet();
             } catch (error) {
                 console.error('Demo spin could not be completed.', error);
                 els.statusBanner.textContent = 'The spin was interrupted. Tap SPIN to try again.';
