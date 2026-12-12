@@ -1258,6 +1258,15 @@
         }
 
         .low-balance-banner:not([hidden]) {
+            position: fixed;
+            z-index: 80;
+            left: 50%;
+            bottom: 18px;
+            width: min(520px, calc(100% - 24px));
+            transform: translateX(-50%);
+        }
+
+        .low-balance-banner:not([hidden]) {
             animation: low-balance-enter .24s ease-out both;
         }
 
@@ -1581,8 +1590,7 @@
             }
 
             body.low-balance-active .game-shell {
-                gap: 12px;
-                padding-block: 10px 12px;
+                gap: 16px;
             }
 
             .multiplier-row-controls button {
@@ -1711,6 +1719,7 @@
             #betControlsGroup {
                 justify-content: center;
                 width: 100%;
+                display: flex;
                 flex-wrap: nowrap;
                 height: 62px;
                 min-height: 62px;
@@ -1718,12 +1727,38 @@
             }
 
             .game-controls .bet-selector {
+                grid-column: auto;
+                grid-row: auto;
                 flex: 1 1 auto;
                 max-width: 150px;
                 min-width: 150px;
+                height: 62px;
+                min-height: 62px;
+                align-items: center;
+            }
+
+            .game-controls .bet-adjust-btn {
+                width: 44px;
+                height: 44px;
+                flex-basis: 44px;
+            }
+
+            .game-controls .bet-total-display {
+                padding-block: 2px;
+            }
+
+            .game-controls .bet-total-label {
+                font-size: 8px;
+            }
+
+            .game-controls .bet-total-value {
+                font-size: 1rem;
             }
 
             #cascadeToggleBtn {
+                grid-column: auto;
+                grid-row: auto;
+                justify-self: auto;
                 width: 44px;
                 min-width: 44px;
                 padding-inline: 4px;
@@ -1734,6 +1769,9 @@
             }
 
             #maxBetBtn {
+                grid-column: auto;
+                grid-row: auto;
+                justify-self: auto;
                 width: 68px;
                 min-width: 68px;
                 padding-inline: 6px;
@@ -3626,7 +3664,7 @@
                 ? state.coinBalance
                 : state.accountWallet?.balance;
             const showLowBalance = state.walletLoaded &&
-                (state.playMode === 'real' || state.lowBalancePromptRequested) &&
+                state.lowBalancePromptRequested &&
                 isLowBalance(trackedBalance, BET_LEVELS[state.betIndex]);
             els.lowBalanceBanner.hidden = !showLowBalance;
             document.body.classList.toggle('low-balance-active', showLowBalance);
@@ -3921,6 +3959,10 @@
             if (!supabaseClient || !state.accountUser || !state.walletLoaded) {
                 state.pendingRealMode = true;
                 openAuthModal();
+                return;
+            }
+            if (isLowBalance(state.accountWallet?.balance, BET_LEVELS[state.betIndex])) {
+                showLowBalancePrompt();
                 return;
             }
 
@@ -4612,6 +4654,9 @@
             const maxBetIndex = getMaximumBetIndex();
             state.betIndex = (state.betIndex + 1) % (maxBetIndex + 1);
             updateHUD();
+            if (state.playMode === 'real' && isLowBalance(state.accountWallet?.balance, BET_LEVELS[state.betIndex])) {
+                showLowBalancePrompt();
+            }
         });
 
         els.betDownBtn.addEventListener('click', () => {
@@ -4620,6 +4665,9 @@
             const maxBetIndex = getMaximumBetIndex();
             state.betIndex = (state.betIndex - 1 + maxBetIndex + 1) % (maxBetIndex + 1);
             updateHUD();
+            if (state.playMode === 'real' && isLowBalance(state.accountWallet?.balance, BET_LEVELS[state.betIndex])) {
+                showLowBalancePrompt();
+            }
         });
 
         els.maxBetBtn.addEventListener('click', () => {
@@ -4627,6 +4675,9 @@
             audio.playButtonTick();
             state.betIndex = getMaximumBetIndex();
             updateHUD();
+            if (state.playMode === 'real' && isLowBalance(state.accountWallet?.balance, BET_LEVELS[state.betIndex])) {
+                showLowBalancePrompt();
+            }
         });
 
         els.walletToggleBtn.addEventListener('click', () => {
