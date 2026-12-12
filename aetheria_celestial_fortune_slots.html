@@ -2606,6 +2606,7 @@
             cascadeEnabled: true,
             autoPlayActive: false,
             autoSpinsLeft: 0,
+            autoSpinsTotal: 0,
             autoSpinTimer: null,
             demoStorageAvailable: savedDemoWindow.available,
             demoStartedAt: savedDemoWindow.startedAt,
@@ -3582,6 +3583,7 @@
             }
             state.autoPlayActive = false;
             state.autoSpinsLeft = 0;
+            state.autoSpinsTotal = 0;
             updateHUD();
         }
 
@@ -3684,32 +3686,40 @@
                 ? `Eclipse Free Spins Active — Multiplier at ${state.globalMultiplier}x!`
                 : 'Channeling the stars...';
 
-            // Pre-generate final outcome grid (5 reels x 3 rows)
-            const targetGrid = [];
-            for (let c = 0; c < REEL_COUNT; c++) {
-                targetGrid.push(Array.from({ length: ROW_COUNT }, getRandomSymbolKey));
-            }
+            try {
+                // Pre-generate final outcome grid (5 reels x 3 rows)
+                const targetGrid = [];
+                for (let c = 0; c < REEL_COUNT; c++) {
+                    targetGrid.push(Array.from({ length: ROW_COUNT }, getRandomSymbolKey));
+                }
 
-            await animateGrid(targetGrid);
-            els.reelViewport.classList.remove('is-spinning');
-            els.spinBtn.classList.remove('is-spinning');
-            state.grid = targetGrid;
+                await animateGrid(targetGrid);
+                els.reelViewport.classList.remove('is-spinning');
+                els.spinBtn.classList.remove('is-spinning');
+                state.grid = targetGrid;
 
-            // Evaluate wins & cascades
-            const totalRoundWin = await resolveRoundWins();
+                // Evaluate wins & cascades
+                const totalRoundWin = await resolveRoundWins();
 
-            // Check if Free Spins just ended
-            if (state.inFreeSpins && state.freeSpinsLeft <= 0) {
-                state.inFreeSpins = false;
-                state.globalMultiplier = 1;
+                // Check if Free Spins just ended
+                if (state.inFreeSpins && state.freeSpinsLeft <= 0) {
+                    state.inFreeSpins = false;
+                    state.globalMultiplier = 1;
+                    updateHUD();
+                }
+
+                const bonusExpired = expireBonusIfNeeded();
+                !bonusExpired && !state.inFreeSpins && settleBonusWallet();
+            } catch (error) {
+                console.error('Demo spin could not be completed.', error);
+                els.statusBanner.textContent = 'The spin was interrupted. Tap SPIN to try again.';
+            } finally {
+                els.reelViewport.classList.remove('is-spinning', 'is-cascading');
+                els.spinBtn.classList.remove('is-spinning');
+                state.spinning = false;
+                els.spinBtn.disabled = false;
                 updateHUD();
             }
-
-            state.spinning = false;
-            const bonusExpired = expireBonusIfNeeded();
-            const bonusSettled = !bonusExpired && !state.inFreeSpins && settleBonusWallet();
-            els.spinBtn.disabled = false;
-            updateHUD();
 
             const freeSpinsSummary = state.inFreeSpins
                 ? ` • ${state.freeSpinsLeft} free spin${state.freeSpinsLeft === 1 ? '' : 's'} left`
@@ -3725,7 +3735,10 @@
 
             // Continue Free Spins or Autoplay automatically
             if (state.demoActive && state.inFreeSpins && state.freeSpinsLeft > 0) {
-                setTimeout(() => spinReels(), getSpinPace().freeSpinGap);
+                state.autoSpinTimer = setTimeout(() => {
+                    state.autoSpinTimer = null;
+                    if (!state.spinning) spinReels();
+                }, getSpinPace().freeSpinGap);
             } else if (state.autoPlayActive && state.autoSpinsLeft > 0) {
                 state.autoSpinsLeft--;
                 updateHUD();
@@ -3771,6 +3784,22 @@
                     column.length === ROW_COUNT &&
                     column.every((symbol) => Object.prototype.hasOwnProperty.call(SYMBOLS, symbol))
                 );
+        }
+
+        async function invokePaidSpinWithTimeout(payload) {
+            let timeoutId = null;
+            try {
+                return await Promise.race([
+                    supabaseClient.functions.invoke('paid-spin', { body: payload }),
+                    new Promise((_, reject) => {
+                        timeoutId = window.setTimeout(() => {
+                            reject(new Error('The secure spin took too long. Try again.'));
+                        }, 20000);
+                    })
+                ]);
+            } finally {
+                if (timeoutId !== null) window.clearTimeout(timeoutId);
+            }
         }
 
         async function spinPaidRound() {
@@ -3822,13 +3851,11 @@
             try {
                 let result = null;
                 for (let attempt = 0; attempt < 3; attempt++) {
-                    const { data, error } = await supabaseClient.functions.invoke('paid-spin', {
-                        body: {
-                            bet: pending.bet,
-                            wallet: pending.wallet,
-                            cascadeEnabled: pending.cascadeEnabled,
-                            requestId: pending.requestId
-                        }
+                    const { data, error } = await invokePaidSpinWithTimeout({
+                        bet: pending.bet,
+                        wallet: pending.wallet,
+                        cascadeEnabled: pending.cascadeEnabled,
+                        requestId: pending.requestId
                     });
                     if (!error) {
                         result = data;
@@ -3917,7 +3944,10 @@
                 return;
             }
             if (state.playMode === 'real' && state.inFreeSpins && state.freeSpinsLeft > 0) {
-                setTimeout(() => spinReels(), getSpinPace().freeSpinGap);
+                state.autoSpinTimer = setTimeout(() => {
+                    state.autoSpinTimer = null;
+                    if (!state.spinning) spinReels();
+                }, getSpinPace().freeSpinGap);
             } else if (state.autoPlayActive && state.autoSpinsLeft > 0) {
                 state.autoSpinsLeft--;
                 updateHUD();
