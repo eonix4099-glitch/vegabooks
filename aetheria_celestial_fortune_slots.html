@@ -1281,10 +1281,10 @@
         }
 
         .low-balance-notice:not([hidden]) {
-            position: fixed;
+            position: absolute;
             z-index: 80;
             left: 50%;
-            bottom: 22px;
+            top: 50%;
             color: #ffedc5;
             font-size: .9rem;
             font-weight: 800;
@@ -1294,9 +1294,9 @@
         }
 
         @keyframes low-balance-notice {
-            0% { opacity: 0; transform: translate(-50%, 4px); }
-            12%, 78% { opacity: 1; transform: translate(-50%, 0); }
-            100% { opacity: 0; transform: translate(-50%, 0); }
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(.96); }
+            12%, 78% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
         }
 
         .low-balance-notice.is-triggered:not([hidden]) {
@@ -1947,6 +1947,7 @@
                         <span class="text-[11px] font-extrabold tracking-widest uppercase text-white">ECLIPSE FREE SPINS</span>
                         <span id="freeSpinsCount" class="font-display font-black text-sm text-amber-200">10</span>
                     </div>
+                    <div id="lowBalanceBanner" class="low-balance-notice" role="status" aria-live="polite" aria-atomic="true" hidden>Low balance</div>
 
                     <!-- 5 Columns Container -->
                     <div id="reelsGrid" class="grid grid-cols-5 relative z-10">
@@ -1977,7 +1978,6 @@
 
         <!-- BOTTOM CONTROL DECK: Balance, Bet Controls, Tumble/Turbo, Spin Orb, Autoplay -->
         <footer class="game-controls liquid-glass rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
-            <div id="lowBalanceBanner" class="low-balance-notice" role="status" aria-live="polite" aria-atomic="true" hidden>Low balance</div>
             <!-- Top Row on Mobile / Integrated Row on Desktop -->
             <div class="grid grid-cols-3 sm:grid-cols-12 items-center gap-2 sm:gap-3">
                 
