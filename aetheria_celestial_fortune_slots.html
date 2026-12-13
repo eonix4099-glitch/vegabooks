@@ -2471,7 +2471,7 @@
                 reelDuration: 920,
                 reelStagger: 145,
                 teaseExtra: 1050,
-                fillerCount: 18,
+                fillerCount: 23,
                 autoplayGap: 520,
                 freeSpinGap: 480,
                 scatterBeat: 950,
@@ -2484,7 +2484,7 @@
                 reelDuration: 540,
                 reelStagger: 85,
                 teaseExtra: 720,
-                fillerCount: 11,
+                fillerCount: 14,
                 autoplayGap: 210,
                 freeSpinGap: 220,
                 scatterBeat: 480,
@@ -4268,7 +4268,7 @@
                 const columnEl = strip.parentElement;
 
                 // Build a vertical strip with the final and current rows separated by blurred filler.
-                const fillerCount = isTeaseReel ? 28 : getSpinPace().fillerCount;
+                const fillerCount = isTeaseReel ? 35 : getSpinPace().fillerCount;
                 const currentVisible = state.grid[colIndex] || Array.from({ length: ROW_COUNT }, getRandomSymbolKey);
 
                 strip.style.transition = 'none';
