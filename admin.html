@@ -203,7 +203,7 @@
             </section>
 
             <section id="referralsPanel" class="panel hidden">
-                <p class="note">Referral rewards are promotional bonus coins only. They are credited atomically after Paystack verifies a deposit and the referred user's live coin balance is credited. Referral bonuses never create Paystack transactions or payouts. Flagging or revoking voids pending rewards; previously credited bonuses are not clawed back.</p>
+                <p class="note">All referred signups are listed, including those without a qualifying deposit. Referral rewards are promotional bonus coins only. They are credited atomically after Paystack verifies a deposit and the referred user's live coin balance is credited. Referral bonuses never create Paystack transactions or payouts. Flagging or revoking voids pending rewards; previously credited bonuses are not clawed back.</p>
                 <div class="kpi-grid" aria-label="Referral analytics">
                     <div class="kpi-card"><span>Active referrers</span><strong id="activeReferrersKpi">—</strong></div>
                     <div class="kpi-card"><span>Referred signups</span><strong id="referredSignupsKpi">—</strong></div>
@@ -236,13 +236,14 @@
                 </form>
                 <div class="toolbar">
                     <div class="field">
-                        <label for="referralSearch">Search ledger</label>
+                        <label for="referralSearch">Search referrals</label>
                         <input id="referralSearch" type="search" maxlength="120" placeholder="Email, phone, user ID, or referral code">
                     </div>
                     <div class="field" style="max-width:240px">
-                        <label for="referralStatusFilter">Deposit status</label>
+                        <label for="referralStatusFilter">Referral status</label>
                         <select id="referralStatusFilter">
                             <option value="all">All statuses</option>
+                            <option value="no_deposit">No qualifying deposit</option>
                             <option value="pending_live_balance">Pending live balance</option>
                             <option value="credited">Credited</option>
                             <option value="voided">Voided</option>
@@ -250,9 +251,9 @@
                     </div>
                     <button id="refreshReferralsBtn" class="btn" type="button">Filter</button>
                 </div>
-                <div class="table-wrap" role="region" aria-label="Referral ledger. Swipe horizontally to view all columns." tabindex="0">
+                <div class="table-wrap" role="region" aria-label="Referral tracking table. Swipe horizontally to view all columns." tabindex="0">
                     <table class="referral-table">
-                        <thead><tr><th>Date</th><th>Referrer</th><th>Referred user</th><th>Qualifying deposit (coins)</th><th>Bonus %</th><th>Bonus coins</th><th>Status</th><th>Referral controls</th></tr></thead>
+                        <thead><tr><th>Signup / deposit date</th><th>Referrer</th><th>Referred user</th><th>Qualifying deposit (coins)</th><th>Bonus %</th><th>Bonus coins</th><th>Status</th><th>Referral controls</th></tr></thead>
                         <tbody id="referralsBody"></tbody>
                     </table>
                 </div>
@@ -438,11 +439,13 @@
             }
 
             const statusLabels = {
+                no_deposit: 'No qualifying deposit',
                 pending_live_balance: 'Pending live balance',
                 credited: 'Credited',
                 voided: 'Voided',
             };
             els.referralsBody.innerHTML = (result.ledger || []).map((referral) => {
+                const hasDeposit = Boolean(referral.deposit_transaction_id);
                 const status = statusLabels[referral.status] || referral.status;
                 const statusClass = referral.status === 'credited'
                     ? ''
@@ -461,13 +464,13 @@
                     <td>${escapeHtml(formatDate(referral.created_at))}<small class="subtle">${referral.credited_at ? `credited ${escapeHtml(formatDate(referral.credited_at))}` : ''}</small></td>
                     <td class="identity">${escapeHtml(referral.referrer_label)}<small>${escapeHtml(referral.referrer_id)}</small></td>
                     <td class="identity">${escapeHtml(referral.referred_user_label)}<small>${escapeHtml(referral.referred_user_id)}</small></td>
-                    <td>${Number(referral.qualifying_deposit_coins).toLocaleString()}</td>
+                    <td>${hasDeposit ? Number(referral.qualifying_deposit_coins).toLocaleString() : '—'}</td>
                     <td>${bonusPercent}</td>
-                    <td>${Number(referral.bonus_coins_credited).toLocaleString()}</td>
+                    <td>${hasDeposit ? Number(referral.bonus_coins_credited).toLocaleString() : '—'}</td>
                     <td><span class="status ${statusClass}">${escapeHtml(status)}</span>${referral.void_reason ? `<small class="subtle">${escapeHtml(referral.void_reason)}</small>` : ''}</td>
                     <td><div class="referral-actions">${actions}</div></td>
                 </tr>`;
-            }).join('') || '<tr><td colspan="8" class="muted">No referral deposits match these filters.</td></tr>';
+            }).join('') || '<tr><td colspan="8" class="muted">No referrals match these filters.</td></tr>';
             updatePagination('referrals', result.page, result.page * result.pageSize < result.total);
             setMessage('');
         }

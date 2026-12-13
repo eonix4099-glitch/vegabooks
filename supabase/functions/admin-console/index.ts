@@ -381,7 +381,7 @@ Deno.serve(async (request: Request) => {
     }
     if (body?.action === "referrals") {
       const status = typeof body.status === "string" ? body.status : "all";
-      if (!["all", "pending_live_balance", "credited", "voided"].includes(status)) {
+      if (!["all", "no_deposit", "pending_live_balance", "credited", "voided"].includes(status)) {
         return jsonResponse({ error: "Choose a valid referral status filter." }, 400);
       }
       const search = typeof body.search === "string" ? body.search.trim() : "";
