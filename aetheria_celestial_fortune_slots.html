@@ -4836,7 +4836,8 @@
                 return;
             }
             if (!state.walletLoaded) {
-                els.statusBanner.textContent = 'Your account wallet is still loading. Try again shortly.';
+                state.pendingPurchaseAfterSignIn = true;
+                els.statusBanner.textContent = 'Your account wallet is loading. Top-up will open automatically when it is ready.';
                 return;
             }
             audio.playButtonTick();
@@ -5000,7 +5001,8 @@
                 return;
             }
             if (!state.walletLoaded) {
-                els.statusBanner.textContent = 'Your account wallet is still loading. Try again shortly.';
+                state.pendingRealMode = true;
+                els.statusBanner.textContent = 'Your account wallet is loading. Real play will start automatically when it is ready.';
                 return;
             }
             if (!setPlayMode('real')) {
