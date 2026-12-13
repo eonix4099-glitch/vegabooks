@@ -1877,7 +1877,7 @@
                         <span id="modeLabel">CELESTIAL REALM</span>
                     </div>
 
-                    <button id="soundToggleBtn" aria-label="Toggle audio" class="tactile-btn p-2.5 rounded-xl text-amber-200 flex items-center justify-center">
+                    <button id="soundToggleBtn" aria-label="Toggle music and sound effects" class="tactile-btn p-2.5 rounded-xl text-amber-200 flex items-center justify-center">
                         <!-- Sound On Icon -->
                         <svg id="soundOnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
@@ -2469,6 +2469,21 @@
             constructor() {
                 this.ctx = null;
                 this.enabled = true;
+                this.musicTimer = null;
+                this.musicGain = null;
+                this.musicStep = 0;
+                this.musicNextNoteTime = 0;
+                this.musicBeatSeconds = 0.82;
+                this.musicMelody = [
+                    587.33, 440, 587.33, 698.46, 880, 698.46, 587.33, 440,
+                    523.25, 392, 523.25, 659.25, 783.99, 659.25, 523.25, 392
+                ];
+                this.musicChords = [
+                    [146.83, 220, 293.66],
+                    [116.54, 174.61, 233.08],
+                    [174.61, 220, 261.63],
+                    [130.81, 196, 261.63]
+                ];
             }
 
             init() {
@@ -2480,12 +2495,103 @@
                 if (this.ctx.state === 'suspended') {
                     void this.ctx.resume().catch(() => {});
                 }
+                if (this.enabled) this.startMusic();
                 return true;
             }
 
             toggle() {
                 this.enabled = !this.enabled;
+                if (this.enabled) {
+                    if (this.ctx?.state === 'suspended') {
+                        void this.ctx.resume().catch(() => {});
+                    }
+                    this.startMusic();
+                } else {
+                    this.stopMusic();
+                }
                 return this.enabled;
+            }
+
+            startMusic() {
+                if (!this.ctx || !this.enabled || this.musicTimer !== null) return;
+
+                const now = this.ctx.currentTime;
+                this.musicGain = this.ctx.createGain();
+                this.musicGain.gain.setValueAtTime(0.0001, now);
+                this.musicGain.gain.linearRampToValueAtTime(0.18, now + 1.5);
+                this.musicGain.connect(this.ctx.destination);
+                this.musicStep = 0;
+                this.musicNextNoteTime = now + 0.1;
+                this.scheduleMusic();
+                this.musicTimer = window.setInterval(() => this.scheduleMusic(), 100);
+            }
+
+            stopMusic() {
+                if (this.musicTimer !== null) {
+                    window.clearInterval(this.musicTimer);
+                    this.musicTimer = null;
+                }
+                if (!this.musicGain || !this.ctx) return;
+
+                const gain = this.musicGain;
+                const now = this.ctx.currentTime;
+                gain.gain.cancelScheduledValues(now);
+                gain.gain.setTargetAtTime(0.0001, now, 0.12);
+                this.musicGain = null;
+                window.setTimeout(() => gain.disconnect(), 700);
+            }
+
+            scheduleMusic() {
+                if (!this.enabled || !this.ctx || !this.musicGain) return;
+
+                const now = this.ctx.currentTime;
+                if (this.musicNextNoteTime < now - this.musicBeatSeconds) {
+                    const skippedBeats = Math.ceil((now - this.musicNextNoteTime) / this.musicBeatSeconds);
+                    this.musicNextNoteTime += skippedBeats * this.musicBeatSeconds;
+                    this.musicStep += skippedBeats;
+                }
+
+                while (this.musicNextNoteTime < now + 0.2) {
+                    const startAt = this.musicNextNoteTime;
+                    this.playMusicNote(this.musicMelody[this.musicStep % this.musicMelody.length], startAt);
+                    if (this.musicStep % 4 === 0) {
+                        const chordIndex = Math.floor(this.musicStep / 4) % this.musicChords.length;
+                        this.playMusicChord(this.musicChords[chordIndex], startAt);
+                    }
+                    this.musicNextNoteTime += this.musicBeatSeconds;
+                    this.musicStep++;
+                }
+            }
+
+            playMusicNote(frequency, startAt) {
+                const oscillator = this.ctx.createOscillator();
+                const envelope = this.ctx.createGain();
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(frequency, startAt);
+                envelope.gain.setValueAtTime(0.0001, startAt);
+                envelope.gain.linearRampToValueAtTime(0.22, startAt + 0.03);
+                envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.7);
+                oscillator.connect(envelope);
+                envelope.connect(this.musicGain);
+                oscillator.start(startAt);
+                oscillator.stop(startAt + 0.72);
+            }
+
+            playMusicChord(frequencies, startAt) {
+                frequencies.forEach((frequency, index) => {
+                    const oscillator = this.ctx.createOscillator();
+                    const envelope = this.ctx.createGain();
+                    oscillator.type = index === 0 ? 'triangle' : 'sine';
+                    oscillator.frequency.setValueAtTime(frequency, startAt);
+                    envelope.gain.setValueAtTime(0.0001, startAt);
+                    envelope.gain.linearRampToValueAtTime(index === 0 ? 0.055 : 0.04, startAt + 0.5);
+                    envelope.gain.setValueAtTime(index === 0 ? 0.055 : 0.04, startAt + 2.5);
+                    envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + 3);
+                    oscillator.connect(envelope);
+                    envelope.connect(this.musicGain);
+                    oscillator.start(startAt);
+                    oscillator.stop(startAt + 3.02);
+                });
             }
 
             playSpinStart() {
