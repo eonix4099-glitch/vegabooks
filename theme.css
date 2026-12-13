@@ -321,6 +321,7 @@ textarea {
   }
 
   body:has(.game-shell) #topDepositBtn,
+  body:has(.game-shell) #topWithdrawBtn,
   body:has(.game-shell) #referralBtn,
   body:has(.game-shell) #accountBtn,
   body:has(.game-shell) #gameSettingsBtn,
@@ -381,6 +382,7 @@ textarea {
   }
 
   body:has(.game-shell) #topDepositBtn,
+  body:has(.game-shell) #topWithdrawBtn,
   body:has(.game-shell) #referralBtn {
     padding-inline: 6px !important;
   }
@@ -396,5 +398,73 @@ textarea {
   body:has(.game-shell) #accountBtn {
     width: 44px;
     justify-content: center;
+  }
+}
+
+/* Keep the lobby in normal document flow so short viewports can scroll. */
+body:has(.topbar) {
+  display: block;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body:has(.topbar) main,
+body:has(.topbar) #games {
+  display: block;
+  height: auto;
+  min-height: 0;
+}
+
+body:has(.topbar) .hero {
+  height: auto;
+  min-height: 0;
+  padding-block: clamp(56px, 8vw, 104px) 68px;
+}
+
+body:has(.topbar) .hero-art {
+  display: grid;
+}
+
+body:has(.topbar) .games {
+  flex: none;
+  min-height: 0;
+  padding-bottom: clamp(36px, 6vw, 70px);
+}
+
+body:has(.topbar) .game-category:first-child .game-card {
+  flex: 0 0 auto;
+  min-height: 320px;
+}
+
+body:has(.topbar) footer {
+  flex: none;
+}
+
+@media (max-width: 760px) {
+  body:has(.topbar) .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 42px 44px;
+  }
+
+  body:has(.topbar) .hero-art {
+    display: grid;
+    min-height: clamp(180px, 55vw, 250px);
+  }
+
+  body:has(.topbar) .game-category:first-child .game-card {
+    min-height: 350px;
+  }
+
+  body:has(.topbar) .game-category:first-child .game-info {
+    padding: 138px 14px 16px;
+    background: linear-gradient(180deg, rgba(8, 10, 19, .08) 0%, rgba(8, 10, 19, .46) 42%, rgba(8, 10, 19, .97) 100%);
+  }
+
+  body:has(.topbar) .game-category:first-child .game-link:not(.disabled) {
+    min-height: 44px;
   }
 }
