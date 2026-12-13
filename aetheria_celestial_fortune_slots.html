@@ -322,8 +322,7 @@
         }
 
         .symbol-cell.spinning .symbol-card {
-            filter: blur(2.5px) brightness(1.15);
-            transform: scaleY(1.12);
+            opacity: .78;
         }
 
         .symbol-cell.win-highlight .symbol-card {
@@ -2414,9 +2413,9 @@
         const ROW_COUNT = 3;
         const SPIN_PACES = {
             flow: {
-                reelDuration: 920,
-                reelStagger: 145,
-                teaseExtra: 1050,
+                reelDuration: 1140,
+                reelStagger: 180,
+                teaseExtra: 1275,
                 fillerCount: 23,
                 autoplayGap: 520,
                 freeSpinGap: 480,
@@ -2427,9 +2426,9 @@
                 celebrationHold: 1750
             },
             rush: {
-                reelDuration: 540,
-                reelStagger: 85,
-                teaseExtra: 720,
+                reelDuration: 660,
+                reelStagger: 105,
+                teaseExtra: 885,
                 fillerCount: 14,
                 autoplayGap: 210,
                 freeSpinGap: 220,
@@ -4238,8 +4237,8 @@
                     }, Math.max(0, durationMs - 650));
                 }
 
-                // Overshoot cubic-bezier for tactile physical stop
-                strip.style.transition = `transform ${durationMs}ms cubic-bezier(0.16, 1.06, 0.36, 1)`;
+                // Ease out into the stop without overshooting the final symbols.
+                strip.style.transition = `transform ${durationMs}ms cubic-bezier(0.16, 0.92, 0.3, 1)`;
                 strip.style.transform = 'translateY(0%)';
 
                 setTimeout(() => {
