@@ -2536,7 +2536,7 @@
                 const now = this.ctx.currentTime;
                 this.musicGain = this.ctx.createGain();
                 this.musicGain.gain.setValueAtTime(0.0001, now);
-                this.musicGain.gain.linearRampToValueAtTime(0.18, now + 1.5);
+                this.musicGain.gain.linearRampToValueAtTime(0.09, now + 1.5);
                 this.musicGain.connect(this.ctx.destination);
                 this.musicStep = 0;
                 this.musicNextNoteTime = now + 0.1;
