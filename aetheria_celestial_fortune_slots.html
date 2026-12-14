@@ -1270,6 +1270,19 @@
             box-shadow: 0 5px 18px rgba(201, 158, 93, .18), inset 0 1px rgba(255,255,255,.55);
         }
 
+        .withdraw-cta {
+            border-color: rgba(192, 242, 205, .88);
+            color: #093b24;
+            background: linear-gradient(145deg, #d9f0dc 0%, #a8ddb3 28%, #72c38b 62%, #b4e1be 100%);
+            box-shadow: 0 5px 18px rgba(27, 127, 68, .22), inset 0 1px 0 rgba(255, 255, 255, .82), inset 0 -1px 0 rgba(26, 99, 53, .28);
+        }
+
+        .withdraw-cta:hover:not(:disabled) {
+            border-color: rgba(219, 255, 227, .98);
+            background: linear-gradient(145deg, #e5f7e8 0%, #b8e7c2 28%, #84ce98 62%, #c4ebcd 100%);
+            box-shadow: 0 6px 20px rgba(27, 127, 68, .3), inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(26, 99, 53, .2);
+        }
+
         .slot-stage {
             width: min(100%, 940px);
             max-width: 940px;
@@ -1869,7 +1882,7 @@
                     <button id="topDepositBtn" type="button" aria-label="Top up" class="tactile-btn deposit-cta px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide">
                         TOP UP
                     </button>
-                    <a id="topWithdrawBtn" href="/?settings=1" aria-label="Withdraw balance" title="Withdraw balance" class="tactile-btn px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide text-amber-100 no-underline">
+                    <a id="topWithdrawBtn" href="/?settings=1" aria-label="Withdraw balance" title="Withdraw balance" class="tactile-btn withdraw-cta px-2 sm:px-3 py-2.5 rounded-xl text-[10px] sm:text-xs font-extrabold tracking-wide no-underline">
                         WITHDRAW
                     </a>
                     <div id="modeBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass text-xs font-bold tracking-wider uppercase text-amber-200">
