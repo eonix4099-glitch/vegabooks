@@ -2474,15 +2474,33 @@
                 this.musicStep = 0;
                 this.musicNextNoteTime = 0;
                 this.musicBeatSeconds = 0.82;
-                this.musicMelody = [
-                    587.33, 440, 587.33, 698.46, 880, 698.46, 587.33, 440,
-                    523.25, 392, 523.25, 659.25, 783.99, 659.25, 523.25, 392
-                ];
-                this.musicChords = [
-                    [146.83, 220, 293.66],
-                    [116.54, 174.61, 233.08],
-                    [174.61, 220, 261.63],
-                    [130.81, 196, 261.63]
+                this.musicTracks = [
+                    {
+                        style: 'ambient',
+                        melody: [
+                            587.33, 440, 587.33, 698.46, 880, 698.46, 587.33, 440,
+                            523.25, 392, 523.25, 659.25, 783.99, 659.25, 523.25, 392
+                        ],
+                        chords: [
+                            [146.83, 220, 293.66],
+                            [116.54, 174.61, 233.08],
+                            [174.61, 220, 261.63],
+                            [130.81, 196, 261.63]
+                        ]
+                    },
+                    {
+                        style: 'orchestral',
+                        melody: [
+                            587.33, 698.46, 880, 1174.66, 1046.5, 880, 698.46, 659.25,
+                            783.99, 659.25, 523.25, 587.33, 440, 523.25, 587.33, 698.46
+                        ],
+                        chords: [
+                            [146.83, 220, 293.66],
+                            [116.54, 174.61, 233.08],
+                            [130.81, 196, 261.63],
+                            [110, 164.81, 220]
+                        ]
+                    }
                 ];
             }
 
@@ -2553,44 +2571,70 @@
 
                 while (this.musicNextNoteTime < now + 0.2) {
                     const startAt = this.musicNextNoteTime;
-                    this.playMusicNote(this.musicMelody[this.musicStep % this.musicMelody.length], startAt);
-                    if (this.musicStep % 4 === 0) {
-                        const chordIndex = Math.floor(this.musicStep / 4) % this.musicChords.length;
-                        this.playMusicChord(this.musicChords[chordIndex], startAt);
+                    const step = this.musicStep % 16;
+                    const track = this.musicTracks[Math.floor(this.musicStep / 16) % this.musicTracks.length];
+                    this.playMusicNote(track.melody[step], startAt, track.style === 'orchestral');
+                    if (step % 4 === 0) {
+                        this.playMusicChord(track.chords[Math.floor(step / 4)], startAt, track.style === 'orchestral');
                     }
                     this.musicNextNoteTime += this.musicBeatSeconds;
                     this.musicStep++;
                 }
             }
 
-            playMusicNote(frequency, startAt) {
+            playMusicNote(frequency, startAt, isOrchestral) {
                 const oscillator = this.ctx.createOscillator();
                 const envelope = this.ctx.createGain();
-                oscillator.type = 'sine';
                 oscillator.frequency.setValueAtTime(frequency, startAt);
+                if (isOrchestral) {
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(1500, startAt);
+                    oscillator.type = 'sawtooth';
+                    oscillator.connect(filter);
+                    filter.connect(envelope);
+                } else {
+                    oscillator.type = 'sine';
+                    oscillator.connect(envelope);
+                }
                 envelope.gain.setValueAtTime(0.0001, startAt);
-                envelope.gain.linearRampToValueAtTime(0.22, startAt + 0.03);
-                envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.7);
-                oscillator.connect(envelope);
+                envelope.gain.linearRampToValueAtTime(isOrchestral ? 0.14 : 0.22, startAt + (isOrchestral ? 0.1 : 0.03));
+                envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + (isOrchestral ? 0.88 : 0.7));
                 envelope.connect(this.musicGain);
                 oscillator.start(startAt);
-                oscillator.stop(startAt + 0.72);
+                oscillator.stop(startAt + (isOrchestral ? 0.9 : 0.72));
             }
 
-            playMusicChord(frequencies, startAt) {
+            playMusicChord(frequencies, startAt, isOrchestral) {
                 frequencies.forEach((frequency, index) => {
                     const oscillator = this.ctx.createOscillator();
                     const envelope = this.ctx.createGain();
-                    oscillator.type = index === 0 ? 'triangle' : 'sine';
                     oscillator.frequency.setValueAtTime(frequency, startAt);
                     envelope.gain.setValueAtTime(0.0001, startAt);
-                    envelope.gain.linearRampToValueAtTime(index === 0 ? 0.055 : 0.04, startAt + 0.5);
-                    envelope.gain.setValueAtTime(index === 0 ? 0.055 : 0.04, startAt + 2.5);
-                    envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + 3);
-                    oscillator.connect(envelope);
+                    let stopAt;
+                    if (isOrchestral) {
+                        const filter = this.ctx.createBiquadFilter();
+                        const peakGain = index === 0 ? 0.045 : 0.032;
+                        oscillator.type = 'sawtooth';
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(950, startAt);
+                        envelope.gain.linearRampToValueAtTime(peakGain, startAt + 0.8);
+                        envelope.gain.setValueAtTime(peakGain, startAt + 2.8);
+                        envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + 3.5);
+                        oscillator.connect(filter);
+                        filter.connect(envelope);
+                        stopAt = startAt + 3.52;
+                    } else {
+                        oscillator.type = index === 0 ? 'triangle' : 'sine';
+                        envelope.gain.linearRampToValueAtTime(index === 0 ? 0.055 : 0.04, startAt + 0.5);
+                        envelope.gain.setValueAtTime(index === 0 ? 0.055 : 0.04, startAt + 2.5);
+                        envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + 3);
+                        oscillator.connect(envelope);
+                        stopAt = startAt + 3.02;
+                    }
                     envelope.connect(this.musicGain);
                     oscillator.start(startAt);
-                    oscillator.stop(startAt + 3.02);
+                    oscillator.stop(stopAt);
                 });
             }
 
